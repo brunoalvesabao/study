@@ -18,7 +18,7 @@
 <meta name="description" content="ACE · Aprender. Conquistar. Evoluir. Cada passo de hoje constrói o seu amanhã.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{
@@ -467,6 +467,24 @@ body.locked main{margin-left:auto; margin-right:auto; max-width:460px; padding-i
 .lab-card span{font-size:14px;opacity:.9}
 .lab-card .big-ic{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px}
 
+.caderno{font-family:"Caveat","Segoe Print","Bradley Hand",cursive; font-size:25px; line-height:34px; color:#1d3f9a; background:#fffef4 repeating-linear-gradient(to bottom,transparent 0 33px,#c9d8f3 33px 34px); padding:4px 14px 10px 40px; border-radius:10px; border:1px solid #e8e1c6; position:relative; text-align:left; max-height:60vh; overflow:auto}
+.caderno::before{content:""; position:absolute; left:28px; top:0; bottom:0; width:2px; background:#f0a2a2}
+.caderno p{margin:0} .caderno .cq{color:#2b2b2b; font-weight:500} .caderno .cr{color:#c0392b; font-weight:700} .caderno svg{max-width:180px}
+.tcard{display:grid; gap:8px; padding:14px; border-radius:16px; background:var(--surface); border:1px solid var(--line)}
+.tcard.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.parts{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px}
+.part{display:grid; gap:2px; text-align:left; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer; font:inherit}
+.part small{font-size:12px; color:var(--muted)} .part.ok{background:var(--ok-soft); border-color:var(--ok)} .part.ok small{color:var(--ok)} .part.go{border-color:var(--pen)}
+.sec-h{font-size:17px; margin:6px 0 -4px}
+.rev{display:grid; gap:10px} .rq{display:grid; gap:8px} .rq-q{font-weight:600}
+.rq-o{list-style:none; display:grid; gap:6px; padding:0; margin:0} .rq-o li{display:flex; gap:8px; align-items:center; padding:8px 10px; border-radius:10px; border:1px solid var(--line); font-size:15px}
+.rq-o li.ok{background:var(--ok-soft); border-color:var(--ok); font-weight:600} .rq-o li svg{width:16px; height:16px; color:var(--ok); flex:none}
+.live{border:2px solid color-mix(in srgb,var(--pen) 40%,var(--line))}
+.livedot{font-size:13px; font-weight:600; color:var(--muted)} .livedot::before{content:"● "; color:var(--muted)} .livedot.on{color:var(--ok)} .livedot.on::before{color:var(--ok)}
+.lrow{display:grid; grid-template-columns:1fr auto; gap:4px 10px; font-size:14px} .lrow .progress{grid-column:1/-1}
+.ngrid{display:grid; grid-template-columns:repeat(6,1fr); gap:6px}
+.ngrid button{height:46px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-weight:700; cursor:pointer}
+.ngrid button.on{background:var(--pen); color:#fff; border-color:var(--pen)} .ngrid button.ans{box-shadow:inset 0 0 0 3px var(--ok)}
 svg text.mu{fill:var(--muted)} svg text.ok{fill:var(--ok)} svg text.no{fill:var(--red)}
 .opt.sel{border-color:var(--pen); background:var(--pen-soft)}
 .fbar{display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--line)}
@@ -568,51 +586,12 @@ const EXAM_HOUR_END = 9; // a prova vai das 7h às 8h40
    Links: "T" tabuada misturada · "T:8" tabuada do 8 · "T:6,7" do 6 e do 7
           "L:mat/decimais" lição inteira · "L:mat/decimais@0-2" só os passos 1 a 3 da lição
           "Q:mat/decimais" treino · "Q:mat/simulado" simulado sorteado · "G:reta" jogo do Laboratório · null tarefa fora do app (livro, caderno) */
-const DAYS = [
- ["2026-12-08",15,[
-  ["mat","Cap. 2: números e as quatro operações","Valor posicional, somar, subtrair, multiplicar e dividir. Na subtração, ela confere somando.",[
-   ["Aquecimento: tabuada relâmpago","T",5],["Lição: números naturais e operações (passos 1 a 4)","L:mat/naturais@0-3",25],["Treino: números naturais e operações","Q:mat/naturais",20]]],
-  ["mat","Cap. 2: potência, raiz e expressões","Potência é multiplicação repetida (3² = 9, não 6). Nas expressões: ( ) primeiro, depois × e ÷, por último + e −.",[
-   ["Lição: números naturais e operações (passos 5 a 8)","L:mat/naturais@4-7",25],["Treino: continuar números naturais","Q:mat/naturais",25]]],
-  ["mat","Cap. 3: ponto, reta e ângulos","Reta, semirreta e segmento; paralelas e perpendiculares; ângulo agudo, reto, obtuso e raso.",[
-   ["Lição: elementos da geometria","L:mat/geometria",25],["Jogo: Caça aos ângulos","G:angulo",10],["Treino: elementos da geometria","Q:mat/geometria",15]]]],"Caps. 2 e 3"],
- ["2026-12-09",15,[
-  ["mat","Cap. 4: polígonos, triângulos e quadriláteros","Nome pelo número de lados. Triângulos pelos lados e pelos ângulos (a soma é 180°). O quadrado também é retângulo.",[
-   ["Aquecimento: Caça aos ângulos","G:angulo",5],["Lição: polígonos, triângulos e quadriláteros","L:mat/poligonos",25],["Treino: polígonos","Q:mat/poligonos",20]]],
-  ["mat","Cap. 5: múltiplos, divisores e primos","Múltiplo é a tabuada; divisor divide sem sobrar. Critérios de divisibilidade e números primos.",[
-   ["Aquecimento: tabuada relâmpago","T",5],["Lição: múltiplos e divisores (passos 1 a 4)","L:mat/multiplos@0-3",25],["Treino: múltiplos e divisores","Q:mat/multiplos",20]]],
-  ["mat","Cap. 5: múltiplos comuns e problemas","O menor múltiplo comum vai ajudar a somar frações amanhã.",[
-   ["Lição: múltiplos e divisores (passos 5 e 6)","L:mat/multiplos@4-5",15],["Treino: continuar múltiplos e divisores","Q:mat/multiplos",25],["Caderno de erros de Matemática","Q:mat/erros",10]]]],"Caps. 4 e 5"],
- ["2026-12-10",15,[
-  ["mat","Cap. 6: frações (parte 1)","O que é fração, fração de uma quantidade, tipos de fração e frações equivalentes.",[
-   ["Aquecimento: Barra de frações","G:barra",5],["Lição: frações (passos 1 a 4)","L:mat/fracoes@0-3",25],["Treino: frações","Q:mat/fracoes",20]]],
-  ["mat","Cap. 6: frações (parte 2)","Comparar, somar e subtrair. Denominadores diferentes? Iguale antes de somar. Nunca some os de baixo!",[
-   ["Lição: frações (passos 5 a 7)","L:mat/fracoes@4-6",20],["Jogo: Barra de frações","G:barra",10],["Treino: continuar frações","Q:mat/fracoes",20]]],
-  ["mat","Cap. 4: comprimento, perímetro e área","Perímetro é o contorno (soma dos lados). Área é o espaço de dentro (comprimento × largura).",[
-   ["Lição: comprimento, perímetro e área","L:mat/areas",25],["Treino: perímetro e área","Q:mat/areas",25]]]],"Caps. 6 e 4"],
- ["2026-12-11",15,[
-  ["mat","Cap. 7: números decimais","Vírgula embaixo de vírgula na soma e na subtração; na multiplicação, conte as casas.",[
-   ["Aquecimento: Reta dos decimais","G:reta",5],["Rever a lição: números decimais","L:mat/decimais",20],["Treino: números decimais","Q:mat/decimais",25]]],
-  ["mat","Cap. 9: plano cartesiano e vistas","Primeiro o x (para o lado), depois o y (para cima). Planta baixa é a vista de cima.",[
-   ["Rever a lição: plano cartesiano e vistas","L:mat/plano",15],["Jogo: Caça ao tesouro","G:tesouro",10],["Treino: plano cartesiano","Q:mat/plano",25]]],
-  ["mat","Cap. 11: medidas de tempo","1 h = 60 min e 1 min = 60 s. Para a unidade menor, × 60; para a maior, ÷ 60.",[
-   ["Rever a lição: medidas de tempo","L:mat/tempo",15],["Jogo: Relógio maluco","G:relogio",10],["Treino: tempo","Q:mat/tempo",25]]]],"Caps. 7, 9, 11"],
- ["2026-12-12",14,[
-  ["mat","Cap. 11: outras medidas","Volume, capacidade (L e mL), massa (kg e g) e temperatura.",[
-   ["Rever a lição: outras medidas","L:mat/medidas",20],["Treino: outras medidas","Q:mat/medidas",30]]],
-  ["mat","Simulado 1","30 questões sorteadas de todos os capítulos. Ela resolve sozinha e você só confere no fim.",[
-   ["Simulado da recuperação","Q:mat/simulado",50]]],
-  ["mat","Caderno de erros","Refazer o que errou no simulado e nos treinos da semana.",[
-   ["Caderno de erros de Matemática","Q:mat/erros",40],["Ela explica para você um erro que não comete mais",null,10]]],
-  ["mat","Reforço: frações e expressões","Os dois assuntos que mais derrubam alunos na prova.",[
-   ["Rever: somar e subtrair frações","L:mat/fracoes@5-5",10],["Treino: frações","Q:mat/fracoes",15],["Rever: expressões numéricas","L:mat/naturais@6-6",10],["Desafio: só difíceis","Q:mat/dificil",15]]]],"Simulado"],
- ["2026-12-13",14,[
-  ["mat","Simulado 2","Um novo sorteio de 30 questões. Compare com o de ontem.",[
-   ["Simulado da recuperação","Q:mat/simulado",50]]],
-  ["mat","Caderno de erros final","Só o que ainda está errado. Errou de novo? Volte ao passo da lição.",[
-   ["Caderno de erros de Matemática","Q:mat/erros",35],["Jogo: Barra de frações","G:barra",15]]],
-  ["mat","Revisão leve e descanso","Sem conteúdo novo. Ler os quadros das lições, separar o material e dormir cedo: a prova é amanhã às 7h.",[
-   ["Ler os quadros \"Para lembrar\" e \"Erro comum\" das lições",null,20],["Separar lápis, borracha, régua e transferidor",null,10],["Dormir cedo: a prova é às 7h",null,5]]]],"Revisão"]
+const DAYS = [ // 2º elemento: horas de início de cada bloco; "dom" = domingo de manhã ou à tarde (escolha na Agenda)
+ ["2026-12-09", [8, 9, 10, 11, 13, 14, 15, 16, 17], [["mat", "Base: tabuada e as quatro contas", "Antes dos capítulos, firmar a base: tabuada, conta armada e ordem das operações.", [["Aquecimento: tabuada relâmpago", "T", 10], ["Lição: pré-requisitos", "L:mat/base", 25], ["Jogo: Expressões ninja", "G:expressoes", 15]]], ["mat", "Base: treino, parte 1", "Errou? Ela refaz no final até acertar. A resposta certa não aparece.", [["Treino: pré-requisitos (parte 1)", "Q:mat/base~0", 50]]], ["mat", "Base: divisão sem medo", "Divisão em pé, resto e prova real.", [["Lição: divisão sem medo", "L:mat/divisao", 20], ["Treino: divisão (parte 1)", "Q:mat/divisao~0", 30]]], ["mat", "Base: divisão: treino, parte 2", "Conta armada e prova real: divisor × quociente + resto.", [["Treino: divisão (parte 2)", "Q:mat/divisao~1", 50]]], ["mat", "Cap. 2: números naturais e operações", "Valor posicional, as quatro operações, potência, raiz e expressões.", [["Lição: números naturais e operações", "L:mat/naturais", 30], ["Jogo: Expressões ninja", "G:expressoes", 15], ["Aquecimento extra: tabuada", "T", 5]]], ["mat", "Cap. 2: treino, parte 1", "Na subtração, ela confere somando. Na expressão: ( ), depois × e ÷, depois + e −.", [["Treino: números naturais (parte 1)", "Q:mat/naturais~0", 50]]], ["mat", "Cap. 2: treino, parte 2", "Potência é multiplicação repetida: 3² = 9, não 6.", [["Treino: números naturais (parte 2)", "Q:mat/naturais~1", 50]]], ["mat", "Cap. 2: treino, parte 3", "Última parte do capítulo 2.", [["Treino: números naturais (parte 3)", "Q:mat/naturais~2", 50]]], ["mat", "Cap. 3: ponto, reta e ângulos", "Reta, semirreta e segmento; paralelas e perpendiculares; tipos de ângulo.", [["Lição: elementos da geometria", "L:mat/geometria", 30], ["Jogo: Caça aos ângulos", "G:angulo", 15], ["Caderno de erros de hoje", "Q:mat/erros", 5]]]], "Base e cap. 2"],
+ ["2026-12-10", [8, 9, 10, 11, 13, 14, 15, 16], [["mat", "Cap. 3: treino, parte 1", "Agudo < 90°, reto = 90°, obtuso entre 90° e 180°, raso = 180°.", [["Treino: ponto, reta e ângulos (parte 1)", "Q:mat/geometria~0", 50]]], ["mat", "Cap. 3: treino, parte 2", "Relógio: de um número ao outro são 30°.", [["Treino: ponto, reta e ângulos (parte 2)", "Q:mat/geometria~1", 50]]], ["mat", "Cap. 4: polígonos, triângulos e quadriláteros", "Nome pelo número de lados; triângulos pelos lados e pelos ângulos (soma 180°).", [["Lição: polígonos, triângulos e quadriláteros", "L:mat/poligonos", 30], ["Jogo: Caça aos ângulos", "G:angulo", 10], ["Jogo: Quadradinhos", "G:areagrid", 10]]], ["mat", "Cap. 4: polígonos: treino, parte 1", "O quadrado também é retângulo e losango.", [["Treino: polígonos (parte 1)", "Q:mat/poligonos~0", 50]]], ["mat", "Cap. 4: polígonos: treino, parte 2", "Terceiro ângulo do triângulo: 180° menos os outros dois.", [["Treino: polígonos (parte 2)", "Q:mat/poligonos~1", 50]]], ["mat", "Cap. 4: comprimento, perímetro e área", "Perímetro é o contorno (soma dos lados). Área é o espaço de dentro (comprimento × largura).", [["Lição: comprimento, perímetro e área", "L:mat/areas", 30], ["Jogo: Quadradinhos", "G:areagrid", 10], ["Jogo: Conversor maluco", "G:conversor", 10]]], ["mat", "Cap. 4: perímetro e área: treino, parte 1", "De unidade maior para menor, multiplica; de menor para maior, divide.", [["Treino: perímetro e área (parte 1)", "Q:mat/areas~0", 50]]], ["mat", "Cap. 4: perímetro e área: treino, parte 2", "Triângulo: (base × altura) ÷ 2.", [["Treino: perímetro e área (parte 2)", "Q:mat/areas~1", 50]]]], "Caps. 3 e 4"],
+ ["2026-12-11", [8, 9, 10, 11, 13, 14, 15, 16, 17], [["mat", "Cap. 5: múltiplos e divisores", "Múltiplo é a tabuada; divisor divide sem sobrar. Divisibilidade, primos, mmc e mdc.", [["Lição: múltiplos e divisores", "L:mat/multiplos", 30], ["Jogo: Caça aos divisores", "G:divisores", 15], ["Aquecimento: tabuada", "T", 5]]], ["mat", "Cap. 5: treino, parte 1", "Divisível por 3: a soma dos algarismos é da tabuada do 3.", [["Treino: múltiplos e divisores (parte 1)", "Q:mat/multiplos~0", 50]]], ["mat", "Cap. 5: treino, parte 2", "O 1 não é primo; o 2 é o único primo par.", [["Treino: múltiplos e divisores (parte 2)", "Q:mat/multiplos~1", 50]]], ["mat", "Cap. 6: frações", "O que é fração, fração de quantidade, equivalentes, comparar, somar e subtrair.", [["Lição: frações", "L:mat/fracoes", 35], ["Jogo: Barra de frações", "G:barra", 15]]], ["mat", "Cap. 6: treino, parte 1", "Fração de um número: divide pelo de baixo e multiplica pelo de cima.", [["Treino: frações (parte 1)", "Q:mat/fracoes~0", 50]]], ["mat", "Cap. 6: treino, parte 2", "Denominadores diferentes? Iguale antes de somar. Nunca some os de baixo!", [["Treino: frações (parte 2)", "Q:mat/fracoes~1", 50]]], ["mat", "Cap. 6: treino, parte 3", "Última parte de frações.", [["Treino: frações (parte 3)", "Q:mat/fracoes~2", 50]]], ["mat", "Cap. 7: números decimais", "Vírgula embaixo de vírgula; na multiplicação, conte as casas.", [["Lição: números decimais", "L:mat/decimais", 20], ["Jogo: Reta dos decimais", "G:reta", 10], ["Jogo: Mercadinho", "G:mercado", 10], ["Caderno de erros", "Q:mat/erros", 10]]], ["mat", "Cap. 7: treino, parte 1", "× 10, 100, 1 000: a vírgula anda para a direita.", [["Treino: números decimais (parte 1)", "Q:mat/decimais~0", 50]]]], "Caps. 5, 6 e 7"],
+ ["2026-12-12", [8, 9, 10, 11, 13, 14, 15, 16, 17], [["mat", "Cap. 7: treino, parte 2", "Fração com denominador 10, 100: vira decimal direto.", [["Treino: números decimais (parte 2)", "Q:mat/decimais~1", 50]]], ["mat", "Cap. 9: plano cartesiano e vistas", "Primeiro o x (para o lado), depois o y (para cima). Planta baixa é a vista de cima.", [["Lição: plano cartesiano e vistas", "L:mat/plano", 20], ["Jogo: Caça ao tesouro", "G:tesouro", 15], ["Caderno de erros", "Q:mat/erros", 15]]], ["mat", "Cap. 9: treino, parte 1", "Ampliar: multiplica as coordenadas; reduzir: divide.", [["Treino: plano cartesiano (parte 1)", "Q:mat/plano~0", 50]]], ["mat", "Cap. 9: treino, parte 2", "Ponto com x = 0 fica no eixo y; com y = 0, no eixo x.", [["Treino: plano cartesiano (parte 2)", "Q:mat/plano~1", 50]]], ["mat", "Cap. 11: tempo e outras medidas", "1 h = 60 min, 1 min = 60 s. 1 L = 1 000 mL, 1 kg = 1 000 g.", [["Lição: medidas de tempo", "L:mat/tempo", 15], ["Jogo: Relógio maluco", "G:relogio", 10], ["Lição: outras medidas", "L:mat/medidas", 15], ["Jogo: Conversor maluco", "G:conversor", 10]]], ["mat", "Cap. 11: tempo: treino, parte 1", "Para a unidade menor, × 60; para a maior, ÷ 60.", [["Treino: tempo (parte 1)", "Q:mat/tempo~0", 50]]], ["mat", "Cap. 11: tempo: treino, parte 2", "Duração: conte as horas inteiras e depois os minutos.", [["Treino: tempo (parte 2)", "Q:mat/tempo~1", 50]]], ["mat", "Cap. 11: outras medidas: treino, parte 1", "Volume da caixa: comprimento × largura × altura.", [["Treino: outras medidas (parte 1)", "Q:mat/medidas~0", 50]]], ["mat", "Cap. 11: outras medidas: treino, parte 2", "Temperatura abaixo de zero leva o sinal de menos.", [["Treino: outras medidas (parte 2)", "Q:mat/medidas~1", 50]]]], "Caps. 7, 9 e 11"],
+ ["2026-12-13", "dom", [["mat", "Simulado 1", "30 questões sorteadas de todos os capítulos. Ela resolve sozinha e refaz as erradas no final.", [["Simulado da recuperação", "Q:mat/simulado", 50]]], ["mat", "Caderno de erros", "Tudo o que ela errou na semana, até acertar.", [["Caderno de erros de Matemática", "Q:mat/erros", 50]]], ["mat", "Simulado 2", "Um novo sorteio. Compare com o primeiro.", [["Simulado da recuperação", "Q:mat/simulado", 40], ["Jogo à escolha: Barra de frações", "G:barra", 10]]], ["mat", "Revisão leve e descanso", "Sem conteúdo novo. A prova é amanhã às 7h.", [["Ler os quadros \"Para lembrar\" e \"Erro comum\" das lições", null, 20], ["Separar lápis, borracha, régua e transferidor", null, 10], ["Dormir cedo", null, 5]]]], "Simulados"]
 ];
 
 
@@ -1982,7 +1961,7 @@ const LESSONS = {
 };
 
 const TOPICS = {
-  mat:[["naturais","Cap. 2 · Números naturais e operações"],["geometria","Cap. 3 · Ponto, reta, plano e ângulos"],["poligonos","Cap. 4 · Polígonos, triângulos e quadriláteros"],["areas","Cap. 4 · Comprimento, perímetro e área"],["multiplos","Cap. 5 · Múltiplos e divisores"],["fracoes","Cap. 6 · Frações"],["decimais","Cap. 7 · Números decimais"],["plano","Cap. 9 · Plano cartesiano e vistas"],["tempo","Cap. 11 · Tempo: hora, minuto e segundo"],["medidas","Cap. 11 · Volume, capacidade, massa e temperatura"],["divisao","Base · Divisão (reforço)"]],
+  mat:[["base","Base · Pré-requisitos (tabuada e contas)"],["divisao","Base · Divisão"],["naturais","Cap. 2 · Números naturais e operações"],["geometria","Cap. 3 · Ponto, reta, plano e ângulos"],["poligonos","Cap. 4 · Polígonos, triângulos e quadriláteros"],["areas","Cap. 4 · Comprimento, perímetro e área"],["multiplos","Cap. 5 · Múltiplos e divisores"],["fracoes","Cap. 6 · Frações"],["decimais","Cap. 7 · Números decimais"],["plano","Cap. 9 · Plano cartesiano e vistas"],["tempo","Cap. 11 · Tempo: hora, minuto e segundo"],["medidas","Cap. 11 · Volume, capacidade, massa e temperatura"]],
   port:[["cap8","Cap. 8 · Para convencer"],["cap9","Cap. 9 · O consumidor atento"]],
   hist:[["islamico","Cap. 10 · Mundo islâmico"],["altaidade","Cap. 11 · Alta Idade Média"]],
   geo:[["rural","Cap. 10 · Espaço rural"],["urbano","Cap. 11 · Espaço urbano"]],
@@ -1992,7 +1971,7 @@ const TOPICS = {
 
 /* Treinos que não caem na próxima prova: continuam no Praticar para revisar, mas fora do treino completo. */
 const TOPICS_OLD = {
-  mat:[["base","Pré-requisitos"],["porcentagem","Cap. 8 · Porcentagem"],["probabilidade","Cap. 8 · Probabilidade"],["poliedros","Cap. 10 · Poliedros e planificações"],["algebra","Cap. 10 · Noções de álgebra"]],
+  mat:[["porcentagem","Cap. 8 · Porcentagem"],["probabilidade","Cap. 8 · Probabilidade"],["poliedros","Cap. 10 · Poliedros e planificações"],["algebra","Cap. 10 · Noções de álgebra"]],
   hist:[["roma","Cap. 8 · Império Romano"],["bizancio","Cap. 9 · Império Bizantino"]],
   geo:[["vegetacao","Cap. 8 · Formações vegetais"],["acao","Cap. 9 · Ação humana no clima e na vegetação"]],
   cien:[["locomotor","Cap. 8 · Sistema locomotor"],["misturas","Cap. 9 · Misturas"]]
@@ -2004,11 +1983,11 @@ const LESSON_NOW = {
 };
 const curLessons=s=>LESSON_NOW[s]?LESSON_NOW[s].map(id=>findLesson(s,id)):LESSONS[s];
 /* Reforço de base pedido pela família: aparece em destaque na matéria, fora da trilha e da revisão antiga. */
-const LESSON_BASE = {mat:["divisao"]};
+const LESSON_BASE = {mat:["base","divisao"]};
 /* Nome da caixa com o que não cai na próxima prova (o padrão é "Revisão da prova anterior"). */
 const OLD_LABEL = {mat:"Não cai na recuperação"};
 /* Simulado: sorteia 1 questão fácil, 1 média e 1 difícil de cada assunto da prova (menos os de reforço de base). */
-const SIMULADO = {mat:{skip:["divisao"]}};
+const SIMULADO = {mat:{skip:["divisao","base"]}};
 const oldLessons=s=>LESSON_NOW[s]?LESSONS[s].filter(l=>!LESSON_NOW[s].includes(l.id)&&!(LESSON_BASE[s]||[]).includes(l.id)):[];
 
 /* Cada questão: [pergunta, [5 alternativas — a certa sempre primeiro, elas são embaralhadas], 0, explicação, nível]
@@ -2078,7 +2057,69 @@ const Q = {
   ["Uma fita de 4,8 m foi cortada em pedaços de 0,6 m. Quantos pedaços saíram?",["8","6","80","0,8","12"],0,"4,8 ÷ 0,6 → 48 ÷ 6 = 8.",3],
   ["Qual expressão tem resultado 0,01?",["0,1 × 0,1","0,1 + 0,1","0,1 × 10","1 ÷ 10","0,01 × 10"],0,"1 × 1 = 1, com duas casas: 0,01.",3],
   ["Qual é o valor de 2 × 1,25 + 0,5?",["3","2,75","3,5","2,5","1,75"],0,"Primeiro a multiplicação: 2 × 1,25 = 2,5. Depois 2,5 + 0,5 = 3.",3],
-  ["(0,2)³ = ?",["0,008","0,6","0,08","0,006","0,8"],0,"0,2 × 0,2 × 0,2: 2 × 2 × 2 = 8, com três casas: 0,008.",3]
+  ["(0,2)³ = ?",["0,008","0,6","0,08","0,006","0,8"],0,"0,2 × 0,2 × 0,2: 2 × 2 × 2 = 8, com três casas: 0,008.",3],
+  ["Qual é o maior número: 3,61; 8,4; 5,47; 0,4; 4,7?", ["8,4", "0,4", "3,61", "4,7", "5,47"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 8,4.", 1],
+  ["Qual é o maior número: 3,91; 9,9; 4,8; 2,11; 0,65?", ["9,9", "0,65", "2,11", "3,91", "4,8"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 9,9.", 1],
+  ["Qual é o maior número: 3,9; 9,9; 6,83; 5,13; 4,8?", ["9,9", "3,9", "4,8", "5,13", "6,83"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 9,9.", 1],
+  ["Qual é o maior número: 7,3; 3,8; 4,62; 9,5; 3,05?", ["9,5", "3,05", "3,8", "4,62", "7,3"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 9,5.", 1],
+  ["Qual é o maior número: 8,02; 6,6; 6; 2,76; 5,8?", ["8,02", "2,76", "5,8", "6", "6,6"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 8,02.", 1],
+  ["Qual é o maior número: 3,4; 4,49; 7,07; 0,89; 8,6?", ["8,6", "0,89", "3,4", "4,49", "7,07"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 8,6.", 1],
+  ["Qual é o maior número: 6,44; 8,9; 0,18; 0,25; 1,6?", ["8,9", "0,18", "0,25", "1,6", "6,44"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 8,9.", 1],
+  ["Qual é o maior número: 0,84; 5; 1,3; 1,4; 8?", ["8", "0,84", "1,3", "1,4", "5"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 8.", 1],
+  ["Qual é o maior número: 8,5; 8,58; 5,08; 8,4; 6,9?", ["8,58", "5,08", "6,9", "8,4", "8,5"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 8,58.", 1],
+  ["Qual é o maior número: 5,88; 0,6; 2,5; 9,3; 8,27?", ["9,3", "0,6", "2,5", "5,88", "8,27"], 0, "Compare a parte inteira; se for igual, compare os décimos e depois os centésimos. O maior é 9,3.", 1],
+  ["Quanto é 36,61 + 13,4?", ["50,01", "50,11", "49,91", "51,01", "500,1"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e some como números inteiros. Resultado: 50,01.", 2],
+  ["Quanto é 44,18 + 19,58?", ["63,76", "63,86", "63,66", "64,76", "637,6"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e some como números inteiros. Resultado: 63,76.", 2],
+  ["Quanto é 40,5 + 26,3?", ["66,8", "66,9", "66,7", "67,8", "668"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e some como números inteiros. Resultado: 66,8.", 2],
+  ["Quanto é 44,5 + 18?", ["62,5", "62,6", "62,4", "63,5", "625"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e some como números inteiros. Resultado: 62,5.", 2],
+  ["Quanto é 8,95 + 12,77?", ["21,72", "21,82", "21,62", "22,72", "217,2"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e some como números inteiros. Resultado: 21,72.", 2],
+  ["Quanto é 41,1 + 2,9?", ["44", "44,1", "43,9", "45", "440"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e some como números inteiros. Resultado: 44.", 2],
+  ["Quanto é 18,05 − 1,98?", ["16,07", "16,17", "15,97", "17,07", "160,7"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e subtraia como números inteiros. Resultado: 16,07.", 3],
+  ["Quanto é 45,54 + 4,22?", ["49,76", "49,86", "49,66", "50,76", "497,6"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e some como números inteiros. Resultado: 49,76.", 2],
+  ["Quanto é 43,6 + 12,11?", ["55,71", "55,81", "55,61", "56,71", "557,1"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e some como números inteiros. Resultado: 55,71.", 2],
+  ["Quanto é 42,36 + 22,8?", ["65,16", "65,26", "65,06", "66,16", "651,6"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e some como números inteiros. Resultado: 65,16.", 2],
+  ["Quanto é 45,87 − 7,6?", ["38,27", "38,37", "38,17", "39,27", "382,7"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e subtraia como números inteiros. Resultado: 38,27.", 3],
+  ["Quanto é 24,8 − 3,57?", ["21,23", "21,33", "21,13", "22,23", "212,3"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e subtraia como números inteiros. Resultado: 21,23.", 2],
+  ["Quanto é 36,35 − 8,95?", ["27,4", "27,5", "27,3", "28,4", "274"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e subtraia como números inteiros. Resultado: 27,4.", 3],
+  ["Quanto é 32,5 − 21,3?", ["11,2", "11,3", "11,1", "12,2", "112"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e subtraia como números inteiros. Resultado: 11,2.", 2],
+  ["Quanto é 47,84 − 13,5?", ["34,34", "34,44", "34,24", "35,34", "343,4"], 0, "Vírgula embaixo de vírgula. Complete com zeros se precisar e subtraia como números inteiros. Resultado: 34,34.", 3],
+  ["Quanto é 18,9 × 100?", ["1 890", "189", "18 900", "1,89", "0,189"], 0, "Vezes 100: a vírgula anda 2 casas para a direita. Resultado: 1 890.", 2],
+  ["Quanto é 19,6 ÷ 100?", ["0,196", "196", "19 600", "1,96", "1 960"], 0, "Dividido por 100: a vírgula anda 2 casas para a esquerda. Resultado: 0,196.", 2],
+  ["Quanto é 27,809 × 1 000?", ["27 809", "2 780,9", "278 090", "0,278", "0,028"], 0, "Vezes 1 000: a vírgula anda 3 casas para a direita. Resultado: 27 809.", 2],
+  ["Quanto é 53 × 1 000?", ["53 000", "5 300", "530 000", "0,53", "0,053"], 0, "Vezes 1 000: a vírgula anda 3 casas para a direita. Resultado: 53 000.", 2],
+  ["Quanto é 25,9 ÷ 100?", ["0,259", "259", "25 900", "2,59", "2 590"], 0, "Dividido por 100: a vírgula anda 2 casas para a esquerda. Resultado: 0,259.", 2],
+  ["Quanto é 54,411 × 100?", ["5 441,1", "544,11", "54 411", "5,441", "0,544"], 0, "Vezes 100: a vírgula anda 2 casas para a direita. Resultado: 5 441,1.", 2],
+  ["Quanto é 88,6 × 1 000?", ["88 600", "8 860", "886 000", "0,886", "0,089"], 0, "Vezes 1 000: a vírgula anda 3 casas para a direita. Resultado: 88 600.", 2],
+  ["Quanto é 51,43 × 1 000?", ["51 430", "5 143", "514 300", "0,514", "0,051"], 0, "Vezes 1 000: a vírgula anda 3 casas para a direita. Resultado: 51 430.", 2],
+  ["Quanto é 13,73 × 1 000?", ["13 730", "1 373", "137 300", "0,137", "0,014"], 0, "Vezes 1 000: a vírgula anda 3 casas para a direita. Resultado: 13 730.", 2],
+  ["Quanto é 43 ÷ 1 000?", ["0,043", "4 300", "430 000", "0,43", "43 000"], 0, "Dividido por 1 000: a vírgula anda 3 casas para a esquerda. Resultado: 0,043.", 2],
+  ["Quanto é 21,141 × 1 000?", ["21 141", "2 114,1", "211 410", "0,211", "0,021"], 0, "Vezes 1 000: a vírgula anda 3 casas para a direita. Resultado: 21 141.", 2],
+  ["Quanto é 2,3 × 3?", ["6,9", "69", "0,69", "7,9", "6,8"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (1). Resultado: 6,9.", 3],
+  ["Quanto é 9,6 × 6?", ["57,6", "576", "5,76", "58,6", "57,5"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (1). Resultado: 57,6.", 3],
+  ["Quanto é 9,2 × 1,6?", ["14,72", "147,2", "1,472", "15,72", "14,62"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (2). Resultado: 14,72.", 3],
+  ["Quanto é 4,3 × 2?", ["8,6", "86", "0,86", "9,6", "8,5"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (1). Resultado: 8,6.", 3],
+  ["Quanto é 1,8 × 8?", ["14,4", "144", "1,44", "15,4", "14,3"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (1). Resultado: 14,4.", 3],
+  ["Quanto é 1,8 × 2?", ["3,6", "36", "0,36", "4,6", "3,5"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (1). Resultado: 3,6.", 3],
+  ["Quanto é 4,3 × 6?", ["25,8", "258", "2,58", "26,8", "25,7"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (1). Resultado: 25,8.", 3],
+  ["Quanto é 7,7 × 5?", ["38,5", "385", "3,85", "39,5", "38,4"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (1). Resultado: 38,5.", 3],
+  ["Quanto é 6,8 × 3?", ["20,4", "204", "2,04", "21,4", "20,3"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (1). Resultado: 20,4.", 3],
+  ["Quanto é 7 × 1,8?", ["12,6", "126", "1,26", "13,6", "12,5"], 0, "Multiplique sem a vírgula e depois conte as casas depois da vírgula dos dois números (2). Resultado: 12,6.", 3],
+  ["Qual número decimal representa a fração 1/20?", ["0,05", "1,2", "0,5", "0,005", "0,55"], 0, "Fração é divisão: 1 ÷ 20 = 0,05. Ou: 1/20 = 5/100 = 0,05.", 2],
+  ["Qual número decimal representa a fração 7/100?", ["0,07", "7,1", "0,7", "0,007", "0,57"], 0, "Fração é divisão: 7 ÷ 100 = 0,07. Ou: 7/100 = 7/100 = 0,07.", 2],
+  ["Qual número decimal representa a fração 3/5?", ["0,6", "3,5", "6", "0,06", "1,1"], 0, "Fração é divisão: 3 ÷ 5 = 0,6. Ou: 3/5 = 60/100 = 0,6.", 2],
+  ["Qual número decimal representa a fração 3/50?", ["0,06", "3,5", "0,6", "0,006", "0,56"], 0, "Fração é divisão: 3 ÷ 50 = 0,06. Ou: 3/50 = 6/100 = 0,06.", 2],
+  ["Qual número decimal representa a fração 3/10?", ["0,3", "3,1", "3", "0,03", "0,8"], 0, "Fração é divisão: 3 ÷ 10 = 0,3. Ou: 3/10 = 30/100 = 0,3.", 2],
+  ["Qual número decimal representa a fração 4/5?", ["0,8", "4,5", "8", "0,08", "1,3"], 0, "Fração é divisão: 4 ÷ 5 = 0,8. Ou: 4/5 = 80/100 = 0,8.", 2],
+  ["Qual número decimal representa a fração 1/2?", ["0,5", "1,2", "5", "0,05", "1"], 0, "Fração é divisão: 1 ÷ 2 = 0,5. Ou: 1/2 = 50/100 = 0,5.", 2],
+  ["Qual número decimal representa a fração 7/10?", ["0,7", "7,1", "7", "0,07", "1,2"], 0, "Fração é divisão: 7 ÷ 10 = 0,7. Ou: 7/10 = 70/100 = 0,7.", 2],
+  ["Qual número decimal representa a fração 3/4?", ["0,75", "3,4", "7,5", "0,075", "1,25"], 0, "Fração é divisão: 3 ÷ 4 = 0,75. Ou: 3/4 = 75/100 = 0,75.", 2],
+  ["Qual número decimal representa a fração 13/100?", ["0,13", "13,1", "1,3", "0,013", "0,63"], 0, "Fração é divisão: 13 ÷ 100 = 0,13. Ou: 13/100 = 13/100 = 0,13.", 2],
+  ["Um caderno custa R$ 12,61. Comprando 4, quanto se paga e qual é o troco de R$ 60?", ["Paga R$ 50,44 e recebe R$ 9,56", "Paga R$ 51,44 e recebe R$ 8,56", "Paga R$ 16,61 e recebe R$ 43,39", "Paga R$ 50,44 e recebe R$ 10,56", "Paga R$ 504,4 e recebe nada"], 0, "Gasto: 4 × 12,61 = 50,44. Troco: 60 − 50,44 = 9,56.", 3],
+  ["Um caderno custa R$ 19,98. Comprando 2, quanto se paga e qual é o troco de R$ 40?", ["Paga R$ 39,96 e recebe R$ 0,04", "Paga R$ 40,96 e recebe R$ -0,96", "Paga R$ 21,98 e recebe R$ 18,02", "Paga R$ 39,96 e recebe R$ 1,04", "Paga R$ 399,6 e recebe nada"], 0, "Gasto: 2 × 19,98 = 39,96. Troco: 40 − 39,96 = 0,04.", 3],
+  ["Um caderno custa R$ 22,54. Comprando 2, quanto se paga e qual é o troco de R$ 50?", ["Paga R$ 45,08 e recebe R$ 4,92", "Paga R$ 46,08 e recebe R$ 3,92", "Paga R$ 24,54 e recebe R$ 25,46", "Paga R$ 45,08 e recebe R$ 5,92", "Paga R$ 450,8 e recebe nada"], 0, "Gasto: 2 × 22,54 = 45,08. Troco: 50 − 45,08 = 4,92.", 3],
+  ["Um caderno custa R$ 13,29. Comprando 4, quanto se paga e qual é o troco de R$ 60?", ["Paga R$ 53,16 e recebe R$ 6,84", "Paga R$ 54,16 e recebe R$ 5,84", "Paga R$ 17,29 e recebe R$ 42,71", "Paga R$ 53,16 e recebe R$ 7,84", "Paga R$ 531,6 e recebe nada"], 0, "Gasto: 4 × 13,29 = 53,16. Troco: 60 − 53,16 = 6,84.", 3],
+  ["Um caderno custa R$ 24,41. Comprando 3, quanto se paga e qual é o troco de R$ 80?", ["Paga R$ 73,23 e recebe R$ 6,77", "Paga R$ 74,23 e recebe R$ 5,77", "Paga R$ 27,41 e recebe R$ 52,59", "Paga R$ 73,23 e recebe R$ 7,77", "Paga R$ 732,3 e recebe nada"], 0, "Gasto: 3 × 24,41 = 73,23. Troco: 80 − 73,23 = 6,77.", 3],
+  ["Um caderno custa R$ 11,23. Comprando 4, quanto se paga e qual é o troco de R$ 50?", ["Paga R$ 44,92 e recebe R$ 5,08", "Paga R$ 45,92 e recebe R$ 4,08", "Paga R$ 15,23 e recebe R$ 34,77", "Paga R$ 44,92 e recebe R$ 6,08", "Paga R$ 449,2 e recebe nada"], 0, "Gasto: 4 × 11,23 = 44,92. Troco: 50 − 44,92 = 5,08.", 3]
  ],
  "mat/porcentagem":[
   ["10% de 80 = ?",["8","10","80","0,8","800"],0,"10% é dividir por 10.",1],
@@ -2166,7 +2207,43 @@ const Q = {
   ["Num mapa, a escola fica em (3, 4) e a casa de Alice em (3, 1). Qual a distância entre elas?",["3 casas, na vertical","3 casas, na horizontal","4 casas","1 casa","7 casas"],0,"O x é igual (3). Só o y muda: 4 − 1 = 3.",3],
   ["Uma figura foi ampliada: o ponto (2, 1) virou (6, 3). Ela foi ampliada quantas vezes?",["3 vezes","2 vezes","4 vezes","6 vezes","5 vezes"],0,"2 × 3 = 6 e 1 × 3 = 3.",3],
   ["Quais pontos estão em cima do eixo y?",["(0, 2) e (0, 7)","(2, 0) e (7, 0)","(2, 2) e (7, 7)","(1, 2) e (1, 7)","(2, 1) e (7, 1)"],0,"No eixo y, o x é sempre 0.",3],
-  ["Numa planta baixa, o que NÃO aparece?",["a altura do telhado","os cômodos","as portas","as janelas","as paredes"],0,"Vista de cima não mostra alturas.",3]
+  ["Numa planta baixa, o que NÃO aparece?",["a altura do telhado","os cômodos","as portas","as janelas","as paredes"],0,"Vista de cima não mostra alturas.",3],
+  ["Para marcar o ponto (3, 6), saindo da origem (0, 0), ela anda:", ["3 para a direita e 6 para cima", "6 para a direita e 3 para cima", "3 para cima e 6 para a direita", "9 para a direita", "3 para a esquerda e 6 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 3 para a direita e 6 para cima.", 1],
+  ["Para marcar o ponto (8, 5), saindo da origem (0, 0), ela anda:", ["8 para a direita e 5 para cima", "5 para a direita e 8 para cima", "8 para cima e 5 para a direita", "13 para a direita", "8 para a esquerda e 5 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 8 para a direita e 5 para cima.", 1],
+  ["Para marcar o ponto (9, 3), saindo da origem (0, 0), ela anda:", ["9 para a direita e 3 para cima", "3 para a direita e 9 para cima", "9 para cima e 3 para a direita", "12 para a direita", "9 para a esquerda e 3 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 9 para a direita e 3 para cima.", 1],
+  ["Para marcar o ponto (8, 4), saindo da origem (0, 0), ela anda:", ["8 para a direita e 4 para cima", "4 para a direita e 8 para cima", "8 para cima e 4 para a direita", "12 para a direita", "8 para a esquerda e 4 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 8 para a direita e 4 para cima.", 1],
+  ["Para marcar o ponto (9, 2), saindo da origem (0, 0), ela anda:", ["9 para a direita e 2 para cima", "2 para a direita e 9 para cima", "9 para cima e 2 para a direita", "11 para a direita", "9 para a esquerda e 2 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 9 para a direita e 2 para cima.", 1],
+  ["Para marcar o ponto (1, 8), saindo da origem (0, 0), ela anda:", ["1 para a direita e 8 para cima", "8 para a direita e 1 para cima", "1 para cima e 8 para a direita", "9 para a direita", "1 para a esquerda e 8 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 1 para a direita e 8 para cima.", 1],
+  ["Para marcar o ponto (8, 1), saindo da origem (0, 0), ela anda:", ["8 para a direita e 1 para cima", "1 para a direita e 8 para cima", "8 para cima e 1 para a direita", "9 para a direita", "8 para a esquerda e 1 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 8 para a direita e 1 para cima.", 1],
+  ["Para marcar o ponto (4, 5), saindo da origem (0, 0), ela anda:", ["4 para a direita e 5 para cima", "5 para a direita e 4 para cima", "4 para cima e 5 para a direita", "9 para a direita", "4 para a esquerda e 5 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 4 para a direita e 5 para cima.", 1],
+  ["Para marcar o ponto (6, 4), saindo da origem (0, 0), ela anda:", ["6 para a direita e 4 para cima", "4 para a direita e 6 para cima", "6 para cima e 4 para a direita", "10 para a direita", "6 para a esquerda e 4 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 6 para a direita e 4 para cima.", 1],
+  ["Para marcar o ponto (5, 9), saindo da origem (0, 0), ela anda:", ["5 para a direita e 9 para cima", "9 para a direita e 5 para cima", "5 para cima e 9 para a direita", "14 para a direita", "5 para a esquerda e 9 para baixo"], 0, "No par (x, y), o primeiro número é o x (anda para o lado) e o segundo é o y (anda para cima): 5 para a direita e 9 para cima.", 1],
+  ["O ponto (8, 4) andou 1 casa para a direita e 1 casa para baixo. Onde ele chegou?", ["(9, 3)", "(7, 5)", "(9, 4)", "(3, 9)", "(10, 3)"], 0, "Para os lados muda o x; para cima e para baixo muda o y. x: 8 + 1 = 9. y: 4 − 1 = 3. Chegou em (9, 3).", 2],
+  ["O ponto (8, 8) andou 4 casas para a direita e 3 casas para cima. Onde ele chegou?", ["(12, 11)", "(11, 12)", "(4, 5)", "(12, 8)", "(13, 11)"], 0, "Para os lados muda o x; para cima e para baixo muda o y. x: 8 + 4 = 12. y: 8 + 3 = 11. Chegou em (12, 11).", 2],
+  ["O ponto (5, 4) andou 5 casas para a direita e 3 casas para cima. Onde ele chegou?", ["(10, 7)", "(8, 9)", "(0, 1)", "(10, 4)", "(7, 10)"], 0, "Para os lados muda o x; para cima e para baixo muda o y. x: 5 + 5 = 10. y: 4 + 3 = 7. Chegou em (10, 7).", 2],
+  ["O ponto (4, 5) andou 1 casa para a esquerda e 3 casas para baixo. Onde ele chegou?", ["(3, 2)", "(1, 4)", "(5, 8)", "(3, 5)", "(2, 3)"], 0, "Para os lados muda o x; para cima e para baixo muda o y. x: 4 − 1 = 3. y: 5 − 3 = 2. Chegou em (3, 2).", 2],
+  ["O ponto (6, 6) andou 5 casas para a direita e 2 casas para cima. Onde ele chegou?", ["(11, 8)", "(8, 11)", "(1, 4)", "(11, 6)", "(12, 8)"], 0, "Para os lados muda o x; para cima e para baixo muda o y. x: 6 + 5 = 11. y: 6 + 2 = 8. Chegou em (11, 8).", 2],
+  ["O ponto (8, 2) andou 2 casas para cima. Onde ele chegou?", ["(8, 4)", "(10, 2)", "(8, 0)", "(8, 2)", "(4, 8)"], 0, "Para os lados muda o x; para cima e para baixo muda o y. x: 8 + 0 = 8. y: 2 + 2 = 4. Chegou em (8, 4).", 2],
+  ["O ponto (5, 8) andou 3 casas para a esquerda e 5 casas para cima. Onde ele chegou?", ["(2, 13)", "(10, 5)", "(8, 3)", "(2, 8)", "(13, 2)"], 0, "Para os lados muda o x; para cima e para baixo muda o y. x: 5 − 3 = 2. y: 8 + 5 = 13. Chegou em (2, 13).", 2],
+  ["O ponto (8, 6) andou 4 casas para a direita e 1 casa para baixo. Onde ele chegou?", ["(12, 5)", "(7, 10)", "(4, 7)", "(12, 6)", "(5, 12)"], 0, "Para os lados muda o x; para cima e para baixo muda o y. x: 8 + 4 = 12. y: 6 − 1 = 5. Chegou em (12, 5).", 2],
+  ["Uma figura foi ampliada: todas as coordenadas foram multiplicadas por 2. O vértice (2, 5) vai para:", ["(4, 10)", "(4, 7)", "(4, 5)", "(2, 10)", "(10, 4)"], 0, "Multiplique os dois números por 2: 2 × 2 = 4 e 5 × 2 = 10. Novo ponto: (4, 10).", 3],
+  ["Uma figura foi reduzida pela metade: as coordenadas foram divididas por 2. O vértice (2, 4) vai para:", ["(1, 2)", "(0, 2)", "(1, 4)", "(2, 2)", "(4, 8)"], 0, "Divida os dois números por 2: 2 ÷ 2 = 1 e 4 ÷ 2 = 2. Novo ponto: (1, 2).", 3],
+  ["Uma figura foi reduzida pela metade: as coordenadas foram divididas por 2. O vértice (4, 12) vai para:", ["(2, 6)", "(2, 10)", "(2, 12)", "(4, 6)", "(8, 24)"], 0, "Divida os dois números por 2: 4 ÷ 2 = 2 e 12 ÷ 2 = 6. Novo ponto: (2, 6).", 3],
+  ["Uma figura foi reduzida pela metade: as coordenadas foram divididas por 2. O vértice (8, 8) vai para:", ["(4, 4)", "(6, 6)", "(4, 8)", "(8, 4)", "(16, 16)"], 0, "Divida os dois números por 2: 8 ÷ 2 = 4 e 8 ÷ 2 = 4. Novo ponto: (4, 4).", 3],
+  ["Uma figura foi ampliada: todas as coordenadas foram multiplicadas por 3. O vértice (2, 6) vai para:", ["(6, 18)", "(5, 9)", "(6, 6)", "(2, 18)", "(18, 6)"], 0, "Multiplique os dois números por 3: 2 × 3 = 6 e 6 × 3 = 18. Novo ponto: (6, 18).", 3],
+  ["Uma figura foi reduzida pela metade: as coordenadas foram divididas por 2. O vértice (10, 12) vai para:", ["(5, 6)", "(8, 10)", "(5, 12)", "(10, 6)", "(20, 24)"], 0, "Divida os dois números por 2: 10 ÷ 2 = 5 e 12 ÷ 2 = 6. Novo ponto: (5, 6).", 3],
+  ["Uma figura foi reduzida pela metade: as coordenadas foram divididas por 2. O vértice (12, 10) vai para:", ["(6, 5)", "(10, 8)", "(6, 10)", "(12, 5)", "(24, 20)"], 0, "Divida os dois números por 2: 12 ÷ 2 = 6 e 10 ÷ 2 = 5. Novo ponto: (6, 5).", 3],
+  ["Uma figura foi ampliada: todas as coordenadas foram multiplicadas por 3. O vértice (2, 4) vai para:", ["(6, 12)", "(5, 7)", "(6, 4)", "(2, 12)", "(12, 6)"], 0, "Multiplique os dois números por 3: 2 × 3 = 6 e 4 × 3 = 12. Novo ponto: (6, 12).", 3],
+  ["Uma figura foi ampliada: todas as coordenadas foram multiplicadas por 2. O vértice (5, 5) vai para:", ["(10, 10)", "(7, 7)", "(10, 5)", "(5, 10)", "(11, 10)"], 0, "Multiplique os dois números por 2: 5 × 2 = 10 e 5 × 2 = 10. Novo ponto: (10, 10).", 3],
+  ["Uma figura foi ampliada: todas as coordenadas foram multiplicadas por 2. O vértice (6, 6) vai para:", ["(12, 12)", "(8, 8)", "(12, 6)", "(6, 12)", "(13, 12)"], 0, "Multiplique os dois números por 2: 6 × 2 = 12 e 6 × 2 = 12. Novo ponto: (12, 12).", 3],
+  ["Onde fica o ponto (0, 5)?", ["em cima do eixo y", "em cima do eixo x", "na origem", "fora dos eixos", "no infinito"], 0, "Quando o x é 0, o ponto fica no eixo y (a linha de pé).", 2],
+  ["Onde fica o ponto (7, 0)?", ["em cima do eixo x", "em cima do eixo y", "na origem", "fora dos eixos", "no infinito"], 0, "Quando o y é 0, o ponto fica no eixo x (a linha deitada).", 2],
+  ["Onde fica o ponto (0, 0)?", ["na origem", "em cima do eixo x", "em cima do eixo y", "fora dos eixos", "no infinito"], 0, "(0, 0) é o encontro dos dois eixos: a origem.", 2],
+  ["Onde fica o ponto (4, 3)?", ["fora dos eixos", "em cima do eixo x", "em cima do eixo y", "na origem", "no infinito"], 0, "Nem x nem y são zero: o ponto fica fora dos eixos.", 2],
+  ["Quantas casas separam os pontos (3, 5) e (6, 5)?", ["3", "9", "6", "4", "5"], 0, "Os dois têm o mesmo y (5), então estão na mesma linha. A distância é a diferença dos x: 6 − 3 = 3.", 2],
+  ["Quantas casas separam os pontos (5, 8) e (6, 8)?", ["1", "11", "6", "2", "8"], 0, "Os dois têm o mesmo y (8), então estão na mesma linha. A distância é a diferença dos x: 6 − 5 = 1.", 2],
+  ["Quantas casas separam os pontos (7, 8) e (9, 8)?", ["2", "16", "9", "3", "8"], 0, "Os dois têm o mesmo y (8), então estão na mesma linha. A distância é a diferença dos x: 9 − 7 = 2.", 2],
+  ["Quantas casas separam os pontos (5, 6) e (7, 6)?", ["2", "12", "7", "3", "6"], 0, "Os dois têm o mesmo y (6), então estão na mesma linha. A distância é a diferença dos x: 7 − 5 = 2.", 2]
  ],
  "port/cap8":[
   ["Qual o principal objetivo de um cartaz de campanha de conscientização?",["Convencer as pessoas a mudar um comportamento","Vender um produto","Contar uma história inventada","Informar o placar de um jogo","Ensinar uma receita"],0,"Campanha quer mudar atitudes, como economizar água.",1],
@@ -2673,7 +2750,41 @@ const Q = {
   ["Quantos minutos tem um dia inteiro?",["1 440","2 400","1 400","240","864"],0,"24 × 60 = 1 440 min.",3],
   ["Alice estudou 45 min de manhã e 1 h 20 min à tarde. Quanto estudou no total?",["2 h 05 min","1 h 65 min","2 h 25 min","1 h 05 min","2 h 65 min"],0,"45 + 80 = 125 min = 2 h 05 min.",3],
   ["Um século tem quantos anos?",["100","10","1 000","50","12"],0,"Década = 10 anos; século = 100 anos.",2],
-  ["A pizza ficou 25 min no forno e saiu às 20 h 10. A que horas entrou?",["19 h 45","19 h 85","20 h 35","19 h 55","19 h 35"],0,"20 h 10 = 19 h 70. 70 − 25 = 45 → 19 h 45.",3]
+  ["A pizza ficou 25 min no forno e saiu às 20 h 10. A que horas entrou?",["19 h 45","19 h 85","20 h 35","19 h 55","19 h 35"],0,"20 h 10 = 19 h 70. 70 − 25 = 45 → 19 h 45.",3],
+  ["7 semanas têm quantos dias?", ["49 dias", "490 dias", "700 dias", "56 dias", "51 dias"], 0, "1 semana = 7 dias. 7 × 7 = 49 dias.", 1],
+  ["5 dias têm quantas horas?", ["120 h", "1 200 h", "500 h", "180 h", "60 h"], 0, "1 dia = 24 h. 5 × 24 = 120 h.", 2],
+  ["12 horas são quantos minutos?", ["720 min", "72 min", "1 200 min", "780 min", "360 min"], 0, "1 h = 60 min. 12 × 60 = 720 min.", 1],
+  ["8 minutos são quantos segundos?", ["480 s", "48 s", "800 s", "540 s", "240 s"], 0, "1 min = 60 s. 8 × 60 = 480 s.", 2],
+  ["8 horas são quantos minutos?", ["480 min", "48 min", "800 min", "540 min", "240 min"], 0, "1 h = 60 min. 8 × 60 = 480 min.", 1],
+  ["5 semanas têm quantos dias?", ["35 dias", "350 dias", "500 dias", "42 dias", "37 dias"], 0, "1 semana = 7 dias. 5 × 7 = 35 dias.", 1],
+  ["10 horas são quantos minutos?", ["600 min", "60 min", "1 000 min", "660 min", "300 min"], 0, "1 h = 60 min. 10 × 60 = 600 min.", 1],
+  ["660 minutos são quantas horas?", ["11 h", "110 h", "66 000 h", "71 h", "13 h"], 0, "Minutos para horas: ÷ 60. 660 ÷ 60 = 11 h.", 2],
+  ["10 minutos são quantos segundos?", ["600 s", "60 s", "1 000 s", "660 s", "300 s"], 0, "1 min = 60 s. 10 × 60 = 600 s.", 2],
+  ["360 minutos são quantas horas?", ["6 h", "60 h", "36 000 h", "66 h", "3 h"], 0, "Minutos para horas: ÷ 60. 360 ÷ 60 = 6 h.", 2],
+  ["6 semanas têm quantos dias?", ["42 dias", "420 dias", "600 dias", "49 dias", "21 dias"], 0, "1 semana = 7 dias. 6 × 7 = 42 dias.", 1],
+  ["3 semanas têm quantos dias?", ["21 dias", "210 dias", "300 dias", "28 dias", "23 dias"], 0, "1 semana = 7 dias. 3 × 7 = 21 dias.", 1],
+  ["9 horas são quantos minutos?", ["540 min", "54 min", "900 min", "600 min", "270 min"], 0, "1 h = 60 min. 9 × 60 = 540 min.", 1],
+  ["Um filme começou às 10h15 e terminou às 12h26. Quanto tempo durou?", ["2 h 11 min", "3 h 11 min", "2 h 21 min", "171 min", "126 min"], 0, "Do começo até o fim: de 10h15 até 12h26 são 131 minutos = 2 h 11 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 15h10 e terminou às 15h45. Quanto tempo durou?", ["35 min", "1 h 35 min", "45 min", "75 min", "30 min"], 0, "Do começo até o fim: de 15h10 até 15h45 são 35 minutos = 35 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 13h45 e terminou às 14h49. Quanto tempo durou?", ["1 h 4 min", "2 h 4 min", "1 h 14 min", "104 min", "59 min"], 0, "Do começo até o fim: de 13h45 até 14h49 são 64 minutos = 1 h 4 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 10h40 e terminou às 11h26. Quanto tempo durou?", ["46 min", "1 h 46 min", "56 min", "86 min", "1 h 14 min"], 0, "Do começo até o fim: de 10h40 até 11h26 são 46 minutos = 46 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 8h15 e terminou às 10h28. Quanto tempo durou?", ["2 h 13 min", "3 h 13 min", "2 h 23 min", "173 min", "128 min"], 0, "Do começo até o fim: de 8h15 até 10h28 são 133 minutos = 2 h 13 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 12h10 e terminou às 14h15. Quanto tempo durou?", ["2 h 5 min", "3 h 5 min", "2 h 15 min", "165 min", "120 min"], 0, "Do começo até o fim: de 12h10 até 14h15 são 125 minutos = 2 h 5 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 13h10 e terminou às 14h59. Quanto tempo durou?", ["1 h 49 min", "2 h 49 min", "1 h 59 min", "149 min", "104 min"], 0, "Do começo até o fim: de 13h10 até 14h59 são 109 minutos = 1 h 49 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 9h15 e terminou às 11h09. Quanto tempo durou?", ["1 h 54 min", "2 h 54 min", "1 h 4 min", "154 min", "2 h 6 min"], 0, "Do começo até o fim: de 9h15 até 11h09 são 114 minutos = 1 h 54 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 11h20 e terminou às 14h18. Quanto tempo durou?", ["2 h 58 min", "3 h 58 min", "2 h 8 min", "218 min", "3 h 2 min"], 0, "Do começo até o fim: de 11h20 até 14h18 são 178 minutos = 2 h 58 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 13h40 e terminou às 14h40. Quanto tempo durou?", ["1 h", "2 h ", "1 h 10 min", "100 min", "55 min"], 0, "Do começo até o fim: de 13h40 até 14h40 são 60 minutos = 1 h. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 7h45 e terminou às 10h11. Quanto tempo durou?", ["2 h 26 min", "3 h 26 min", "2 h 36 min", "186 min", "3 h 34 min"], 0, "Do começo até o fim: de 7h45 até 10h11 são 146 minutos = 2 h 26 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Um filme começou às 13h15 e terminou às 13h46. Quanto tempo durou?", ["31 min", "1 h 31 min", "41 min", "71 min", "26 min"], 0, "Do começo até o fim: de 13h15 até 13h46 são 31 minutos = 31 min. Dica: conte primeiro as horas inteiras e depois os minutos.", 3],
+  ["Alice começou a estudar às 10h15 e estudou por 70 minutos. A que horas terminou?", ["11h25", "10h85", "12h25", "11h35", "11h15"], 0, "15 + 70 = 85 minutos. Como 60 min = 1 h, ficam 1 h a mais e 25 min: 11h25.", 2],
+  ["Alice começou a estudar às 20h05 e estudou por 50 minutos. A que horas terminou?", ["20h55", "21h55", "20h05", "21h05", "19h55"], 0, "5 + 50 = 55 minutos. Como 60 min = 1 h, ficam 0 h a mais e 55 min: 20h55.", 2],
+  ["Alice começou a estudar às 10h45 e estudou por 20 minutos. A que horas terminou?", ["11h05", "10h65", "12h05", "11h15", "11h45"], 0, "45 + 20 = 65 minutos. Como 60 min = 1 h, ficam 1 h a mais e 5 min: 11h05.", 2],
+  ["Alice começou a estudar às 11h50 e estudou por 25 minutos. A que horas terminou?", ["12h15", "11h75", "13h15", "12h25", "12h50"], 0, "50 + 25 = 75 minutos. Como 60 min = 1 h, ficam 1 h a mais e 15 min: 12h15.", 2],
+  ["Alice começou a estudar às 13h20 e estudou por 35 minutos. A que horas terminou?", ["13h55", "14h55", "13h05", "14h20", "12h55"], 0, "20 + 35 = 55 minutos. Como 60 min = 1 h, ficam 0 h a mais e 55 min: 13h55.", 2],
+  ["Alice começou a estudar às 15h05 e estudou por 40 minutos. A que horas terminou?", ["15h45", "16h45", "15h55", "16h05", "14h45"], 0, "5 + 40 = 45 minutos. Como 60 min = 1 h, ficam 0 h a mais e 45 min: 15h45.", 2],
+  ["Alice começou a estudar às 10h15 e estudou por 50 minutos. A que horas terminou?", ["11h05", "10h65", "12h05", "11h15", "10h05"], 0, "15 + 50 = 65 minutos. Como 60 min = 1 h, ficam 1 h a mais e 5 min: 11h05.", 2],
+  ["Alice começou a estudar às 20h40 e estudou por 45 minutos. A que horas terminou?", ["21h25", "20h85", "22h25", "21h35", "21h40"], 0, "40 + 45 = 85 minutos. Como 60 min = 1 h, ficam 1 h a mais e 25 min: 21h25.", 2],
+  ["Alice começou a estudar às 7h45 e estudou por 25 minutos. A que horas terminou?", ["8h10", "7h70", "9h10", "8h20", "8h45"], 0, "45 + 25 = 70 minutos. Como 60 min = 1 h, ficam 1 h a mais e 10 min: 8h10.", 2]
  ],
  "mat/poliedros":[
   ["Quantas faces tem um cubo?",["6","8","12","4","5"],0,"Um dado tem 6 faces.",1],
@@ -2739,7 +2850,50 @@ const Q = {
   ["1 cm³ equivale a:",["1 mL","1 L","10 mL","1 g sempre","100 mL"],0,"1 cm³ = 1 mL; 1 000 cm³ = 1 L.",3],
   ["Estava 2 °C e a temperatura caiu 5 °C. Quanto ficou?",["−3 °C","3 °C","7 °C","−7 °C","0 °C"],0,"2 − 5 = −3 °C (três abaixo de zero).",3],
   ["Quantos pacotes de 250 g formam 1,5 kg?",["6","4","5","15","3"],0,"1,5 kg = 1 500 g → 1 500 ÷ 250 = 6.",3],
-  ["Um aquário de 20 cm × 10 cm × 10 cm cabe quantos litros?",["2 L","20 L","200 L","0,2 L","2 000 L"],0,"20 × 10 × 10 = 2 000 cm³ = 2 000 mL = 2 L.",3]
+  ["Um aquário de 20 cm × 10 cm × 10 cm cabe quantos litros?",["2 L","20 L","200 L","0,2 L","2 000 L"],0,"20 × 10 × 10 = 2 000 cm³ = 2 000 mL = 2 L.",3],
+  ["1,7 L são quantos mililitros?", ["1 700 mL", "17 000 mL", "170 mL", "17 mL", "1 701 mL"], 0, "1 L = 1 000 mL. 1,7 × 1 000 = 1 700 mL.", 2],
+  ["3 000 g são quantos quilogramas?", ["3 kg", "30 kg", "0,3 kg", "300 kg", "4 kg"], 0, "De g para kg: ÷ 1 000. 3 000 ÷ 1 000 = 3 kg.", 2],
+  ["3 L são quantos mililitros?", ["3 000 mL", "30 000 mL", "300 mL", "30 mL", "3 001 mL"], 0, "1 L = 1 000 mL. 3 × 1 000 = 3 000 mL.", 2],
+  ["2 kg são quantos gramas?", ["2 000 g", "20 000 g", "200 g", "20 g", "2 001 g"], 0, "1 kg = 1 000 g. 2 × 1 000 = 2 000 g.", 1],
+  ["6 toneladas são quantos quilogramas?", ["6 000 kg", "60 000 kg", "600 kg", "60 kg", "6 001 kg"], 0, "1 t = 1 000 kg. 6 × 1 000 = 6 000 kg.", 1],
+  ["3,4 L são quantos mililitros?", ["3 400 mL", "34 000 mL", "340 mL", "34 mL", "3 401 mL"], 0, "1 L = 1 000 mL. 3,4 × 1 000 = 3 400 mL.", 2],
+  ["3 000 mL são quantos litros?", ["3 L", "30 L", "0,3 L", "300 L", "4 L"], 0, "De mL para L: ÷ 1 000. 3 000 ÷ 1 000 = 3 L.", 2],
+  ["5 000 mL são quantos litros?", ["5 L", "50 L", "0,5 L", "500 L", "6 L"], 0, "De mL para L: ÷ 1 000. 5 000 ÷ 1 000 = 5 L.", 2],
+  ["4 250 mL são quantos litros?", ["4,25 L", "42,5 L", "0,425 L", "425 L", "5,25 L"], 0, "De mL para L: ÷ 1 000. 4 250 ÷ 1 000 = 4,25 L.", 2],
+  ["3 750 g são quantos quilogramas?", ["3,75 kg", "37,5 kg", "0,375 kg", "375 kg", "4,75 kg"], 0, "De g para kg: ÷ 1 000. 3 750 ÷ 1 000 = 3,75 kg.", 2],
+  ["2,3 L são quantos mililitros?", ["2 300 mL", "23 000 mL", "230 mL", "23 mL", "2 301 mL"], 0, "1 L = 1 000 mL. 2,3 × 1 000 = 2 300 mL.", 2],
+  ["3,7 L são quantos mililitros?", ["3 700 mL", "37 000 mL", "370 mL", "37 mL", "3 701 mL"], 0, "1 L = 1 000 mL. 3,7 × 1 000 = 3 700 mL.", 2],
+  ["7 000 mL são quantos litros?", ["7 L", "70 L", "0,7 L", "700 L", "8 L"], 0, "De mL para L: ÷ 1 000. 7 000 ÷ 1 000 = 7 L.", 2],
+  ["1,1 L são quantos mililitros?", ["1 100 mL", "11 000 mL", "110 mL", "11 mL", "1 101 mL"], 0, "1 L = 1 000 mL. 1,1 × 1 000 = 1 100 mL.", 2],
+  ["2,9 L são quantos mililitros?", ["2 900 mL", "29 000 mL", "290 mL", "29 mL", "2 901 mL"], 0, "1 L = 1 000 mL. 2,9 × 1 000 = 2 900 mL.", 2],
+  ["9 000 mL são quantos litros?", ["9 L", "90 L", "0,9 L", "900 L", "10 L"], 0, "De mL para L: ÷ 1 000. 9 000 ÷ 1 000 = 9 L.", 2],
+  ["2 000 g são quantos quilogramas?", ["2 kg", "20 kg", "0,2 kg", "200 kg", "3 kg"], 0, "De g para kg: ÷ 1 000. 2 000 ÷ 1 000 = 2 kg.", 2],
+  ["8 L são quantos mililitros?", ["8 000 mL", "80 000 mL", "800 mL", "80 mL", "8 001 mL"], 0, "1 L = 1 000 mL. 8 × 1 000 = 8 000 mL.", 1],
+  ["4 kg são quantos gramas?", ["4 000 g", "40 000 g", "400 g", "40 g", "4 001 g"], 0, "1 kg = 1 000 g. 4 × 1 000 = 4 000 g.", 1],
+  ["4 toneladas são quantos quilogramas?", ["4 000 kg", "40 000 kg", "400 kg", "40 kg", "4 001 kg"], 0, "1 t = 1 000 kg. 4 × 1 000 = 4 000 kg.", 1],
+  ["De manhã fazia 14 °C. À noite a temperatura caiu 18 °C. Qual ficou a temperatura?", ["−4 °C", "32 °C", "−3 °C", "−5 °C", "18 °C"], 0, "Cair 18 graus: 14 °C − 18 = −4 °C. Abaixo de zero usamos o sinal de menos.", 3],
+  ["De manhã fazia −3 °C. À tarde a temperatura subiu 11 °C. Qual ficou a temperatura?", ["8 °C", "−14 °C", "9 °C", "7 °C", "11 °C"], 0, "Subir 11 graus: −3 °C + 11 = 8 °C.", 3],
+  ["De manhã fazia 22 °C. À noite a temperatura caiu 7 °C. Qual ficou a temperatura?", ["15 °C", "29 °C", "16 °C", "14 °C", "7 °C"], 0, "Cair 7 graus: 22 °C − 7 = 15 °C.", 2],
+  ["De manhã fazia 20 °C. À noite a temperatura caiu 8 °C. Qual ficou a temperatura?", ["12 °C", "28 °C", "13 °C", "11 °C", "8 °C"], 0, "Cair 8 graus: 20 °C − 8 = 12 °C.", 2],
+  ["De manhã fazia −8 °C. À noite a temperatura caiu 13 °C. Qual ficou a temperatura?", ["−21 °C", "5 °C", "−20 °C", "−22 °C", "13 °C"], 0, "Cair 13 graus: −8 °C − 13 = −21 °C. Abaixo de zero usamos o sinal de menos.", 3],
+  ["De manhã fazia 11 °C. À tarde a temperatura subiu 10 °C. Qual ficou a temperatura?", ["21 °C", "1 °C", "22 °C", "20 °C", "10 °C"], 0, "Subir 10 graus: 11 °C + 10 = 21 °C.", 2],
+  ["De manhã fazia 16 °C. À noite a temperatura caiu 10 °C. Qual ficou a temperatura?", ["6 °C", "26 °C", "7 °C", "5 °C", "10 °C"], 0, "Cair 10 graus: 16 °C − 10 = 6 °C.", 2],
+  ["De manhã fazia 22 °C. À tarde a temperatura subiu 16 °C. Qual ficou a temperatura?", ["38 °C", "6 °C", "39 °C", "37 °C", "16 °C"], 0, "Subir 16 graus: 22 °C + 16 = 38 °C.", 2],
+  ["De manhã fazia 16 °C. À noite a temperatura caiu 11 °C. Qual ficou a temperatura?", ["5 °C", "27 °C", "6 °C", "4 °C", "11 °C"], 0, "Cair 11 graus: 16 °C − 11 = 5 °C.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 2 no comprimento, 2 na largura e 3 na altura. Qual é o volume?", ["12 cm³", "4 cm³", "7 cm³", "32 cm³", "14 cm³"], 0, "Volume = comprimento × largura × altura = 2 × 2 × 3 = 12 cubinhos = 12 cm³.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 5 no comprimento, 3 na largura e 5 na altura. Qual é o volume?", ["75 cm³", "15 cm³", "13 cm³", "20 cm³", "110 cm³"], 0, "Volume = comprimento × largura × altura = 5 × 3 × 5 = 75 cubinhos = 75 cm³.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 2 no comprimento, 3 na largura e 3 na altura. Qual é o volume?", ["18 cm³", "6 cm³", "8 cm³", "9 cm³", "42 cm³"], 0, "Volume = comprimento × largura × altura = 2 × 3 × 3 = 18 cubinhos = 18 cm³.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 4 no comprimento, 4 na largura e 5 na altura. Qual é o volume?", ["80 cm³", "16 cm³", "13 cm³", "21 cm³", "112 cm³"], 0, "Volume = comprimento × largura × altura = 4 × 4 × 5 = 80 cubinhos = 80 cm³.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 6 no comprimento, 2 na largura e 2 na altura. Qual é o volume?", ["24 cm³", "12 cm³", "10 cm³", "14 cm³", "56 cm³"], 0, "Volume = comprimento × largura × altura = 6 × 2 × 2 = 24 cubinhos = 24 cm³.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 6 no comprimento, 4 na largura e 4 na altura. Qual é o volume?", ["96 cm³", "24 cm³", "14 cm³", "28 cm³", "128 cm³"], 0, "Volume = comprimento × largura × altura = 6 × 4 × 4 = 96 cubinhos = 96 cm³.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 5 no comprimento, 2 na largura e 2 na altura. Qual é o volume?", ["20 cm³", "10 cm³", "9 cm³", "12 cm³", "48 cm³"], 0, "Volume = comprimento × largura × altura = 5 × 2 × 2 = 20 cubinhos = 20 cm³.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 2 no comprimento, 4 na largura e 3 na altura. Qual é o volume?", ["24 cm³", "8 cm³", "9 cm³", "11 cm³", "52 cm³"], 0, "Volume = comprimento × largura × altura = 2 × 4 × 3 = 24 cubinhos = 24 cm³.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 2 no comprimento, 2 na largura e 2 na altura. Qual é o volume?", ["8 cm³", "4 cm³", "6 cm³", "24 cm³", "10 cm³"], 0, "Volume = comprimento × largura × altura = 2 × 2 × 2 = 8 cubinhos = 8 cm³.", 2],
+  ["Uma caixa foi enchida com cubinhos de 1 cm³: 6 no comprimento, 3 na largura e 3 na altura. Qual é o volume?", ["54 cm³", "18 cm³", "12 cm³", "21 cm³", "90 cm³"], 0, "Volume = comprimento × largura × altura = 6 × 3 × 3 = 54 cubinhos = 54 cm³.", 2],
+  ["Quantos mililitros cabem em 2 dm³?", ["2 000 mL", "200 mL", "20 mL", "20 000 mL", "2 100 mL"], 0, "1 dm³ = 1 L = 1 000 mL. 2 × 1 000 = 2 000 mL.", 3],
+  ["Quantos mililitros cabem em 3 dm³?", ["3 000 mL", "300 mL", "30 mL", "30 000 mL", "3 100 mL"], 0, "1 dm³ = 1 L = 1 000 mL. 3 × 1 000 = 3 000 mL.", 3],
+  ["Quantos mililitros cabem em 5 dm³?", ["5 000 mL", "500 mL", "50 mL", "50 000 mL", "5 100 mL"], 0, "1 dm³ = 1 L = 1 000 mL. 5 × 1 000 = 5 000 mL.", 3],
+  ["Quantos mililitros cabem em 1,5 dm³?", ["1 500 mL", "150 mL", "15 mL", "15 000 mL", "1 600 mL"], 0, "1 dm³ = 1 L = 1 000 mL. 1,5 × 1 000 = 1 500 mL.", 3]
  ],
  "hist/islamico":[
   ["Quem fundou o Islã?",["Maomé","Carlos Magno","Justiniano","Clóvis","Mansa Musa"],0,"Maomé (Muhammad), nascido em Meca por volta de 570.",1],
@@ -2902,7 +3056,92 @@ const Q = {
   ["Quanto é 7⁰ + 1⁵?",["2","7","1","8","0"],0,"7⁰ = 1 (todo número, menos o zero, elevado a 0 dá 1) e 1⁵ = 1 × 1 × 1 × 1 × 1 = 1. Total: 2.",3],
   ["Um número vezes ele mesmo dá 144. Que número é esse?",["12","72","14","11","24"],0,"É a raiz quadrada: √144 = 12, porque 12 × 12 = 144.",3],
   ["Quanto é 1 000 − 487?",["513","613","523","1 487","487"],0,"Truque: 999 − 487 = 512 e mais 1 dá 513. Confere: 513 + 487 = 1 000.",3],
-  ["Num estádio cabem 45 000 pessoas. No jogo havia 38 650. Quantos lugares ficaram vazios?",["6 350","7 350","6 450","83 650","7 650"],0,"Quanto falta → subtrair: 45 000 − 38 650 = 6 350. Confere: 38 650 + 6 350 = 45 000.",3]
+  ["Num estádio cabem 45 000 pessoas. No jogo havia 38 650. Quantos lugares ficaram vazios?",["6 350","7 350","6 450","83 650","7 650"],0,"Quanto falta → subtrair: 45 000 − 38 650 = 6 350. Confere: 38 650 + 6 350 = 45 000.",3],
+  ["No número 54 847, quanto vale o algarismo 7?", ["7", "70", "700", "7 000", "70 000"], 0, "O 7 está na casa das unidades. Então vale 7 × 1 = 7.", 1],
+  ["No número 14 978, quanto vale o algarismo 7?", ["70", "7", "700", "7 000", "70 000"], 0, "O 7 está na casa das dezenas. Então vale 7 × 10 = 70.", 1],
+  ["No número 31 627, quanto vale o algarismo 7?", ["7", "70", "700", "7 000", "70 000"], 0, "O 7 está na casa das unidades. Então vale 7 × 1 = 7.", 1],
+  ["No número 49 236, quanto vale o algarismo 4?", ["40 000", "4", "40", "400", "4 000"], 0, "O 4 está na casa das dezenas de milhar. Então vale 4 × 10 000 = 40 000.", 1],
+  ["No número 17 997, quanto vale o algarismo 1?", ["10 000", "1", "10", "100", "1 000"], 0, "O 1 está na casa das dezenas de milhar. Então vale 1 × 10 000 = 10 000.", 1],
+  ["No número 24 947, quanto vale o algarismo 2?", ["20 000", "2", "20", "200", "2 000"], 0, "O 2 está na casa das dezenas de milhar. Então vale 2 × 10 000 = 20 000.", 1],
+  ["No número 90 768, quanto vale o algarismo 9?", ["90 000", "9", "90", "900", "9 000"], 0, "O 9 está na casa das dezenas de milhar. Então vale 9 × 10 000 = 90 000.", 1],
+  ["No número 14 359, quanto vale o algarismo 1?", ["10 000", "1", "10", "100", "1 000"], 0, "O 1 está na casa das dezenas de milhar. Então vale 1 × 10 000 = 10 000.", 1],
+  ["No número 18 650, quanto vale o algarismo 5?", ["50", "5", "500", "5 000", "50 000"], 0, "O 5 está na casa das dezenas. Então vale 5 × 10 = 50.", 1],
+  ["No número 14 009, quanto vale o algarismo 1?", ["10 000", "1", "10", "100", "1 000"], 0, "O 1 está na casa das dezenas de milhar. Então vale 1 × 10 000 = 10 000.", 1],
+  ["Quanto é 7 574 + 6 149?", ["13 723", "3 613", "13 733", "13 713", "13 823"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 13 723. Confere: 13 723 − 6 149 = 7 574.", 2],
+  ["Quanto é 1 506 + 7 204?", ["8 710", "8 700", "8 720", "8 810", "8 709"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 8 710. Confere: 8 710 − 7 204 = 1 506.", 1],
+  ["Quanto é 2 769 + 6 431?", ["9 200", "8 190", "9 210", "9 190", "9 300"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 9 200. Confere: 9 200 − 6 431 = 2 769.", 1],
+  ["Quanto é 6 208 + 1 903?", ["8 111", "7 101", "8 121", "8 101", "8 211"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 8 111. Confere: 8 111 − 1 903 = 6 208.", 1],
+  ["Quanto é 6 015 + 7 016?", ["13 031", "3 021", "13 041", "13 021", "13 131"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 13 031. Confere: 13 031 − 7 016 = 6 015.", 2],
+  ["Quanto é 3 489 + 8 849?", ["12 338", "1 228", "12 348", "12 328", "12 438"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 12 338. Confere: 12 338 − 8 849 = 3 489.", 2],
+  ["Quanto é 2 701 + 6 529?", ["9 230", "8 220", "9 240", "9 220", "9 330"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 9 230. Confere: 9 230 − 6 529 = 2 701.", 1],
+  ["Quanto é 2 422 + 2 419?", ["4 841", "4 831", "4 851", "4 941", "4 840"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 4 841. Confere: 4 841 − 2 419 = 2 422.", 1],
+  ["Quanto é 4 307 + 6 837?", ["11 144", "134", "11 154", "11 134", "11 244"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 11 144. Confere: 11 144 − 6 837 = 4 307.", 2],
+  ["Quanto é 2 018 + 5 439?", ["7 457", "7 447", "7 467", "7 557", "7 456"], 0, "Arme a conta, unidade embaixo de unidade. Some da direita para a esquerda e não esqueça o \"vai um\". Resultado: 7 457. Confere: 7 457 − 5 439 = 2 018.", 1],
+  ["Quanto é 6 194 − 2 966?", ["3 228", "4 832", "3 238", "3 218", "3 328"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 3 228. Prova real: 3 228 + 2 966 = 6 194.", 2],
+  ["Quanto é 5 860 − 1 527?", ["4 333", "4 347", "4 343", "4 323", "4 433"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 4 333. Prova real: 4 333 + 1 527 = 5 860.", 2],
+  ["Quanto é 1 784 − 475?", ["1 309", "1 311", "1 319", "1 299", "1 409"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 1 309. Prova real: 1 309 + 475 = 1 784.", 2],
+  ["Quanto é 4 621 − 2 244?", ["2 377", "2 423", "2 387", "2 367", "2 477"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 2 377. Prova real: 2 377 + 2 244 = 4 621.", 2],
+  ["Quanto é 6 845 − 1 977?", ["4 868", "5 132", "4 878", "4 858", "4 968"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 4 868. Prova real: 4 868 + 1 977 = 6 845.", 2],
+  ["Quanto é 1 784 − 825?", ["959", "1 161", "969", "949", "1 059"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 959. Prova real: 959 + 825 = 1 784.", 2],
+  ["Quanto é 7 335 − 2 069?", ["5 266", "5 334", "5 276", "5 256", "5 366"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 5 266. Prova real: 5 266 + 2 069 = 7 335.", 2],
+  ["Quanto é 3 054 − 1 098?", ["1 956", "2 044", "1 966", "1 946", "2 056"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 1 956. Prova real: 1 956 + 1 098 = 3 054.", 2],
+  ["Quanto é 684 − 287?", ["397", "403", "407", "387", "497"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 397. Prova real: 397 + 287 = 684.", 2],
+  ["Quanto é 8 932 − 3 589?", ["5 343", "5 457", "5 353", "5 333", "5 443"], 0, "Comece pela direita. Quando o de cima for menor, peça emprestado à casa do lado. Resultado: 5 343. Prova real: 5 343 + 3 589 = 8 932.", 2],
+  ["Quanto é 73 × 18?", ["1 314", "657", "584", "1 324", "1 304"], 0, "Quebre o 18 em 10 + 8. 73 × 8 = 584 e 73 × 10 = 730. Somando: 584 + 730 = 1 314.", 2],
+  ["Quanto é 36 × 35?", ["1 260", "288", "180", "1 270", "1 250"], 0, "Quebre o 35 em 30 + 5. 36 × 5 = 180 e 36 × 30 = 1 080. Somando: 180 + 1 080 = 1 260.", 2],
+  ["Quanto é 66 × 26?", ["1 716", "528", "396", "1 726", "1 706"], 0, "Quebre o 26 em 20 + 6. 66 × 6 = 396 e 66 × 20 = 1 320. Somando: 396 + 1 320 = 1 716.", 2],
+  ["Quanto é 54 × 19?", ["1 026", "540", "486", "1 036", "1 016"], 0, "Quebre o 19 em 10 + 9. 54 × 9 = 486 e 54 × 10 = 540. Somando: 486 + 540 = 1 026.", 2],
+  ["Quanto é 77 × 35?", ["2 695", "616", "385", "2 705", "2 685"], 0, "Quebre o 35 em 30 + 5. 77 × 5 = 385 e 77 × 30 = 2 310. Somando: 385 + 2 310 = 2 695.", 2],
+  ["Quanto é 44 × 17?", ["748", "352", "308", "758", "738"], 0, "Quebre o 17 em 10 + 7. 44 × 7 = 308 e 44 × 10 = 440. Somando: 308 + 440 = 748.", 2],
+  ["Quanto é 89 × 26?", ["2 314", "712", "534", "2 324", "2 304"], 0, "Quebre o 26 em 20 + 6. 89 × 6 = 534 e 89 × 20 = 1 780. Somando: 534 + 1 780 = 2 314.", 2],
+  ["Quanto é 85 × 31?", ["2 635", "340", "85", "2 645", "2 625"], 0, "Quebre o 31 em 30 + 1. 85 × 1 = 85 e 85 × 30 = 2 550. Somando: 85 + 2 550 = 2 635.", 2],
+  ["Quanto é 7³?", ["343", "21", "10", "49", "2 401"], 0, "7³ = 7 × 7 × 7 = 343. O expoente 3 diz quantas vezes o 7 se repete; não é 7 × 3.", 2],
+  ["Quanto é 3³?", ["27", "9", "6", "81", "30"], 0, "3³ = 3 × 3 × 3 = 27. O expoente 3 diz quantas vezes o 3 se repete; não é 3 × 3.", 2],
+  ["Quanto é 9²?", ["81", "18", "11", "9", "729"], 0, "9² = 9 × 9 = 81. O expoente 2 diz quantas vezes o 9 se repete; não é 9 × 2.", 1],
+  ["Quanto é 10³?", ["1 000", "30", "13", "100", "10 000"], 0, "10³ = 10 × 10 × 10 = 1 000. O expoente 3 diz quantas vezes o 10 se repete; não é 10 × 3.", 2],
+  ["Quanto é 8²?", ["64", "16", "10", "8", "512"], 0, "8² = 8 × 8 = 64. O expoente 2 diz quantas vezes o 8 se repete; não é 8 × 2.", 1],
+  ["Quanto é 3²?", ["9", "6", "5", "3", "27"], 0, "3² = 3 × 3 = 9. O expoente 2 diz quantas vezes o 3 se repete; não é 3 × 2.", 1],
+  ["Quanto é 10²?", ["100", "20", "12", "10", "1 000"], 0, "10² = 10 × 10 = 100. O expoente 2 diz quantas vezes o 10 se repete; não é 10 × 2.", 1],
+  ["Quanto é 4³?", ["64", "12", "7", "16", "256"], 0, "4³ = 4 × 4 × 4 = 64. O expoente 3 diz quantas vezes o 4 se repete; não é 4 × 3.", 2],
+  ["Quanto é 6³?", ["216", "18", "9", "36", "1 296"], 0, "6³ = 6 × 6 × 6 = 216. O expoente 3 diz quantas vezes o 6 se repete; não é 6 × 3.", 2],
+  ["Quanto é 6⁴?", ["1 296", "24", "10", "216", "7 776"], 0, "6⁴ = 6 × 6 × 6 × 6 = 1 296. O expoente 4 diz quantas vezes o 6 se repete; não é 6 × 4.", 2],
+  ["Quanto é 7²?", ["49", "14", "9", "7", "343"], 0, "7² = 7 × 7 = 49. O expoente 2 diz quantas vezes o 7 se repete; não é 7 × 2.", 1],
+  ["Qual é a raiz quadrada de 16?", ["4", "8", "5", "3", "16"], 0, "√16 = 4, porque 4 × 4 = 16.", 1],
+  ["Qual é a raiz quadrada de 36?", ["6", "18", "7", "5", "12"], 0, "√36 = 6, porque 6 × 6 = 36.", 1],
+  ["Qual é a raiz quadrada de 64?", ["8", "32", "9", "7", "16"], 0, "√64 = 8, porque 8 × 8 = 64.", 1],
+  ["Qual é a raiz quadrada de 81?", ["9", "40", "10", "8", "18"], 0, "√81 = 9, porque 9 × 9 = 81.", 1],
+  ["Qual é a raiz quadrada de 100?", ["10", "50", "11", "9", "20"], 0, "√100 = 10, porque 10 × 10 = 100.", 1],
+  ["Qual é a raiz quadrada de 169?", ["13", "84", "14", "12", "26"], 0, "√169 = 13, porque 13 × 13 = 169.", 2],
+  ["Qual é a raiz quadrada de 196?", ["14", "98", "15", "13", "28"], 0, "√196 = 14, porque 14 × 14 = 196.", 2],
+  ["Qual é a raiz quadrada de 225?", ["15", "112", "16", "14", "30"], 0, "√225 = 15, porque 15 × 15 = 225.", 2],
+  ["Quanto é (15 + 4) × 3?", ["57", "27", "58", "56", "67"], 0, "Primeiro os parênteses: 15 + 4 = 19. Depois 19 × 3 = 57.", 2],
+  ["Quanto é 7 × 7 − 5 × 5?", ["24", "220", "25", "23", "34"], 0, "Primeiro as multiplicações: 7 × 7 = 49 e 5 × 5 = 25. Depois 49 − 25 = 24.", 3],
+  ["Quanto é 31 − 15 ÷ 3?", ["26", "16", "27", "25", "36"], 0, "Primeiro a divisão: 15 ÷ 3 = 5. Depois a subtração: 31 − 5 = 26.", 3],
+  ["Quanto é 62 − 56 ÷ 8?", ["55", "6", "56", "54", "65"], 0, "Primeiro a divisão: 56 ÷ 8 = 7. Depois a subtração: 62 − 7 = 55.", 3],
+  ["Quanto é (11 + 2) × 7?", ["91", "25", "92", "90", "101"], 0, "Primeiro os parênteses: 11 + 2 = 13. Depois 13 × 7 = 91.", 2],
+  ["Quanto é 4 + 4 × 3?", ["16", "24", "17", "15", "26"], 0, "Primeiro a multiplicação: 4 × 3 = 12. Depois a soma: 4 + 12 = 16.", 2],
+  ["Quanto é (3 + 5) × 3?", ["24", "18", "25", "23", "34"], 0, "Primeiro os parênteses: 3 + 5 = 8. Depois 8 × 3 = 24.", 2],
+  ["Quanto é 7 × 9 − 4 × 5?", ["43", "295", "44", "42", "53"], 0, "Primeiro as multiplicações: 7 × 9 = 63 e 4 × 5 = 20. Depois 63 − 20 = 43.", 3],
+  ["Quanto é 9 − 4 ÷ 2?", ["7", "5", "8", "6", "17"], 0, "Primeiro a divisão: 4 ÷ 2 = 2. Depois a subtração: 9 − 2 = 7.", 3],
+  ["Quanto é (5 + 11) × 7?", ["112", "82", "113", "111", "122"], 0, "Primeiro os parênteses: 5 + 11 = 16. Depois 16 × 7 = 112.", 2],
+  ["Quanto é (15 + 4) × 8?", ["152", "47", "153", "151", "162"], 0, "Primeiro os parênteses: 15 + 4 = 19. Depois 19 × 8 = 152.", 2],
+  ["Quanto é 12 + 3 × 5?", ["27", "75", "28", "26", "37"], 0, "Primeiro a multiplicação: 3 × 5 = 15. Depois a soma: 12 + 15 = 27.", 2],
+  ["Quanto é 3 × 5 − 4 × 2?", ["7", "22", "8", "6", "17"], 0, "Primeiro as multiplicações: 3 × 5 = 15 e 4 × 2 = 8. Depois 15 − 8 = 7.", 3],
+  ["Quanto é (13 + 15) × 3?", ["84", "58", "85", "83", "94"], 0, "Primeiro os parênteses: 13 + 15 = 28. Depois 28 × 3 = 84.", 2],
+  ["Quanto é 7 × 6 − 4 × 4?", ["26", "152", "27", "25", "36"], 0, "Primeiro as multiplicações: 7 × 6 = 42 e 4 × 4 = 16. Depois 42 − 16 = 26.", 3],
+  ["Quanto é 9 + 7 × 7?", ["58", "112", "59", "57", "68"], 0, "Primeiro a multiplicação: 7 × 7 = 49. Depois a soma: 9 + 49 = 58.", 2],
+  ["Quanto é 19 + 2 × 8?", ["35", "168", "36", "34", "45"], 0, "Primeiro a multiplicação: 2 × 8 = 16. Depois a soma: 19 + 16 = 35.", 2],
+  ["Quanto é 6 × 5 − 3 × 5?", ["15", "135", "16", "14", "25"], 0, "Primeiro as multiplicações: 6 × 5 = 30 e 3 × 5 = 15. Depois 30 − 15 = 15.", 3],
+  ["Quanto é 54 − 14 ÷ 2?", ["47", "20", "48", "46", "57"], 0, "Primeiro a divisão: 14 ÷ 2 = 7. Depois a subtração: 54 − 7 = 47.", 3],
+  ["Alice comprou 3 camisetas de R$ 21 cada e pagou com R$ 100. Quanto recebeu de troco?", ["R$ 37", "R$ 63", "R$ 79", "R$ 58", "R$ 36"], 0, "Primeiro o gasto: 3 × 21 = 63. Depois o troco: 100 − 63 = 37.", 3],
+  ["Alice comprou 4 cadernos de R$ 16 cada e pagou com R$ 100. Quanto recebeu de troco?", ["R$ 36", "R$ 64", "R$ 84", "R$ 52", "R$ 35"], 0, "Primeiro o gasto: 4 × 16 = 64. Depois o troco: 100 − 64 = 36.", 3],
+  ["Alice comprou 2 lápis de R$ 3 cada e pagou com R$ 50. Quanto recebeu de troco?", ["R$ 44", "R$ 6", "R$ 47", "R$ 43", "R$ 45"], 0, "Primeiro o gasto: 2 × 3 = 6. Depois o troco: 50 − 6 = 44.", 3],
+  ["Alice comprou 3 cadernos de R$ 11 cada e pagou com R$ 50. Quanto recebeu de troco?", ["R$ 17", "R$ 33", "R$ 39", "R$ 28", "R$ 16"], 0, "Primeiro o gasto: 3 × 11 = 33. Depois o troco: 50 − 33 = 17.", 3],
+  ["Alice comprou 3 cadernos de R$ 12 cada e pagou com R$ 50. Quanto recebeu de troco?", ["R$ 14", "R$ 36", "R$ 38", "R$ 26", "R$ 13"], 0, "Primeiro o gasto: 3 × 12 = 36. Depois o troco: 50 − 36 = 14.", 3],
+  ["Alice comprou 2 cadernos de R$ 9 cada e pagou com R$ 50. Quanto recebeu de troco?", ["R$ 32", "R$ 18", "R$ 41", "R$ 31", "R$ 39"], 0, "Primeiro o gasto: 2 × 9 = 18. Depois o troco: 50 − 18 = 32.", 3],
+  ["Alice comprou 4 ingressos de R$ 27 cada e pagou com R$ 150. Quanto recebeu de troco?", ["R$ 42", "R$ 108", "R$ 123", "R$ 69", "R$ 41"], 0, "Primeiro o gasto: 4 × 27 = 108. Depois o troco: 150 − 108 = 42.", 3],
+  ["Alice comprou 2 cadernos de R$ 8 cada e pagou com R$ 50. Quanto recebeu de troco?", ["R$ 34", "R$ 16", "R$ 42", "R$ 33", "R$ 40"], 0, "Primeiro o gasto: 2 × 8 = 16. Depois o troco: 50 − 16 = 34.", 3],
+  ["Alice comprou 5 camisetas de R$ 32 cada e pagou com R$ 200. Quanto recebeu de troco?", ["R$ 40", "R$ 160", "R$ 168", "R$ 72", "R$ 39"], 0, "Primeiro o gasto: 5 × 32 = 160. Depois o troco: 200 − 160 = 40.", 3]
  ],
  "mat/geometria":[
   ["Uma linha reta que não tem começo nem fim é:",["uma reta","um segmento de reta","uma semirreta","um ângulo","um ponto"],0,"A reta segue sem fim para os dois lados.",1],
@@ -2936,7 +3175,52 @@ const Q = {
   ["Sobre reta, semirreta e segmento, qual afirmação está CERTA?",["Uma reta não pode ser medida, porque não tem fim.","Um segmento de reta não tem fim.","A semirreta não tem começo.","Retas paralelas se cruzam em um ponto.","Um ângulo raso mede 90°."],0,"Só o segmento, que tem duas extremidades, pode ser medido.",3],
   ["Quantos graus faltam para um ângulo de 65° virar um ângulo reto?",["25°","35°","115°","65°","15°"],0,"O reto tem 90°: 90° − 65° = 25°.",3],
   ["Um ângulo raso foi dividido em dois ângulos. Um deles mede 110°. Quanto mede o outro?",["70°","90°","110°","250°","80°"],0,"O raso tem 180°: 180° − 110° = 70°.",3],
-  ["Em qual destes horários os ponteiros do relógio formam um ângulo agudo?",["1 h","3 h","6 h","9 h","4 h"],0,"À 1 h são 30°, menos que 90°. Às 3 h e às 9 h é reto (90°), às 6 h é raso (180°) e às 4 h é obtuso (120°).",3]
+  ["Em qual destes horários os ponteiros do relógio formam um ângulo agudo?",["1 h","3 h","6 h","9 h","4 h"],0,"À 1 h são 30°, menos que 90°. Às 3 h e às 9 h é reto (90°), às 6 h é raso (180°) e às 4 h é obtuso (120°).",3],
+  ["Um ângulo de 129° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 129° é maior que 90° e menor que 180°, então é obtuso.", 1],
+  ["Um ângulo de 154° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 154° é maior que 90° e menor que 180°, então é obtuso.", 1],
+  ["Um ângulo de 20° é:", ["agudo", "reto", "obtuso", "raso", "nulo"], 0, "Compare com 90°. 20° é menor que 90°, então é agudo.", 1],
+  ["Um ângulo de 104° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 104° é maior que 90° e menor que 180°, então é obtuso.", 2],
+  ["Um ângulo de 137° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 137° é maior que 90° e menor que 180°, então é obtuso.", 1],
+  ["Um ângulo de 55° é:", ["agudo", "reto", "obtuso", "raso", "nulo"], 0, "Compare com 90°. 55° é menor que 90°, então é agudo.", 1],
+  ["Um ângulo de 94° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 94° é maior que 90° e menor que 180°, então é obtuso.", 2],
+  ["Um ângulo de 47° é:", ["agudo", "reto", "obtuso", "raso", "nulo"], 0, "Compare com 90°. 47° é menor que 90°, então é agudo.", 1],
+  ["Um ângulo de 34° é:", ["agudo", "reto", "obtuso", "raso", "nulo"], 0, "Compare com 90°. 34° é menor que 90°, então é agudo.", 1],
+  ["Um ângulo de 106° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 106° é maior que 90° e menor que 180°, então é obtuso.", 2],
+  ["Um ângulo de 123° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 123° é maior que 90° e menor que 180°, então é obtuso.", 1],
+  ["Um ângulo de 146° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 146° é maior que 90° e menor que 180°, então é obtuso.", 1],
+  ["Um ângulo de 108° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 108° é maior que 90° e menor que 180°, então é obtuso.", 2],
+  ["Um ângulo de 11° é:", ["agudo", "reto", "obtuso", "raso", "nulo"], 0, "Compare com 90°. 11° é menor que 90°, então é agudo.", 1],
+  ["Um ângulo de 125° é:", ["obtuso", "agudo", "reto", "raso", "nulo"], 0, "Compare com 90°. 125° é maior que 90° e menor que 180°, então é obtuso.", 1],
+  ["Às 4 h em ponto, qual é o menor ângulo entre os ponteiros do relógio?", ["120°", "150°", "90°", "40°", "240°"], 0, "De um número ao seguinte do relógio são 30°. Do 12 até o 4, pelo caminho mais curto, são 4 espaços: 4 × 30° = 120°.", 2],
+  ["Às 5 h em ponto, qual é o menor ângulo entre os ponteiros do relógio?", ["150°", "180°", "120°", "50°", "210°"], 0, "De um número ao seguinte do relógio são 30°. Do 12 até o 5, pelo caminho mais curto, são 5 espaços: 5 × 30° = 150°.", 2],
+  ["Às 7 h em ponto, qual é o menor ângulo entre os ponteiros do relógio?", ["150°", "210°", "180°", "120°", "70°"], 0, "De um número ao seguinte do relógio são 30°. Do 12 até o 7, pelo caminho mais curto, são 5 espaços: 5 × 30° = 150°.", 3],
+  ["Às 10 h em ponto, qual é o menor ângulo entre os ponteiros do relógio?", ["60°", "300°", "90°", "30°", "100°"], 0, "De um número ao seguinte do relógio são 30°. Do 12 até o 10, pelo caminho mais curto, são 2 espaços: 2 × 30° = 60°.", 3],
+  ["Às 11 h em ponto, qual é o menor ângulo entre os ponteiros do relógio?", ["30°", "330°", "60°", "110°", "90°"], 0, "De um número ao seguinte do relógio são 30°. Do 12 até o 11, pelo caminho mais curto, são 1 espaços: 1 × 30° = 30°.", 3],
+  ["Quantos graus faltam para um ângulo de 43° chegar a 90°?", ["47°", "137°", "133°", "57°", "37°"], 0, "O ângulo reto tem 90°. 90° − 43° = 47°.", 3],
+  ["Quantos graus faltam para um ângulo de 71° chegar a 90°?", ["19°", "109°", "161°", "29°", "9°"], 0, "O ângulo reto tem 90°. 90° − 71° = 19°.", 3],
+  ["Quantos graus faltam para um ângulo de 19° chegar a 90°?", ["71°", "161°", "109°", "81°", "61°"], 0, "O ângulo reto tem 90°. 90° − 19° = 71°.", 3],
+  ["Quantos graus faltam para um ângulo de 23° chegar a 90°?", ["67°", "157°", "113°", "77°", "57°"], 0, "O ângulo reto tem 90°. 90° − 23° = 67°.", 3],
+  ["Quantos graus faltam para um ângulo de 77° chegar a 90°?", ["13°", "103°", "167°", "23°", "3°"], 0, "O ângulo reto tem 90°. 90° − 77° = 13°.", 3],
+  ["Quantos graus faltam para um ângulo de 31° chegar a 90°?", ["59°", "149°", "121°", "69°", "49°"], 0, "O ângulo reto tem 90°. 90° − 31° = 59°.", 3],
+  ["Quantos graus faltam para um ângulo de 40° chegar a 90°?", ["50°", "140°", "130°", "60°", "40°"], 0, "O ângulo reto tem 90°. 90° − 40° = 50°.", 3],
+  ["Um ângulo raso foi dividido em dois. Um dos ângulos mede 95°. Quanto mede o outro?", ["85°", "5°", "265°", "275°", "75°"], 0, "O ângulo raso mede 180°. 180° − 95° = 85°.", 3],
+  ["Um ângulo raso foi dividido em dois. Um dos ângulos mede 20°. Quanto mede o outro?", ["160°", "70°", "340°", "200°", "150°"], 0, "O ângulo raso mede 180°. 180° − 20° = 160°.", 3],
+  ["Um ângulo raso foi dividido em dois. Um dos ângulos mede 40°. Quanto mede o outro?", ["140°", "50°", "320°", "220°", "130°"], 0, "O ângulo raso mede 180°. 180° − 40° = 140°.", 3],
+  ["Um ângulo raso foi dividido em dois. Um dos ângulos mede 15°. Quanto mede o outro?", ["165°", "75°", "345°", "195°", "155°"], 0, "O ângulo raso mede 180°. 180° − 15° = 165°.", 3],
+  ["Um ângulo raso foi dividido em dois. Um dos ângulos mede 80°. Quanto mede o outro?", ["100°", "10°", "280°", "260°", "90°"], 0, "O ângulo raso mede 180°. 180° − 80° = 100°.", 3],
+  ["Um ângulo raso foi dividido em dois. Um dos ângulos mede 135°. Quanto mede o outro?", ["45°", "225°", "315°", "35°", "135°"], 0, "O ângulo raso mede 180°. 180° − 135° = 45°.", 3],
+  ["Um ângulo raso foi dividido em dois. Um dos ângulos mede 165°. Quanto mede o outro?", ["15°", "75°", "195°", "345°", "5°"], 0, "O ângulo raso mede 180°. 180° − 165° = 15°.", 3],
+  ["Quantos graus tem um giro de um quarto de volta?", ["90°", "180°", "270°", "360°", "45°"], 0, "Uma volta inteira tem 360°. Um quarto de volta: 90°.", 2],
+  ["Quantos graus tem um giro de meia volta?", ["180°", "90°", "270°", "360°", "45°"], 0, "Uma volta inteira tem 360°. Meia volta: 180°.", 2],
+  ["Quantos graus tem um giro de duas voltas inteiras?", ["720°", "90°", "180°", "270°", "360°"], 0, "Uma volta inteira tem 360°. Duas voltas inteiras: 720°.", 2],
+  ["Os trilhos de uma linha de trem retinha são exemplo de retas:", ["paralelas", "perpendiculares", "concorrentes", "curvas", "semirretas"], 0, "Os trilhos nunca se encontram: são paralelos.", 1],
+  ["O sinal de + é formado por duas retas:", ["perpendiculares", "paralelas", "curvas", "que nunca se cruzam", "iguais"], 0, "As duas linhas se cruzam formando 4 ângulos retos.", 1],
+  ["A borda de uma régua de 30 cm lembra um:", ["segmento de reta", "ponto", "plano", "reta sem fim", "ângulo"], 0, "Tem começo e fim e pode ser medida.", 1],
+  ["Um ponto se nomeia com:", ["letra maiúscula", "letra minúscula", "número", "letra grega", "seta"], 0, "Pontos: A, B, P. Retas: letras minúsculas.", 1],
+  ["Uma parede lisa da sala lembra um:", ["plano", "ponto", "segmento", "ângulo", "vértice"], 0, "Superfície lisa e reta: plano.", 1],
+  ["Os lados de um ângulo são:", ["duas semirretas com a mesma origem", "dois pontos", "duas retas paralelas", "dois planos", "um segmento só"], 0, "O ângulo é formado por duas semirretas que saem do vértice.", 2],
+  ["O ângulo entre os ponteiros às 12 h em ponto mede:", ["0° (ângulo nulo)", "90°", "180°", "360°", "12°"], 0, "Às 12 h os dois ponteiros ficam juntos: não há abertura.", 3],
+  ["A medida de um ângulo depende:", ["da abertura entre os lados", "do comprimento dos lados", "da cor do desenho", "do tamanho do papel", "da letra do vértice"], 0, "Lados compridos ou curtos não mudam o ângulo.", 2]
  ],
  "mat/poligonos":[
   ["Polígono é uma figura plana:",["fechada, formada só por segmentos de reta","aberta, com linhas curvas","fechada, com pelo menos um lado curvo","formada por uma única linha curva","que não tem vértices"],0,"Polígono: fechado e só com lados retos que não se cruzam.",1],
@@ -2968,7 +3252,67 @@ const Q = {
   ["Quantas diagonais tem um quadrilátero?",["2","4","1","0","3"],0,"Ligando os vértices que não são vizinhos: são 2 diagonais (um X dentro dele).",3],
   ["Os ângulos de um triângulo equilátero medem:",["60° cada","90° cada","45° cada","180° cada","30° cada"],0,"Os 3 ângulos são iguais e somam 180°: 180° ÷ 3 = 60°.",3],
   ["Um triângulo tem ângulos de 30°, 40° e 110°. Ele é:",["obtusângulo","acutângulo","retângulo","equilátero","um quadrilátero"],0,"110° é maior que 90°: tem um ângulo obtuso. (30 + 40 + 110 = 180.)",3],
-  ["Qual polígono NÃO tem nenhuma diagonal?",["triângulo","quadrado","pentágono","hexágono","retângulo"],0,"No triângulo, cada vértice é vizinho dos outros dois. Então não existe diagonal.",3]
+  ["Qual polígono NÃO tem nenhuma diagonal?",["triângulo","quadrado","pentágono","hexágono","retângulo"],0,"No triângulo, cada vértice é vizinho dos outros dois. Então não existe diagonal.",3],
+  ["Quantos lados tem um triângulo?", ["3", "4", "2", "5", "6"], 0, "Triângulo: 3 lados (e 3 vértices).", 1],
+  ["Como se chama o polígono de 3 lados?", ["triângulo", "pentágono", "hexágono", "heptágono", "octógono"], 0, "3 lados: triângulo.", 1],
+  ["Quantos lados tem um quadrilátero?", ["4", "5", "3", "6", "8"], 0, "Quadrilátero: 4 lados (e 4 vértices).", 1],
+  ["Como se chama o polígono de 4 lados?", ["quadrilátero", "pentágono", "hexágono", "heptágono", "octógono"], 0, "4 lados: quadrilátero.", 1],
+  ["Quantos lados tem um pentágono?", ["5", "6", "4", "7", "10"], 0, "Pentágono: 5 lados (e 5 vértices).", 1],
+  ["Quantos lados tem um hexágono?", ["6", "7", "5", "8", "12"], 0, "Hexágono: 6 lados (e 6 vértices).", 1],
+  ["Quantos vértices tem um octógono?", ["8", "6", "10", "16", "4"], 0, "Lados e vértices são sempre em mesmo número. O octógono tem 8 lados e 8 vértices.", 2],
+  ["Quantos lados tem um heptágono?", ["7", "8", "6", "9", "14"], 0, "Heptágono: 7 lados (e 7 vértices).", 2],
+  ["Como se chama o polígono de 7 lados?", ["heptágono", "triângulo", "quadrilátero", "pentágono", "hexágono"], 0, "7 lados: heptágono.", 2],
+  ["Quantos lados tem um eneágono?", ["9", "10", "8", "11", "18"], 0, "Eneágono: 9 lados (e 9 vértices).", 2],
+  ["Como se chama o polígono de 9 lados?", ["eneágono", "triângulo", "quadrilátero", "pentágono", "hexágono"], 0, "9 lados: eneágono.", 2],
+  ["Quantos lados tem um decágono?", ["10", "11", "9", "12", "20"], 0, "Decágono: 10 lados (e 10 vértices).", 2],
+  ["Quantos ângulos internos tem um heptágono?", ["7", "5", "6", "8", "14"], 0, "Num polígono, lados, vértices e ângulos são em mesmo número. O heptágono tem 7.", 2],
+  ["Como se chama o polígono de 12 lados?", ["dodecágono", "triângulo", "quadrilátero", "pentágono", "hexágono"], 0, "12 lados: dodecágono.", 2],
+  ["Um triângulo tem lados de 17 cm, 10 cm e 10 cm. Pelos lados, ele é:", ["isósceles", "equilátero", "escaleno", "retângulo", "quadrado"], 0, "Exatamente 2 lados iguais: isósceles.", 2],
+  ["Um triângulo tem lados de 8 cm, 6 cm e 8 cm. Pelos lados, ele é:", ["isósceles", "equilátero", "escaleno", "retângulo", "quadrado"], 0, "Exatamente 2 lados iguais: isósceles.", 2],
+  ["Um triângulo tem lados de 2 cm, 7 cm e 7 cm. Pelos lados, ele é:", ["isósceles", "equilátero", "escaleno", "retângulo", "quadrado"], 0, "Exatamente 2 lados iguais: isósceles.", 2],
+  ["Um triângulo tem lados de 4 cm, 4 cm e 4 cm. Pelos lados, ele é:", ["equilátero", "isósceles", "escaleno", "retângulo", "quadrado"], 0, "Os 3 lados são iguais: equilátero.", 2],
+  ["Um triângulo tem lados de 5 cm, 5 cm e 5 cm. Pelos lados, ele é:", ["equilátero", "isósceles", "escaleno", "retângulo", "quadrado"], 0, "Os 3 lados são iguais: equilátero.", 2],
+  ["Um triângulo tem lados de 11 cm, 12 cm e 6 cm. Pelos lados, ele é:", ["escaleno", "equilátero", "isósceles", "retângulo", "quadrado"], 0, "Os 3 lados são diferentes: escaleno.", 2],
+  ["Um triângulo tem lados de 4 cm, 5 cm e 4 cm. Pelos lados, ele é:", ["isósceles", "equilátero", "escaleno", "retângulo", "quadrado"], 0, "Exatamente 2 lados iguais: isósceles.", 2],
+  ["Um triângulo tem lados de 9 cm, 9 cm e 6 cm. Pelos lados, ele é:", ["isósceles", "equilátero", "escaleno", "retângulo", "quadrado"], 0, "Exatamente 2 lados iguais: isósceles.", 2],
+  ["Um triângulo tem lados de 4 cm, 4 cm e 6 cm. Pelos lados, ele é:", ["isósceles", "equilátero", "escaleno", "retângulo", "quadrado"], 0, "Exatamente 2 lados iguais: isósceles.", 2],
+  ["Um triângulo tem lados de 6 cm, 12 cm e 12 cm. Pelos lados, ele é:", ["isósceles", "equilátero", "escaleno", "retângulo", "quadrado"], 0, "Exatamente 2 lados iguais: isósceles.", 2],
+  ["Um triângulo tem lados de 6 cm, 6 cm e 6 cm. Pelos lados, ele é:", ["equilátero", "isósceles", "escaleno", "retângulo", "quadrado"], 0, "Os 3 lados são iguais: equilátero.", 2],
+  ["Um triângulo tem lados de 3 cm, 3 cm e 3 cm. Pelos lados, ele é:", ["equilátero", "isósceles", "escaleno", "retângulo", "quadrado"], 0, "Os 3 lados são iguais: equilátero.", 2],
+  ["Um triângulo tem lados de 10 cm, 7 cm e 7 cm. Pelos lados, ele é:", ["isósceles", "equilátero", "escaleno", "retângulo", "quadrado"], 0, "Exatamente 2 lados iguais: isósceles.", 2],
+  ["Um triângulo tem lados de 10 cm, 10 cm e 10 cm. Pelos lados, ele é:", ["equilátero", "isósceles", "escaleno", "retângulo", "quadrado"], 0, "Os 3 lados são iguais: equilátero.", 2],
+  ["Um triângulo tem lados de 5 cm, 12 cm e 9 cm. Pelos lados, ele é:", ["escaleno", "equilátero", "isósceles", "retângulo", "quadrado"], 0, "Os 3 lados são diferentes: escaleno.", 2],
+  ["Um triângulo tem lados de 6 cm, 11 cm e 10 cm. Pelos lados, ele é:", ["escaleno", "equilátero", "isósceles", "retângulo", "quadrado"], 0, "Os 3 lados são diferentes: escaleno.", 2],
+  ["Um triângulo tem lados de 8 cm, 8 cm e 8 cm. Pelos lados, ele é:", ["equilátero", "isósceles", "escaleno", "retângulo", "quadrado"], 0, "Os 3 lados são iguais: equilátero.", 2],
+  ["Um triângulo tem lados de 8 cm, 9 cm e 6 cm. Pelos lados, ele é:", ["escaleno", "equilátero", "isósceles", "retângulo", "quadrado"], 0, "Os 3 lados são diferentes: escaleno.", 2],
+  ["Um triângulo tem lados de 2 cm, 3 cm e 3 cm. Pelos lados, ele é:", ["isósceles", "equilátero", "escaleno", "retângulo", "quadrado"], 0, "Exatamente 2 lados iguais: isósceles.", 2],
+  ["Dois ângulos de um triângulo medem 61° e 51°. Quanto mede o terceiro?", ["68°", "112°", "248°", "22°", "78°"], 0, "A soma dos 3 ângulos é 180°. 61° + 51° = 112°. 180° − 112° = 68°.", 3],
+  ["Dois ângulos de um triângulo medem 83° e 60°. Quanto mede o terceiro?", ["37°", "143°", "217°", "53°", "47°"], 0, "A soma dos 3 ângulos é 180°. 83° + 60° = 143°. 180° − 143° = 37°.", 3],
+  ["Dois ângulos de um triângulo medem 45° e 48°. Quanto mede o terceiro?", ["87°", "93°", "267°", "3°", "97°"], 0, "A soma dos 3 ângulos é 180°. 45° + 48° = 93°. 180° − 93° = 87°.", 3],
+  ["Dois ângulos de um triângulo medem 20° e 46°. Quanto mede o terceiro?", ["114°", "66°", "294°", "24°", "124°"], 0, "A soma dos 3 ângulos é 180°. 20° + 46° = 66°. 180° − 66° = 114°.", 3],
+  ["Dois ângulos de um triângulo medem 100° e 29°. Quanto mede o terceiro?", ["51°", "129°", "231°", "39°", "61°"], 0, "A soma dos 3 ângulos é 180°. 100° + 29° = 129°. 180° − 129° = 51°.", 3],
+  ["Dois ângulos de um triângulo medem 74° e 84°. Quanto mede o terceiro?", ["22°", "158°", "202°", "68°", "32°"], 0, "A soma dos 3 ângulos é 180°. 74° + 84° = 158°. 180° − 158° = 22°.", 3],
+  ["Dois ângulos de um triângulo medem 21° e 42°. Quanto mede o terceiro?", ["117°", "63°", "297°", "27°", "127°"], 0, "A soma dos 3 ângulos é 180°. 21° + 42° = 63°. 180° − 63° = 117°.", 3],
+  ["Dois ângulos de um triângulo medem 55° e 92°. Quanto mede o terceiro?", ["33°", "147°", "213°", "57°", "43°"], 0, "A soma dos 3 ângulos é 180°. 55° + 92° = 147°. 180° − 147° = 33°.", 3],
+  ["Dois ângulos de um triângulo medem 23° e 98°. Quanto mede o terceiro?", ["59°", "121°", "239°", "31°", "69°"], 0, "A soma dos 3 ângulos é 180°. 23° + 98° = 121°. 180° − 121° = 59°.", 3],
+  ["Dois ângulos de um triângulo medem 58° e 42°. Quanto mede o terceiro?", ["80°", "100°", "260°", "10°", "90°"], 0, "A soma dos 3 ângulos é 180°. 58° + 42° = 100°. 180° − 100° = 80°.", 3],
+  ["Dois ângulos de um triângulo medem 52° e 78°. Quanto mede o terceiro?", ["50°", "130°", "230°", "40°", "60°"], 0, "A soma dos 3 ângulos é 180°. 52° + 78° = 130°. 180° − 130° = 50°.", 3],
+  ["Um triângulo tem ângulos de 31°, 79° e 70°. Ele é:", ["acutângulo", "obtusângulo", "retângulo", "equilátero", "raso"], 0, "Os três ângulos são menores que 90°: acutângulo. Confere: 31 + 79 + 70 = 180.", 2],
+  ["Um triângulo tem ângulos de 42°, 80° e 58°. Ele é:", ["acutângulo", "obtusângulo", "retângulo", "equilátero", "raso"], 0, "Os três ângulos são menores que 90°: acutângulo. Confere: 42 + 80 + 58 = 180.", 2],
+  ["Um triângulo tem ângulos de 60°, 94° e 26°. Ele é:", ["obtusângulo", "acutângulo", "retângulo", "equilátero", "raso"], 0, "Tem um ângulo maior que 90° (94°): obtusângulo. Confere: 60 + 94 + 26 = 180.", 2],
+  ["Um triângulo tem ângulos de 24°, 100° e 56°. Ele é:", ["obtusângulo", "acutângulo", "retângulo", "equilátero", "raso"], 0, "Tem um ângulo maior que 90° (100°): obtusângulo. Confere: 24 + 100 + 56 = 180.", 2],
+  ["Um triângulo tem ângulos de 39°, 103° e 38°. Ele é:", ["obtusângulo", "acutângulo", "retângulo", "equilátero", "raso"], 0, "Tem um ângulo maior que 90° (103°): obtusângulo. Confere: 39 + 103 + 38 = 180.", 2],
+  ["Um triângulo tem ângulos de 61°, 103° e 16°. Ele é:", ["obtusângulo", "acutângulo", "retângulo", "equilátero", "raso"], 0, "Tem um ângulo maior que 90° (103°): obtusângulo. Confere: 61 + 103 + 16 = 180.", 2],
+  ["Um triângulo tem ângulos de 57°, 113° e 10°. Ele é:", ["obtusângulo", "acutângulo", "retângulo", "equilátero", "raso"], 0, "Tem um ângulo maior que 90° (113°): obtusângulo. Confere: 57 + 113 + 10 = 180.", 2],
+  ["Um pentágono regular tem perímetro de 10 cm. Quanto mede cada lado?", ["2 cm", "5 cm", "3 cm", "4 cm", "1 cm"], 0, "São 5 lados iguais: 10 ÷ 5 = 2 cm.", 3],
+  ["Um decágono regular tem perímetro de 70 cm. Quanto mede cada lado?", ["7 cm", "60 cm", "8 cm", "14 cm", "10 cm"], 0, "São 10 lados iguais: 70 ÷ 10 = 7 cm.", 3],
+  ["Qual é o perímetro de um triângulo regular com lado de 14 cm?", ["42 cm", "196 cm", "56 cm", "28 cm", "17 cm"], 0, "Polígono regular tem todos os lados iguais. São 3 lados de 14 cm: 3 × 14 = 42 cm.", 2],
+  ["Qual é o perímetro de um hexágono regular com lado de 4 cm?", ["24 cm", "16 cm", "28 cm", "20 cm", "10 cm"], 0, "Polígono regular tem todos os lados iguais. São 6 lados de 4 cm: 6 × 4 = 24 cm.", 2],
+  ["Qual é o perímetro de um hexágono regular com lado de 15 cm?", ["90 cm", "225 cm", "105 cm", "75 cm", "21 cm"], 0, "Polígono regular tem todos os lados iguais. São 6 lados de 15 cm: 6 × 15 = 90 cm.", 2],
+  ["Qual é o perímetro de um quadrilátero regular com lado de 9 cm?", ["36 cm", "81 cm", "45 cm", "27 cm", "13 cm"], 0, "Polígono regular tem todos os lados iguais. São 4 lados de 9 cm: 4 × 9 = 36 cm.", 2],
+  ["Um triângulo regular tem perímetro de 18 cm. Quanto mede cada lado?", ["6 cm", "15 cm", "7 cm", "12 cm", "3 cm"], 0, "São 3 lados iguais: 18 ÷ 3 = 6 cm.", 3],
+  ["Um quadrilátero regular tem perímetro de 40 cm. Quanto mede cada lado?", ["10 cm", "36 cm", "11 cm", "20 cm", "4 cm"], 0, "São 4 lados iguais: 40 ÷ 4 = 10 cm.", 3],
+  ["Qual é o perímetro de um triângulo regular com lado de 11 cm?", ["33 cm", "121 cm", "44 cm", "22 cm", "14 cm"], 0, "Polígono regular tem todos os lados iguais. São 3 lados de 11 cm: 3 × 11 = 33 cm.", 2]
  ],
  "mat/areas":[
   ["1 metro tem quantos centímetros?",["100","10","1 000","60","12"],0,"1 m = 100 cm.",1],
@@ -3001,7 +3345,67 @@ const Q = {
   ["Uma figura em forma de L é formada por um retângulo de 6 m × 2 m e outro de 3 m × 4 m, sem sobrepor. Qual é a área total?",["24 m²","15 m²","12 m²","20 m²","48 m²"],0,"Divida em duas partes: 6 × 2 = 12 e 3 × 4 = 12. Total: 12 + 12 = 24 m².",3],
   ["Uma casinha é um quadrado de 5 m de lado com um telhado triangular de base 5 m e altura 2 m. Qual é a área total?",["30 m²","35 m²","25 m²","27 m²","50 m²"],0,"Quadrado: 5 × 5 = 25. Telhado: (5 × 2) ÷ 2 = 5. Total: 25 + 5 = 30 m².",3],
   ["Quantos azulejos de 20 cm × 20 cm cobrem uma parede de 2 m × 1 m?",["50","10","100","25","40"],0,"A parede tem 200 cm × 100 cm. Cabem 200 ÷ 20 = 10 azulejos na largura e 100 ÷ 20 = 5 na altura: 10 × 5 = 50.",3],
-  ["Um quadrado e um retângulo têm o mesmo perímetro, 24 cm. O retângulo tem 8 cm de comprimento. Qual tem a maior área?",["o quadrado (36 cm² contra 32 cm²)","o retângulo (32 cm² contra 36 cm²)","os dois têm a mesma área","o retângulo, com 48 cm²","não dá para saber"],0,"Quadrado: lado 24 ÷ 4 = 6 → área 36 cm². Retângulo: 8 + 8 = 16, sobram 8 para as duas larguras → largura 4 → área 8 × 4 = 32 cm².",3]
+  ["Um quadrado e um retângulo têm o mesmo perímetro, 24 cm. O retângulo tem 8 cm de comprimento. Qual tem a maior área?",["o quadrado (36 cm² contra 32 cm²)","o retângulo (32 cm² contra 36 cm²)","os dois têm a mesma área","o retângulo, com 48 cm²","não dá para saber"],0,"Quadrado: lado 24 ÷ 4 = 6 → área 36 cm². Retângulo: 8 + 8 = 16, sobram 8 para as duas larguras → largura 4 → área 8 × 4 = 32 cm².",3],
+  ["4 m são quantos milímetros?", ["4 000 mm", "40 000 mm", "400 mm", "400 000 mm", "40 mm"], 0, "1 m = 1 000 mm. 4 × 1 000 = 4 000 mm.", 2],
+  ["897 cm são quantos metros?", ["8,97 m", "89,7 m", "0,897 m", "897 m", "0,09 m"], 0, "De centímetro para metro: ÷ 100. 897 ÷ 100 = 8,97 m.", 2],
+  ["919 cm são quantos metros?", ["9,19 m", "91,9 m", "0,919 m", "919 m", "0,092 m"], 0, "De centímetro para metro: ÷ 100. 919 ÷ 100 = 9,19 m.", 2],
+  ["6 400 m são quantos quilômetros?", ["6,4 km", "64 km", "0,64 km", "640 km", "0,064 km"], 0, "De metro para quilômetro: ÷ 1 000. 6 400 ÷ 1 000 = 6,4 km.", 2],
+  ["500 mm são quantos centímetros?", ["50 cm", "500 cm", "5 cm", "5 000 cm", "0,5 cm"], 0, "De milímetro para centímetro: ÷ 10. 500 ÷ 10 = 50 cm.", 2],
+  ["9 m são quantos milímetros?", ["9 000 mm", "90 000 mm", "900 mm", "900 000 mm", "90 mm"], 0, "1 m = 1 000 mm. 9 × 1 000 = 9 000 mm.", 2],
+  ["6 m são quantos milímetros?", ["6 000 mm", "60 000 mm", "600 mm", "600 000 mm", "60 mm"], 0, "1 m = 1 000 mm. 6 × 1 000 = 6 000 mm.", 2],
+  ["7 000 m são quantos quilômetros?", ["7 km", "70 km", "0,7 km", "700 km", "0,07 km"], 0, "De metro para quilômetro: ÷ 1 000. 7 000 ÷ 1 000 = 7 km.", 2],
+  ["8 m são quantos milímetros?", ["8 000 mm", "80 000 mm", "800 mm", "800 000 mm", "80 mm"], 0, "1 m = 1 000 mm. 8 × 1 000 = 8 000 mm.", 2],
+  ["7,7 km são quantos metros?", ["7 700 m", "77 000 m", "770 m", "770 000 m", "77 m"], 0, "De quilômetro para metro: × 1 000. 7,7 × 1 000 = 7 700 m.", 2],
+  ["5 000 m são quantos quilômetros?", ["5 km", "50 km", "0,5 km", "500 km", "0,05 km"], 0, "De metro para quilômetro: ÷ 1 000. 5 000 ÷ 1 000 = 5 km.", 2],
+  ["9 m são quantos centímetros?", ["900 cm", "9 000 cm", "90 cm", "90 000 cm", "9 cm"], 0, "De metro para centímetro: × 100. 9 × 100 = 900 cm.", 2],
+  ["275 mm são quantos centímetros?", ["27,5 cm", "275 cm", "2,75 cm", "2 750 cm", "0,275 cm"], 0, "De milímetro para centímetro: ÷ 10. 275 ÷ 10 = 27,5 cm.", 2],
+  ["100 mm são quantos centímetros?", ["10 cm", "100 cm", "1 cm", "1 000 cm", "0,1 cm"], 0, "De milímetro para centímetro: ÷ 10. 100 ÷ 10 = 10 cm.", 2],
+  ["4,1 km são quantos metros?", ["4 100 m", "41 000 m", "410 m", "410 000 m", "41 m"], 0, "De quilômetro para metro: × 1 000. 4,1 × 1 000 = 4 100 m.", 2],
+  ["6,9 m são quantos centímetros?", ["690 cm", "6 900 cm", "69 cm", "69 000 cm", "6,9 cm"], 0, "De metro para centímetro: × 100. 6,9 × 100 = 690 cm.", 2],
+  ["7 m são quantos milímetros?", ["7 000 mm", "70 000 mm", "700 mm", "700 000 mm", "70 mm"], 0, "1 m = 1 000 mm. 7 × 1 000 = 7 000 mm.", 2],
+  ["Qual é o perímetro de um triângulo de lados 13 cm, 5 cm e 12 cm?", ["30 cm", "65 cm", "18 cm", "31 cm", "28 cm"], 0, "Some os 3 lados: 13 + 5 + 12 = 30 cm.", 1],
+  ["Qual é o perímetro de um triângulo de lados 7 cm, 12 cm e 9 cm?", ["28 cm", "84 cm", "19 cm", "29 cm", "26 cm"], 0, "Some os 3 lados: 7 + 12 + 9 = 28 cm.", 1],
+  ["Qual é o perímetro de um retângulo de 5 m por 19 m?", ["48 m", "24 m", "95 m", "29 m", "50 m"], 0, "Some os 4 lados: 5 + 19 + 5 + 19 = 48 m.", 2],
+  ["Qual é o perímetro de um retângulo de 21 m por 14 m?", ["70 m", "35 m", "294 m", "56 m", "72 m"], 0, "Some os 4 lados: 21 + 14 + 21 + 14 = 70 m.", 2],
+  ["Qual é o perímetro de um retângulo de 8 m por 17 m?", ["50 m", "25 m", "136 m", "33 m", "52 m"], 0, "Some os 4 lados: 8 + 17 + 8 + 17 = 50 m.", 2],
+  ["Qual é o perímetro de um quadrado com lado de 12 cm?", ["48 cm", "144 cm", "24 cm", "36 cm", "16 cm"], 0, "São 4 lados iguais: 4 × 12 = 48 cm.", 1],
+  ["Qual é o perímetro de um retângulo de 19 m por 22 m?", ["82 m", "41 m", "418 m", "60 m", "84 m"], 0, "Some os 4 lados: 19 + 22 + 19 + 22 = 82 m.", 2],
+  ["Qual é o perímetro de um quadrado com lado de 8 cm?", ["32 cm", "64 cm", "16 cm", "24 cm", "12 cm"], 0, "São 4 lados iguais: 4 × 8 = 32 cm.", 1],
+  ["Qual é o perímetro de um quadrado com lado de 17 cm?", ["68 cm", "289 cm", "34 cm", "51 cm", "21 cm"], 0, "São 4 lados iguais: 4 × 17 = 68 cm.", 1],
+  ["Qual é o perímetro de um retângulo de 20 m por 19 m?", ["78 m", "39 m", "380 m", "59 m", "80 m"], 0, "Some os 4 lados: 20 + 19 + 20 + 19 = 78 m.", 2],
+  ["Qual é o perímetro de um triângulo de lados 10 cm, 15 cm e 8 cm?", ["33 cm", "150 cm", "25 cm", "34 cm", "31 cm"], 0, "Some os 3 lados: 10 + 15 + 8 = 33 cm.", 1],
+  ["Qual é o perímetro de um quadrado com lado de 13 cm?", ["52 cm", "169 cm", "26 cm", "39 cm", "17 cm"], 0, "São 4 lados iguais: 4 × 13 = 52 cm.", 1],
+  ["Qual é o perímetro de um triângulo de lados 10 cm, 12 cm e 7 cm?", ["29 cm", "120 cm", "22 cm", "30 cm", "27 cm"], 0, "Some os 3 lados: 10 + 12 + 7 = 29 cm.", 1],
+  ["Qual é a área de um retângulo de 11 cm por 7 cm?", ["77 cm²", "36 cm²", "18 cm²", "88 cm²", "70 cm²"], 0, "Área = comprimento × largura = 11 × 7 = 77 cm².", 2],
+  ["Qual é a área de um quadrado de lado 14 m?", ["196 m²", "56 m²", "28 m²", "210 m²", "29 m²"], 0, "Área do quadrado = lado × lado = 14 × 14 = 196 m².", 2],
+  ["Qual é a área de um quadrado de lado 6 m?", ["36 m²", "24 m²", "12 m²", "42 m²", "13 m²"], 0, "Área do quadrado = lado × lado = 6 × 6 = 36 m².", 2],
+  ["Qual é a área de um quadrado de lado 12 m?", ["144 m²", "48 m²", "24 m²", "156 m²", "25 m²"], 0, "Área do quadrado = lado × lado = 12 × 12 = 144 m².", 2],
+  ["Qual é a área de um retângulo de 11 cm por 18 cm?", ["198 cm²", "58 cm²", "29 cm²", "209 cm²", "180 cm²"], 0, "Área = comprimento × largura = 11 × 18 = 198 cm².", 2],
+  ["Qual é a área de um retângulo de 18 cm por 3 cm?", ["54 cm²", "42 cm²", "21 cm²", "72 cm²", "51 cm²"], 0, "Área = comprimento × largura = 18 × 3 = 54 cm².", 1],
+  ["Qual é a área de um retângulo de 16 cm por 3 cm?", ["48 cm²", "38 cm²", "19 cm²", "64 cm²", "45 cm²"], 0, "Área = comprimento × largura = 16 × 3 = 48 cm².", 1],
+  ["Qual é a área de um retângulo de 11 cm por 2 cm?", ["22 cm²", "26 cm²", "13 cm²", "33 cm²", "20 cm²"], 0, "Área = comprimento × largura = 11 × 2 = 22 cm².", 1],
+  ["Qual é a área de um quadrado de lado 9 m?", ["81 m²", "36 m²", "18 m²", "90 m²", "19 m²"], 0, "Área do quadrado = lado × lado = 9 × 9 = 81 m².", 2],
+  ["Qual é a área de um quadrado de lado 17 m?", ["289 m²", "68 m²", "34 m²", "306 m²", "35 m²"], 0, "Área do quadrado = lado × lado = 17 × 17 = 289 m².", 2],
+  ["Qual é a área de um retângulo de 4 cm por 12 cm?", ["48 cm²", "32 cm²", "16 cm²", "52 cm²", "36 cm²"], 0, "Área = comprimento × largura = 4 × 12 = 48 cm².", 1],
+  ["Qual é a área de um retângulo de 2 cm por 12 cm?", ["24 cm²", "28 cm²", "14 cm²", "26 cm²", "12 cm²"], 0, "Área = comprimento × largura = 2 × 12 = 24 cm².", 1],
+  ["Qual é a área de um retângulo de 10 cm por 5 cm?", ["50 cm²", "30 cm²", "15 cm²", "60 cm²", "45 cm²"], 0, "Área = comprimento × largura = 10 × 5 = 50 cm².", 1],
+  ["Qual é a área de um triângulo com base 6 cm e altura 10 cm?", ["30 cm²", "60 cm²", "16 cm²", "32 cm²", "40 cm²"], 0, "Área do triângulo = (base × altura) ÷ 2 = (6 × 10) ÷ 2 = 60 ÷ 2 = 30 cm².", 2],
+  ["Qual é a área de um paralelogramo com base 13 m e altura 3 m?", ["39 m²", "40 m²", "16 m²", "32 m²", "42 m²"], 0, "Área do paralelogramo = base × altura = 13 × 3 = 39 m².", 2],
+  ["Qual é a área de um paralelogramo com base 10 m e altura 6 m?", ["60 m²", "30 m²", "16 m²", "32 m²", "66 m²"], 0, "Área do paralelogramo = base × altura = 10 × 6 = 60 m².", 2],
+  ["Qual é a área de um triângulo com base 8 cm e altura 14 cm?", ["56 cm²", "112 cm²", "22 cm²", "44 cm²", "70 cm²"], 0, "Área do triângulo = (base × altura) ÷ 2 = (8 × 14) ÷ 2 = 112 ÷ 2 = 56 cm².", 2],
+  ["Qual é a área de um paralelogramo com base 7 m e altura 9 m?", ["63 m²", "64 m²", "16 m²", "32 m²", "72 m²"], 0, "Área do paralelogramo = base × altura = 7 × 9 = 63 m².", 2],
+  ["Qual é a área de um paralelogramo com base 7 m e altura 13 m?", ["91 m²", "92 m²", "20 m²", "40 m²", "104 m²"], 0, "Área do paralelogramo = base × altura = 7 × 13 = 91 m².", 2],
+  ["Qual é a área de um triângulo com base 10 cm e altura 14 cm?", ["70 cm²", "140 cm²", "24 cm²", "48 cm²", "84 cm²"], 0, "Área do triângulo = (base × altura) ÷ 2 = (10 × 14) ÷ 2 = 140 ÷ 2 = 70 cm².", 2],
+  ["Qual é a área de um triângulo com base 11 cm e altura 4 cm?", ["22 cm²", "44 cm²", "15 cm²", "30 cm²", "26 cm²"], 0, "Área do triângulo = (base × altura) ÷ 2 = (11 × 4) ÷ 2 = 44 ÷ 2 = 22 cm².", 2],
+  ["Qual é a área de um paralelogramo com base 18 m e altura 10 m?", ["180 m²", "90 m²", "28 m²", "56 m²", "190 m²"], 0, "Área do paralelogramo = base × altura = 18 × 10 = 180 m².", 2],
+  ["Um retângulo tem 126 m² de área e 9 m de comprimento. Qual é a largura?", ["14 m", "117 m", "135 m", "15 m", "28 m"], 0, "Comprimento × largura = área → 9 × ? = 126. Então 126 ÷ 9 = 14 m.", 3],
+  ["Um quadrado tem perímetro de 20 cm. Qual é a área dele?", ["25 cm²", "20 cm²", "10 cm²", "100 cm²", "30 cm²"], 0, "Lado = 20 ÷ 4 = 5 cm. Área = 5 × 5 = 25 cm².", 3],
+  ["Um quadrado tem perímetro de 44 cm. Qual é a área dele?", ["121 cm²", "44 cm²", "22 cm²", "484 cm²", "132 cm²"], 0, "Lado = 44 ÷ 4 = 11 cm. Área = 11 × 11 = 121 cm².", 3],
+  ["Um retângulo tem 84 m² de área e 14 m de comprimento. Qual é a largura?", ["6 m", "70 m", "98 m", "7 m", "12 m"], 0, "Comprimento × largura = área → 14 × ? = 84. Então 84 ÷ 14 = 6 m.", 3],
+  ["Um piso retangular tem 9 m por 8 m. Cada caixa de piso cobre 2 m². Quantas caixas são precisas?", ["36", "34", "17", "144", "37"], 0, "Área do piso: 9 × 8 = 72 m². Cada caixa cobre 2 m²: 72 ÷ 2 = 36.", 3],
+  ["Um quadrado tem perímetro de 60 cm. Qual é a área dele?", ["225 cm²", "60 cm²", "30 cm²", "900 cm²", "240 cm²"], 0, "Lado = 60 ÷ 4 = 15 cm. Área = 15 × 15 = 225 cm².", 3],
+  ["Um retângulo tem 63 m² de área e 9 m de comprimento. Qual é a largura?", ["7 m", "54 m", "72 m", "8 m", "14 m"], 0, "Comprimento × largura = área → 9 × ? = 63. Então 63 ÷ 9 = 7 m.", 3],
+  ["Um quadrado tem perímetro de 28 cm. Qual é a área dele?", ["49 cm²", "28 cm²", "14 cm²", "196 cm²", "56 cm²"], 0, "Lado = 28 ÷ 4 = 7 cm. Área = 7 × 7 = 49 cm².", 3]
  ],
  "mat/multiplos":[
   ["Qual destes números é múltiplo de 5?",["35","32","41","53","28"],0,"35 = 5 × 7. Os múltiplos de 5 terminam em 0 ou 5.",1],
@@ -3035,7 +3439,69 @@ const Q = {
   ["Qual destes números é divisível por 2, por 3 e por 5 ao mesmo tempo?",["120","125","105","122","135"],0,"Termina em 0 → divisível por 2 e por 5. 1 + 2 + 0 = 3 → divisível por 3.",3],
   ["Um remédio deve ser tomado de 6 em 6 horas. Alice tomou às 7 h. Em qual destes horários ela toma de novo no mesmo dia?",["19 h","15 h","20 h","17 h","12 h"],0,"7 h + 6 h = 13 h, e 13 h + 6 h = 19 h.",3],
   ["Sobre primos e múltiplos, qual afirmação está CERTA?",["Todo número par maior que 2 é composto.","Todo número ímpar é primo.","O 1 é o menor número primo.","O 9 é primo.","Os múltiplos de um número acabam."],0,"Um par maior que 2 tem pelo menos os divisores 1, 2 e ele mesmo: mais de dois. Já o 9 é 3 × 3, o 1 não é primo e os múltiplos nunca acabam.",3],
-  ["Quantos números primos existem entre 10 e 20?",["4","3","5","2","10"],0,"São 11, 13, 17 e 19.",3]
+  ["Quantos números primos existem entre 10 e 20?",["4","3","5","2","10"],0,"São 11, 13, 17 e 19.",3],
+  ["Entre 22 e 29, qual destes números é múltiplo de 6?", ["24", "22", "27", "26", "29"], 0, "24 ÷ 6 = 4, sem resto. Então 24 é múltiplo de 6 (6 × 4 = 24).", 1],
+  ["Entre 54 e 61, qual destes números é múltiplo de 7?", ["56", "54", "60", "55", "61"], 0, "56 ÷ 7 = 8, sem resto. Então 56 é múltiplo de 7 (7 × 8 = 56).", 1],
+  ["Entre 27 e 41, qual destes números é múltiplo de 4?", ["32", "34", "33", "41", "27"], 0, "32 ÷ 4 = 8, sem resto. Então 32 é múltiplo de 4 (4 × 8 = 32).", 1],
+  ["Entre 75 e 84, qual destes números é múltiplo de 11?", ["77", "84", "75", "76", "79"], 0, "77 ÷ 11 = 7, sem resto. Então 77 é múltiplo de 11 (11 × 7 = 77).", 1],
+  ["Entre 13 e 21, qual destes números é múltiplo de 4?", ["16", "18", "21", "13", "14"], 0, "16 ÷ 4 = 4, sem resto. Então 16 é múltiplo de 4 (4 × 4 = 16).", 1],
+  ["Entre 63 e 73, qual destes números é múltiplo de 6?", ["66", "67", "70", "73", "63"], 0, "66 ÷ 6 = 11, sem resto. Então 66 é múltiplo de 6 (6 × 11 = 66).", 1],
+  ["Entre 76 e 88, qual destes números é múltiplo de 9?", ["81", "87", "83", "88", "76"], 0, "81 ÷ 9 = 9, sem resto. Então 81 é múltiplo de 9 (9 × 9 = 81).", 1],
+  ["Entre 7 e 18, qual destes números é múltiplo de 4?", ["12", "7", "9", "17", "18"], 0, "12 ÷ 4 = 3, sem resto. Então 12 é múltiplo de 4 (4 × 3 = 12).", 1],
+  ["Entre 75 e 93, qual destes números é múltiplo de 7?", ["84", "85", "78", "75", "93"], 0, "84 ÷ 7 = 12, sem resto. Então 84 é múltiplo de 7 (7 × 12 = 84).", 1],
+  ["Entre 36 e 45, qual destes números é múltiplo de 10?", ["40", "36", "45", "41", "42"], 0, "40 ÷ 10 = 4, sem resto. Então 40 é múltiplo de 10 (10 × 4 = 40).", 1],
+  ["Quais são os divisores de 40?", ["1, 2, 4, 5, 8, 10, 20 e 40", "só 2, 4, 5, 8, 10, 20", "1, 2, 4, 5, 10, 20, 40", "40, 80, 120, 160…", "1 e 40"], 0, "Procure os pares que multiplicados dão 40: 1 × 40, 2 × 20, 4 × 10, 5 × 8. Divisores: 1, 2, 4, 5, 8, 10, 20 e 40.", 2],
+  ["Quais são os divisores de 15?", ["1, 3, 5 e 15", "só 3, 5", "1, 3, 15", "15, 30, 45, 60…", "1 e 15"], 0, "Procure os pares que multiplicados dão 15: 1 × 15, 3 × 5. Divisores: 1, 3, 5 e 15.", 2],
+  ["Quais são os divisores de 14?", ["1, 2, 7 e 14", "só 2, 7", "1, 2, 14", "14, 28, 42, 56…", "1 e 14"], 0, "Procure os pares que multiplicados dão 14: 1 × 14, 2 × 7. Divisores: 1, 2, 7 e 14.", 2],
+  ["Quais são os divisores de 10?", ["1, 2, 5 e 10", "só 2, 5", "1, 2, 10", "10, 20, 30, 40…", "1 e 10"], 0, "Procure os pares que multiplicados dão 10: 1 × 10, 2 × 5. Divisores: 1, 2, 5 e 10.", 2],
+  ["Quais são os divisores de 42?", ["1, 2, 3, 6, 7, 14, 21 e 42", "só 2, 3, 6, 7, 14, 21", "1, 2, 3, 6, 14, 21, 42", "42, 84, 126, 168…", "1 e 42"], 0, "Procure os pares que multiplicados dão 42: 1 × 42, 2 × 21, 3 × 14, 6 × 7. Divisores: 1, 2, 3, 6, 7, 14, 21 e 42.", 2],
+  ["Quais são os divisores de 30?", ["1, 2, 3, 5, 6, 10, 15 e 30", "só 2, 3, 5, 6, 10, 15", "1, 2, 3, 5, 10, 15, 30", "30, 60, 90, 120…", "1 e 30"], 0, "Procure os pares que multiplicados dão 30: 1 × 30, 2 × 15, 3 × 10, 5 × 6. Divisores: 1, 2, 3, 5, 6, 10, 15 e 30.", 2],
+  ["Quais são os divisores de 45?", ["1, 3, 5, 9, 15 e 45", "só 3, 5, 9, 15", "1, 3, 5, 15, 45", "45, 90, 135, 180…", "1 e 45"], 0, "Procure os pares que multiplicados dão 45: 1 × 45, 3 × 15, 5 × 9. Divisores: 1, 3, 5, 9, 15 e 45.", 2],
+  ["Quais são os divisores de 50?", ["1, 2, 5, 10, 25 e 50", "só 2, 5, 10, 25", "1, 2, 5, 25, 50", "50, 100, 150, 200…", "1 e 50"], 0, "Procure os pares que multiplicados dão 50: 1 × 50, 2 × 25, 5 × 10. Divisores: 1, 2, 5, 10, 25 e 50.", 2],
+  ["Entre 7 534 e 7 563, qual destes números é divisível por 6?", ["7 548", "7 563", "7 547", "7 534", "7 561"], 0, "Divisível por 6: é divisível por 2 e por 3 ao mesmo tempo. 7 548: 7 + 5 + 4 + 8 = 24.", 2],
+  ["Entre 2 445 e 2 473, qual destes números é divisível por 2?", ["2 458", "2 445", "2 473", "2 457", "2 453"], 0, "Divisível por 2: é par (termina em 0, 2, 4, 6 ou 8). 2 458.", 2],
+  ["Entre 9 203 e 9 231, qual destes números é divisível por 2?", ["9 216", "9 229", "9 231", "9 205", "9 203"], 0, "Divisível por 2: é par (termina em 0, 2, 4, 6 ou 8). 9 216.", 2],
+  ["Entre 4 331 e 4 351, qual destes números é divisível por 9?", ["4 338", "4 351", "4 333", "4 337", "4 331"], 0, "Divisível por 9: a soma dos algarismos é da tabuada do 9. 4 338: 4 + 3 + 3 + 8 = 18.", 2],
+  ["Entre 8 954 e 8 978, qual destes números é divisível por 3?", ["8 967", "8 968", "8 954", "8 974", "8 978"], 0, "Divisível por 3: a soma dos algarismos é da tabuada do 3. 8 967: 8 + 9 + 6 + 7 = 30.", 2],
+  ["Entre 9 429 e 9 443, qual destes números é divisível por 10?", ["9 430", "9 438", "9 435", "9 443", "9 429"], 0, "Divisível por 10: termina em 0. 9 430.", 2],
+  ["Entre 3 006 e 3 027, qual destes números é divisível por 10?", ["3 020", "3 006", "3 015", "3 027", "3 007"], 0, "Divisível por 10: termina em 0. 3 020.", 2],
+  ["Entre 3 265 e 3 287, qual destes números é divisível por 2?", ["3 276", "3 287", "3 269", "3 265", "3 271"], 0, "Divisível por 2: é par (termina em 0, 2, 4, 6 ou 8). 3 276.", 2],
+  ["Entre 2 872 e 2 891, qual destes números é divisível por 10?", ["2 880", "2 884", "2 881", "2 891", "2 872"], 0, "Divisível por 10: termina em 0. 2 880.", 2],
+  ["Entre 50 e 64, qual destes números é primo?", ["59", "50", "58", "55", "64"], 0, "59 só é dividido por 1 e por ele mesmo. Os outros têm mais divisores: 50 = 2 × 25; 58 = 2 × 29; 55 = 5 × 11; 64 = 2 × 32.", 2],
+  ["Entre 91 e 105, qual destes números é primo?", ["97", "100", "91", "96", "105"], 0, "97 só é dividido por 1 e por ele mesmo. Os outros têm mais divisores: 100 = 2 × 50; 91 = 7 × 13; 96 = 2 × 48; 105 = 3 × 35.", 2],
+  ["Entre 60 e 70, qual destes números é primo?", ["61", "69", "60", "65", "70"], 0, "61 só é dividido por 1 e por ele mesmo. Os outros têm mais divisores: 69 = 3 × 23; 60 = 2 × 30; 65 = 5 × 13; 70 = 2 × 35.", 2],
+  ["Entre 82 e 94, qual destes números é primo?", ["89", "84", "94", "82", "85"], 0, "89 só é dividido por 1 e por ele mesmo. Os outros têm mais divisores: 84 = 2 × 42; 94 = 2 × 47; 82 = 2 × 41; 85 = 5 × 17.", 2],
+  ["Entre 80 e 94, qual destes números é primo?", ["89", "94", "86", "82", "80"], 0, "89 só é dividido por 1 e por ele mesmo. Os outros têm mais divisores: 94 = 2 × 47; 86 = 2 × 43; 82 = 2 × 41; 80 = 2 × 40.", 2],
+  ["Entre 60 e 78, qual destes números é primo?", ["71", "76", "78", "60", "77"], 0, "71 só é dividido por 1 e por ele mesmo. Os outros têm mais divisores: 76 = 2 × 38; 78 = 2 × 39; 60 = 2 × 30; 77 = 7 × 11.", 2],
+  ["Entre 54 e 70, qual destes números é primo?", ["59", "54", "69", "70", "63"], 0, "59 só é dividido por 1 e por ele mesmo. Os outros têm mais divisores: 54 = 2 × 27; 69 = 3 × 23; 70 = 2 × 35; 63 = 3 × 21.", 2],
+  ["Entre 12 e 28, qual destes números é primo?", ["23", "12", "16", "25", "28"], 0, "23 só é dividido por 1 e por ele mesmo. Os outros têm mais divisores: 12 = 2 × 6; 16 = 2 × 8; 25 = 5 × 5; 28 = 2 × 14.", 2],
+  ["Qual é o menor múltiplo comum de 15 e 9 (sem contar o zero)?", ["45", "135", "90", "24", "15"], 0, "M(15): 15, 30, 45… M(9): 9, 18, 27, 36, 45… O primeiro em comum é 45.", 3],
+  ["Qual é o menor múltiplo comum de 3 e 9 (sem contar o zero)?", ["9", "27", "18", "12", "10"], 0, "M(3): 3, 6, 9… M(9): 9… O primeiro em comum é 9.", 3],
+  ["Qual é o menor múltiplo comum de 10 e 15 (sem contar o zero)?", ["30", "150", "60", "25", "15"], 0, "M(10): 10, 20, 30… M(15): 15, 30… O primeiro em comum é 30.", 3],
+  ["Qual é o menor múltiplo comum de 4 e 15 (sem contar o zero)?", ["60", "120", "19", "15", "30"], 0, "M(4): 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60… M(15): 15, 30, 45, 60… O primeiro em comum é 60.", 3],
+  ["Qual é o menor múltiplo comum de 14 e 9 (sem contar o zero)?", ["126", "252", "23", "14", "63"], 0, "M(14): 14, 28, 42, 56, 70, 84, 98, 112, 126… M(9): 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108, 117, 126… O primeiro em comum é 126.", 3],
+  ["Qual é o menor múltiplo comum de 6 e 3 (sem contar o zero)?", ["6", "18", "12", "9", "3"], 0, "M(6): 6… M(3): 3, 6… O primeiro em comum é 6.", 3],
+  ["Qual é o menor múltiplo comum de 8 e 12 (sem contar o zero)?", ["24", "96", "48", "20", "12"], 0, "M(8): 8, 16, 24… M(12): 12, 24… O primeiro em comum é 24.", 3],
+  ["Qual é o menor múltiplo comum de 15 e 6 (sem contar o zero)?", ["30", "90", "60", "21", "15"], 0, "M(15): 15, 30… M(6): 6, 12, 18, 24, 30… O primeiro em comum é 30.", 3],
+  ["Qual é o menor múltiplo comum de 10 e 6 (sem contar o zero)?", ["30", "60", "16", "10", "15"], 0, "M(10): 10, 20, 30… M(6): 6, 12, 18, 24, 30… O primeiro em comum é 30.", 3],
+  ["Qual é o menor múltiplo comum de 9 e 12 (sem contar o zero)?", ["36", "108", "72", "21", "12"], 0, "M(9): 9, 18, 27, 36… M(12): 12, 24, 36… O primeiro em comum é 36.", 3],
+  ["Qual é o maior divisor comum de 9 e 15?", ["3", "45", "6", "1", "9"], 0, "D(9) = 1, 3, 9. D(15) = 1, 3, 5, 15. O maior que aparece nas duas listas é 3.", 3],
+  ["Qual é o maior divisor comum de 49 e 14?", ["7", "98", "14", "1", "3"], 0, "D(49) = 1, 7, 49. D(14) = 1, 2, 7, 14. O maior que aparece nas duas listas é 7.", 3],
+  ["Qual é o maior divisor comum de 35 e 30?", ["5", "210", "10", "1", "30"], 0, "D(35) = 1, 5, 7, 35. D(30) = 1, 2, 3, 5, 6, 10, 15, 30. O maior que aparece nas duas listas é 5.", 3],
+  ["Qual é o maior divisor comum de 56 e 40?", ["8", "280", "16", "1", "40"], 0, "D(56) = 1, 2, 4, 7, 8, 14, 28, 56. D(40) = 1, 2, 4, 5, 8, 10, 20, 40. O maior que aparece nas duas listas é 8.", 3],
+  ["Qual é o maior divisor comum de 45 e 54?", ["9", "270", "18", "1", "45"], 0, "D(45) = 1, 3, 5, 9, 15, 45. D(54) = 1, 2, 3, 6, 9, 18, 27, 54. O maior que aparece nas duas listas é 9.", 3],
+  ["Qual é o maior divisor comum de 16 e 28?", ["4", "112", "8", "1", "16"], 0, "D(16) = 1, 2, 4, 8, 16. D(28) = 1, 2, 4, 7, 14, 28. O maior que aparece nas duas listas é 4.", 3],
+  ["Qual é o maior divisor comum de 24 e 32?", ["8", "96", "16", "1", "24"], 0, "D(24) = 1, 2, 3, 4, 6, 8, 12, 24. D(32) = 1, 2, 4, 8, 16, 32. O maior que aparece nas duas listas é 8.", 3],
+  ["Qual é o maior divisor comum de 28 e 21?", ["7", "84", "14", "1", "21"], 0, "D(28) = 1, 2, 4, 7, 14, 28. D(21) = 1, 3, 7, 21. O maior que aparece nas duas listas é 7.", 3],
+  ["Qual é o maior divisor comum de 30 e 24?", ["6", "120", "12", "1", "24"], 0, "D(30) = 1, 2, 3, 5, 6, 10, 15, 30. D(24) = 1, 2, 3, 4, 6, 8, 12, 24. O maior que aparece nas duas listas é 6.", 3],
+  ["Qual é a decomposição de 18 em fatores primos?", ["2 × 3 × 3", "6 × 3", "2 × 9", "2 × 3 × 4", "1 × 18"], 0, "Divida sempre pelo menor primo: 18 ÷ 2 = 9 · 9 ÷ 3 = 3 · 3 ÷ 3 = 1. Então 18 = 2 × 3 × 3.", 3],
+  ["Qual é a decomposição de 72 em fatores primos?", ["2 × 2 × 2 × 3 × 3", "9 × 8", "2 × 36", "2 × 2 × 2 × 3 × 4", "1 × 72"], 0, "Divida sempre pelo menor primo: 72 ÷ 2 = 36 · 36 ÷ 2 = 18 · 18 ÷ 2 = 9 · 9 ÷ 3 = 3 · 3 ÷ 3 = 1. Então 72 = 2 × 2 × 2 × 3 × 3.", 3],
+  ["Qual é a decomposição de 56 em fatores primos?", ["2 × 2 × 2 × 7", "8 × 7", "2 × 28", "2 × 2 × 2 × 8", "1 × 56"], 0, "Divida sempre pelo menor primo: 56 ÷ 2 = 28 · 28 ÷ 2 = 14 · 14 ÷ 2 = 7 · 7 ÷ 7 = 1. Então 56 = 2 × 2 × 2 × 7.", 3],
+  ["Qual é a decomposição de 20 em fatores primos?", ["2 × 2 × 5", "5 × 4", "2 × 10", "2 × 2 × 6", "1 × 20"], 0, "Divida sempre pelo menor primo: 20 ÷ 2 = 10 · 10 ÷ 2 = 5 · 5 ÷ 5 = 1. Então 20 = 2 × 2 × 5.", 3],
+  ["Qual é a decomposição de 50 em fatores primos?", ["2 × 5 × 5", "10 × 5", "2 × 25", "2 × 5 × 6", "1 × 50"], 0, "Divida sempre pelo menor primo: 50 ÷ 2 = 25 · 25 ÷ 5 = 5 · 5 ÷ 5 = 1. Então 50 = 2 × 5 × 5.", 3],
+  ["Qual é a decomposição de 36 em fatores primos?", ["2 × 2 × 3 × 3", "6 × 6", "2 × 18", "2 × 2 × 3 × 4", "1 × 36"], 0, "Divida sempre pelo menor primo: 36 ÷ 2 = 18 · 18 ÷ 2 = 9 · 9 ÷ 3 = 3 · 3 ÷ 3 = 1. Então 36 = 2 × 2 × 3 × 3.", 3],
+  ["Qual é a decomposição de 63 em fatores primos?", ["3 × 3 × 7", "9 × 7", "3 × 21", "3 × 3 × 8", "1 × 63"], 0, "Divida sempre pelo menor primo: 63 ÷ 3 = 21 · 21 ÷ 3 = 7 · 7 ÷ 7 = 1. Então 63 = 3 × 3 × 7.", 3],
+  ["Qual é a decomposição de 40 em fatores primos?", ["2 × 2 × 2 × 5", "8 × 5", "2 × 20", "2 × 2 × 2 × 6", "1 × 40"], 0, "Divida sempre pelo menor primo: 40 ÷ 2 = 20 · 20 ÷ 2 = 10 · 10 ÷ 2 = 5 · 5 ÷ 5 = 1. Então 40 = 2 × 2 × 2 × 5.", 3]
  ],
  "mat/fracoes":[
   ["Um chocolate foi dividido em 10 pedaços iguais e Leo comeu 3. Que fração do chocolate ele comeu?",["3/10","10/3","3/7","7/10","1/3"],0,"Denominador: em quantas partes iguais foi dividido (10). Numerador: quantas foram comidas (3).",1],
@@ -3072,7 +3538,92 @@ const Q = {
   ["Coloque em ordem, do menor para o maior: 1/2, 3/8 e 3/4.",["3/8, 1/2, 3/4","1/2, 3/8, 3/4","3/4, 1/2, 3/8","3/8, 3/4, 1/2","1/2, 3/4, 3/8"],0,"Com denominador 8: 1/2 = 4/8 e 3/4 = 6/8. Em ordem: 3/8, 4/8, 6/8.",3],
   ["Quanto é 3/5 + 1/10?",["7/10","4/15","4/10","7/15","1/2"],0,"3/5 = 6/10. Então 6/10 + 1/10 = 7/10.",3],
   ["Qual fração NÃO é equivalente a 2/3?",["3/4","4/6","6/9","8/12","10/15"],0,"4/6, 6/9, 8/12 e 10/15 são 2/3 multiplicado em cima e embaixo pelo mesmo número. 3/4 não é.",3],
-  ["Bia já percorreu 5/6 de uma trilha de 12 km. Quantos quilômetros faltam?",["2 km","10 km","7 km","6 km","1 km"],0,"5/6 de 12 = 12 ÷ 6 × 5 = 10 km percorridos. Faltam 12 − 10 = 2 km.",3]
+  ["Bia já percorreu 5/6 de uma trilha de 12 km. Quantos quilômetros faltam?",["2 km","10 km","7 km","6 km","1 km"],0,"5/6 de 12 = 12 ÷ 6 × 5 = 10 km percorridos. Faltam 12 − 10 = 2 km.",3],
+  ["Uma torta foi dividida em 4 pedaços iguais e Alice comeu 2. Que fração da torta ela comeu?", ["2/4", "4/2", "2/5", "1/4", "3/4"], 0, "O denominador é o total de pedaços iguais (4). O numerador é quanto ela comeu (2): 2/4.", 1],
+  ["Uma barra de chocolate foi dividida em 11 quadradinhos iguais e Alice comeu 2. Que fração da barra de chocolate ela comeu?", ["2/11", "11/2", "2/9", "9/11", "3/11"], 0, "O denominador é o total de quadradinhos iguais (11). O numerador é quanto ela comeu (2): 2/11.", 1],
+  ["Uma melancia foi dividida em 7 fatias iguais e Alice comeu 4. Que fração da melancia ela comeu?", ["4/7", "7/4", "4/3", "3/7", "5/7"], 0, "O denominador é o total de fatias iguais (7). O numerador é quanto ela comeu (4): 4/7.", 1],
+  ["Uma torta foi dividida em 8 pedaços iguais e Alice comeu 4. Que fração da torta ela comeu?", ["4/8", "8/4", "4/9", "1/8", "5/8"], 0, "O denominador é o total de pedaços iguais (8). O numerador é quanto ela comeu (4): 4/8.", 1],
+  ["Uma melancia foi dividida em 4 fatias iguais e Alice comeu 1. Que fração da melancia ela comeu?", ["1/4", "4/1", "1/3", "3/4", "2/4"], 0, "O denominador é o total de fatias iguais (4). O numerador é quanto ela comeu (1): 1/4.", 1],
+  ["Uma torta foi dividida em 9 pedaços iguais e Alice comeu 6. Que fração da torta ela comeu?", ["6/9", "9/6", "6/3", "3/9", "7/9"], 0, "O denominador é o total de pedaços iguais (9). O numerador é quanto ela comeu (6): 6/9.", 1],
+  ["Uma barra de chocolate foi dividida em 9 quadradinhos iguais e Alice comeu 2. Que fração da barra de chocolate ela comeu?", ["2/9", "9/2", "2/7", "7/9", "3/9"], 0, "O denominador é o total de quadradinhos iguais (9). O numerador é quanto ela comeu (2): 2/9.", 1],
+  ["Um bolo foi dividido em 7 fatias iguais e Alice comeu 2. Que fração do bolo ela comeu?", ["2/7", "7/2", "2/5", "5/7", "3/7"], 0, "O denominador é o total de fatias iguais (7). O numerador é quanto ela comeu (2): 2/7.", 1],
+  ["Um bolo foi dividido em 6 fatias iguais e Alice comeu 5. Que fração do bolo ela comeu?", ["5/6", "6/5", "5/7", "1/6", "4/6"], 0, "O denominador é o total de fatias iguais (6). O numerador é quanto ela comeu (5): 5/6.", 1],
+  ["Quanto é 7/10 de 30?", ["21", "3", "210", "9", "24"], 0, "Divida pelo de baixo: 30 ÷ 10 = 3. Multiplique pelo de cima: 3 × 7 = 21.", 2],
+  ["Quanto é 3/4 de 8?", ["6", "2", "24", "8", "7"], 0, "Divida pelo de baixo: 8 ÷ 4 = 2. Multiplique pelo de cima: 2 × 3 = 6.", 2],
+  ["Quanto é 3/5 de 35?", ["21", "7", "105", "14", "28"], 0, "Divida pelo de baixo: 35 ÷ 5 = 7. Multiplique pelo de cima: 7 × 3 = 21.", 2],
+  ["Quanto é 2/3 de 27?", ["18", "9", "54", "27", "19"], 0, "Divida pelo de baixo: 27 ÷ 3 = 9. Multiplique pelo de cima: 9 × 2 = 18.", 2],
+  ["Quanto é 5/6 de 72?", ["60", "12", "360", "72", "61"], 0, "Divida pelo de baixo: 72 ÷ 6 = 12. Multiplique pelo de cima: 12 × 5 = 60.", 2],
+  ["Quanto é 4/9 de 45?", ["20", "5", "180", "25", "21"], 0, "Divida pelo de baixo: 45 ÷ 9 = 5. Multiplique pelo de cima: 5 × 4 = 20.", 2],
+  ["Quanto é 5/6 de 42?", ["35", "7", "210", "42", "36"], 0, "Divida pelo de baixo: 42 ÷ 6 = 7. Multiplique pelo de cima: 7 × 5 = 35.", 2],
+  ["Quanto é 6/7 de 42?", ["36", "6", "252", "42", "7"], 0, "Divida pelo de baixo: 42 ÷ 7 = 6. Multiplique pelo de cima: 6 × 6 = 36.", 2],
+  ["Quanto é 8/9 de 72?", ["64", "8", "576", "72", "9"], 0, "Divida pelo de baixo: 72 ÷ 9 = 8. Multiplique pelo de cima: 8 × 8 = 64.", 2],
+  ["Quanto é 4/5 de 25?", ["20", "5", "100", "25", "21"], 0, "Divida pelo de baixo: 25 ÷ 5 = 5. Multiplique pelo de cima: 5 × 4 = 20.", 2],
+  ["Quanto é 5/9 de 63?", ["35", "7", "315", "28", "42"], 0, "Divida pelo de baixo: 63 ÷ 9 = 7. Multiplique pelo de cima: 7 × 5 = 35.", 2],
+  ["Quanto é 2/7 de 35?", ["10", "5", "70", "25", "15"], 0, "Divida pelo de baixo: 35 ÷ 7 = 5. Multiplique pelo de cima: 5 × 2 = 10.", 2],
+  ["Quanto é 7/10 de 70?", ["49", "7", "490", "21", "56"], 0, "Divida pelo de baixo: 70 ÷ 10 = 7. Multiplique pelo de cima: 7 × 7 = 49.", 2],
+  ["Complete para ficarem equivalentes: 5/8 = ?/24", ["15", "8", "16", "19", "5"], 0, "O 8 foi multiplicado por 3 para virar 24. Faça o mesmo em cima: 5 × 3 = 15.", 2],
+  ["Complete para ficarem equivalentes: 7/9 = ?/45", ["35", "12", "36", "38", "7"], 0, "O 9 foi multiplicado por 5 para virar 45. Faça o mesmo em cima: 7 × 5 = 35.", 2],
+  ["Complete para ficarem equivalentes: 1/4 = ?/20", ["5", "6", "19", "1", "4"], 0, "O 4 foi multiplicado por 5 para virar 20. Faça o mesmo em cima: 1 × 5 = 5.", 2],
+  ["Complete para ficarem equivalentes: 1/6 = ?/36", ["6", "7", "35", "1", "5"], 0, "O 6 foi multiplicado por 6 para virar 36. Faça o mesmo em cima: 1 × 6 = 6.", 2],
+  ["Complete para ficarem equivalentes: 5/7 = ?/14", ["10", "7", "11", "9", "5"], 0, "O 7 foi multiplicado por 2 para virar 14. Faça o mesmo em cima: 5 × 2 = 10.", 2],
+  ["Complete para ficarem equivalentes: 1/2 = ?/8", ["4", "5", "7", "1", "3"], 0, "O 2 foi multiplicado por 4 para virar 8. Faça o mesmo em cima: 1 × 4 = 4.", 2],
+  ["Complete para ficarem equivalentes: 5/8 = ?/48", ["30", "11", "31", "43", "5"], 0, "O 8 foi multiplicado por 6 para virar 48. Faça o mesmo em cima: 5 × 6 = 30.", 2],
+  ["Complete para ficarem equivalentes: 1/2 = ?/6", ["3", "4", "5", "1", "2"], 0, "O 2 foi multiplicado por 3 para virar 6. Faça o mesmo em cima: 1 × 3 = 3.", 2],
+  ["Complete para ficarem equivalentes: 1/7 = ?/35", ["5", "6", "34", "1", "4"], 0, "O 7 foi multiplicado por 5 para virar 35. Faça o mesmo em cima: 1 × 5 = 5.", 2],
+  ["Complete para ficarem equivalentes: 4/5 = ?/30", ["24", "10", "25", "26", "4"], 0, "O 5 foi multiplicado por 6 para virar 30. Faça o mesmo em cima: 4 × 6 = 24.", 2],
+  ["Complete para ficarem equivalentes: 1/9 = ?/36", ["4", "5", "35", "1", "3"], 0, "O 9 foi multiplicado por 4 para virar 36. Faça o mesmo em cima: 1 × 4 = 4.", 2],
+  ["Simplificando 15/21 até não dar mais, obtemos:", ["5/7", "6/7", "7/5", "14/20", "5/21"], 0, "Divida em cima e embaixo pelo mesmo número: 15 ÷ 3 = 5 e 21 ÷ 3 = 7. Resultado: 5/7.", 2],
+  ["Simplificando 6/20 até não dar mais, obtemos:", ["3/10", "4/10", "10/3", "5/19", "3/20"], 0, "Divida em cima e embaixo pelo mesmo número: 6 ÷ 2 = 3 e 20 ÷ 2 = 10. Resultado: 3/10.", 2],
+  ["Simplificando 28/36 até não dar mais, obtemos:", ["7/9", "9/7", "27/35", "7/36", "28/9"], 0, "Divida em cima e embaixo pelo mesmo número: 28 ÷ 4 = 7 e 36 ÷ 4 = 9. Resultado: 7/9.", 2],
+  ["Simplificando 6/36 até não dar mais, obtemos:", ["1/6", "6/1", "5/35", "1/36", "6/6"], 0, "Divida em cima e embaixo pelo mesmo número: 6 ÷ 6 = 1 e 36 ÷ 6 = 6. Resultado: 1/6.", 2],
+  ["Simplificando 24/27 até não dar mais, obtemos:", ["8/9", "9/9", "9/8", "23/26", "8/27"], 0, "Divida em cima e embaixo pelo mesmo número: 24 ÷ 3 = 8 e 27 ÷ 3 = 9. Resultado: 8/9.", 2],
+  ["Simplificando 12/54 até não dar mais, obtemos:", ["2/9", "9/2", "11/53", "2/54", "12/9"], 0, "Divida em cima e embaixo pelo mesmo número: 12 ÷ 6 = 2 e 54 ÷ 6 = 9. Resultado: 2/9.", 2],
+  ["Simplificando 3/21 até não dar mais, obtemos:", ["1/7", "2/7", "7/1", "2/20", "1/21"], 0, "Divida em cima e embaixo pelo mesmo número: 3 ÷ 3 = 1 e 21 ÷ 3 = 7. Resultado: 1/7.", 2],
+  ["Simplificando 6/60 até não dar mais, obtemos:", ["1/10", "10/1", "5/59", "1/60", "6/10"], 0, "Divida em cima e embaixo pelo mesmo número: 6 ÷ 6 = 1 e 60 ÷ 6 = 10. Resultado: 1/10.", 2],
+  ["Simplificando 5/25 até não dar mais, obtemos:", ["1/5", "2/5", "5/1", "4/24", "1/25"], 0, "Divida em cima e embaixo pelo mesmo número: 5 ÷ 5 = 1 e 25 ÷ 5 = 5. Resultado: 1/5.", 2],
+  ["Simplificando 30/36 até não dar mais, obtemos:", ["5/6", "6/5", "29/35", "5/36", "30/6"], 0, "Divida em cima e embaixo pelo mesmo número: 30 ÷ 6 = 5 e 36 ÷ 6 = 6. Resultado: 5/6.", 2],
+  ["Simplificando 15/50 até não dar mais, obtemos:", ["3/10", "4/10", "10/3", "14/49", "3/50"], 0, "Divida em cima e embaixo pelo mesmo número: 15 ÷ 5 = 3 e 50 ÷ 5 = 10. Resultado: 3/10.", 2],
+  ["Simplificando 15/24 até não dar mais, obtemos:", ["5/8", "6/8", "8/5", "14/23", "5/24"], 0, "Divida em cima e embaixo pelo mesmo número: 15 ÷ 3 = 5 e 24 ÷ 3 = 8. Resultado: 5/8.", 2],
+  ["Qual é maior: 4/9 ou 1/3?", ["4/9", "1/3", "são iguais", "não dá para comparar", "depende do inteiro"], 0, "Use o mesmo denominador 9: 4/9 = 4/9 e 1/3 = 3/9. Maior numerador ganha: 4/9.", 2],
+  ["Qual é maior: 1/3 ou 1/6?", ["1/3", "1/6", "são iguais", "não dá para comparar", "depende do inteiro"], 0, "Use o mesmo denominador 6: 1/3 = 2/6 e 1/6 = 1/6. Maior numerador ganha: 1/3.", 2],
+  ["Qual é maior: 7/8 ou 2/7?", ["7/8", "2/7", "são iguais", "não dá para comparar", "depende do inteiro"], 0, "Use o mesmo denominador 56: 7/8 = 49/56 e 2/7 = 16/56. Maior numerador ganha: 7/8.", 2],
+  ["Qual é maior: 6/7 ou 4/5?", ["6/7", "4/5", "são iguais", "não dá para comparar", "depende do inteiro"], 0, "Use o mesmo denominador 35: 6/7 = 30/35 e 4/5 = 28/35. Maior numerador ganha: 6/7.", 2],
+  ["Qual é maior: 1/3 ou 4/6?", ["4/6", "1/3", "são iguais", "não dá para comparar", "depende do inteiro"], 0, "Use o mesmo denominador 6: 1/3 = 2/6 e 4/6 = 4/6. Maior numerador ganha: 4/6.", 2],
+  ["Qual é maior: 2/5 ou 3/4?", ["3/4", "2/5", "são iguais", "não dá para comparar", "depende do inteiro"], 0, "Use o mesmo denominador 20: 2/5 = 8/20 e 3/4 = 15/20. Maior numerador ganha: 3/4.", 2],
+  ["Qual é maior: 1/2 ou 2/5?", ["1/2", "2/5", "são iguais", "não dá para comparar", "depende do inteiro"], 0, "Use o mesmo denominador 10: 1/2 = 5/10 e 2/5 = 4/10. Maior numerador ganha: 1/2.", 2],
+  ["Qual é maior: 2/3 ou 4/5?", ["4/5", "2/3", "são iguais", "não dá para comparar", "depende do inteiro"], 0, "Use o mesmo denominador 15: 2/3 = 10/15 e 4/5 = 12/15. Maior numerador ganha: 4/5.", 2],
+  ["Qual é maior: 3/4 ou 3/6?", ["3/4", "3/6", "são iguais", "não dá para comparar", "depende do inteiro"], 0, "Use o mesmo denominador 12: 3/4 = 9/12 e 3/6 = 6/12. Maior numerador ganha: 3/4.", 2],
+  ["Quanto é 2/12 − 1/12?", ["1/12", "1/24", "1/0", "2/12", "1/13"], 0, "Mesmo denominador: subtraia os de cima (2 − 1 = 1) e conserve o 12: 1/12.", 1],
+  ["Quanto é 1/12 + 2/12?", ["3/12", "3/24", "2/12", "4/12", "1/12"], 0, "Mesmo denominador: some os de cima (1 + 2 = 3) e conserve o 12: 3/12.", 1],
+  ["Quanto é 5/8 + 1/8?", ["6/8", "6/16", "5/8", "7/8", "6/9"], 0, "Mesmo denominador: some os de cima (5 + 1 = 6) e conserve o 8: 6/8.", 1],
+  ["Quanto é 2/5 + 2/5?", ["4/5", "4/10", "5/5", "2/5", "4/6"], 0, "Mesmo denominador: some os de cima (2 + 2 = 4) e conserve o 5: 4/5.", 1],
+  ["Quanto é 6/7 − 5/7?", ["1/7", "1/14", "1/0", "2/7", "6/7"], 0, "Mesmo denominador: subtraia os de cima (6 − 5 = 1) e conserve o 7: 1/7.", 1],
+  ["Quanto é 4/10 + 2/10?", ["6/10", "6/20", "8/10", "7/10", "4/10"], 0, "Mesmo denominador: some os de cima (4 + 2 = 6) e conserve o 10: 6/10.", 1],
+  ["Quanto é 4/8 + 2/8?", ["6/8", "6/16", "8/8", "7/8", "4/8"], 0, "Mesmo denominador: some os de cima (4 + 2 = 6) e conserve o 8: 6/8.", 1],
+  ["Quanto é 7/9 − 5/9?", ["2/9", "2/18", "2/0", "3/9", "7/9"], 0, "Mesmo denominador: subtraia os de cima (7 − 5 = 2) e conserve o 9: 2/9.", 1],
+  ["Quanto é 3/4 + 1/4?", ["4/4", "4/8", "3/4", "5/4", "4/5"], 0, "Mesmo denominador: some os de cima (3 + 1 = 4) e conserve o 4: 4/4.", 1],
+  ["Quanto é 7/12 − 4/12?", ["3/12", "3/24", "3/0", "4/12", "7/12"], 0, "Mesmo denominador: subtraia os de cima (7 − 4 = 3) e conserve o 12: 3/12.", 1],
+  ["Quanto é 1/3 + 1/3?", ["2/3", "2/6", "1/3", "3/3", "2/4"], 0, "Mesmo denominador: some os de cima (1 + 1 = 2) e conserve o 3: 2/3.", 1],
+  ["Quanto é 1/5 + 3/5?", ["4/5", "4/10", "3/5", "5/5", "1/5"], 0, "Mesmo denominador: some os de cima (1 + 3 = 4) e conserve o 5: 4/5.", 1],
+  ["Quanto é 10/12 − 3/4?", ["1/12", "7/8", "1/24", "2/12", "10/12"], 0, "Iguale os denominadores com 12: 10/12 = 10/12 e 3/4 = 9/12. Depois 10/12 − 9/12 = 1/12.", 3],
+  ["Quanto é 2/3 − 1/4?", ["5/12", "1/1", "5/24", "6/12", "2/12"], 0, "Iguale os denominadores com 12: 2/3 = 8/12 e 1/4 = 3/12. Depois 8/12 − 3/12 = 5/12.", 3],
+  ["Quanto é 1/5 + 2/8?", ["9/20", "3/13", "18/80", "19/40", "1/40"], 0, "Iguale os denominadores com 40: 1/5 = 8/40 e 2/8 = 10/40. Depois 8/40 + 10/40 = 18/40, que simplificado dá 9/20.", 3],
+  ["Quanto é 1/6 + 7/10?", ["13/15", "8/16", "26/60", "27/30", "1/30"], 0, "Iguale os denominadores com 30: 1/6 = 5/30 e 7/10 = 21/30. Depois 5/30 + 21/30 = 26/30, que simplificado dá 13/15.", 3],
+  ["Quanto é 5/8 + 1/4?", ["7/8", "6/12", "7/16", "8/8", "5/8"], 0, "Iguale os denominadores com 8: 5/8 = 5/8 e 1/4 = 2/8. Depois 5/8 + 2/8 = 7/8.", 3],
+  ["Quanto é 1/2 + 1/3?", ["5/6", "2/5", "5/12", "6/6", "1/6"], 0, "Iguale os denominadores com 6: 1/2 = 3/6 e 1/3 = 2/6. Depois 3/6 + 2/6 = 5/6.", 3],
+  ["Quanto é 6/10 − 1/5?", ["2/5", "5/5", "4/20", "5/10", "6/10"], 0, "Iguale os denominadores com 10: 6/10 = 6/10 e 1/5 = 2/10. Depois 6/10 − 2/10 = 4/10, que simplificado dá 2/5.", 3],
+  ["Quanto é 1/8 + 1/4?", ["3/8", "2/12", "3/16", "4/8", "1/8"], 0, "Iguale os denominadores com 8: 1/8 = 1/8 e 1/4 = 2/8. Depois 1/8 + 2/8 = 3/8.", 3],
+  ["Quanto é 8/12 + 1/6?", ["5/6", "9/18", "10/24", "11/12", "8/12"], 0, "Iguale os denominadores com 12: 8/12 = 8/12 e 1/6 = 2/12. Depois 8/12 + 2/12 = 10/12, que simplificado dá 5/6.", 3],
+  ["Quanto é 1/2 − 1/12?", ["5/12", "0/10", "5/24", "6/12", "1/12"], 0, "Iguale os denominadores com 12: 1/2 = 6/12 e 1/12 = 1/12. Depois 6/12 − 1/12 = 5/12.", 3],
+  ["Quanto é 3/4 + 1/8?", ["7/8", "4/12", "4/8", "5/8", "3/32"], 0, "Iguale os denominadores com 8: 3/4 = 6/8. Depois 6/8 + 1/8 = 7/8.", 3],
+  ["Quanto é 1/12 + 2/5?", ["29/60", "3/17", "29/120", "30/60", "1/60"], 0, "Iguale os denominadores com 60: 1/12 = 5/60 e 2/5 = 24/60. Depois 5/60 + 24/60 = 29/60.", 3],
+  ["Quanto é 3/4 − 1/2?", ["1/4", "2/2", "1/8", "2/4", "3/4"], 0, "Iguale os denominadores com 4: 3/4 = 3/4 e 1/2 = 2/4. Depois 3/4 − 2/4 = 1/4.", 3],
+  ["Como número misto, 7/2 é igual a:", ["3 inteiros e 1/2", "4 inteiros e 1/2", "3 inteiros e 1/7", "1 inteiro e 3/2", "6 inteiros e 1/2"], 0, "Divida 7 por 2: dá 3 e sobra 1. São 3 inteiros e 1/2.", 2],
+  ["Como número misto, 16/7 é igual a:", ["2 inteiros e 2/7", "3 inteiros e 2/7", "2 inteiros e 7/2", "4 inteiros e 2/7", "8 inteiros e 2/7"], 0, "Divida 16 por 7: dá 2 e sobra 2. São 2 inteiros e 2/7.", 2],
+  ["Como número misto, 23/8 é igual a:", ["2 inteiros e 7/8", "3 inteiros e 7/8", "2 inteiros e 8/7", "7 inteiros e 2/8", "11 inteiros e 7/8"], 0, "Divida 23 por 8: dá 2 e sobra 7. São 2 inteiros e 7/8.", 2],
+  ["Como número misto, 5/2 é igual a:", ["2 inteiros e 1/2", "3 inteiros e 1/2", "2 inteiros e 1/5", "1 inteiro e 2/2", "5 inteiros e 1/2"], 0, "Divida 5 por 2: dá 2 e sobra 1. São 2 inteiros e 1/2.", 2],
+  ["Como número misto, 9/4 é igual a:", ["2 inteiros e 1/4", "3 inteiros e 1/4", "2 inteiros e 1/9", "1 inteiro e 2/4", "4 inteiros e 1/4"], 0, "Divida 9 por 4: dá 2 e sobra 1. São 2 inteiros e 1/4.", 2],
+  ["Como número misto, 13/5 é igual a:", ["2 inteiros e 3/5", "3 inteiros e 3/5", "2 inteiros e 5/3", "3 inteiros e 2/5", "6 inteiros e 3/5"], 0, "Divida 13 por 5: dá 2 e sobra 3. São 2 inteiros e 3/5.", 2]
  ]
 };
 
@@ -3090,18 +3641,19 @@ const store = {
 const S = {
   checks:store.get("checks",{}), lessons:store.get("lessons",{}), best:store.get("best",{}),
   erros:store.get("erros",{}), tabBest:store.get("tabBest",0),
-  meta:store.get("meta",{}), activity:store.get("activity",[]), jogos:store.get("jogos",{})
+  meta:store.get("meta",{}), activity:store.get("activity",[]), jogos:store.get("jogos",{}),
+  partes:store.get("partes",{}), resol:store.get("resol",{}), cfg:store.get("cfg",{}), resp:store.get("resp",{}), vivo:store.get("vivo",{})
 };
 const save = k=>store.set(k,S[k]);
 /* toda alteração passa por aqui: guarda quando mudou, para a sincronização saber o que é mais novo */
 function setItem(kind,id,val){
-  if(ROLE==="tutor" && kind!=="checks") return; // tutor só marca blocos; treinos dele não contam
+  if(ROLE==="tutor" && kind!=="checks" && kind!=="cfg") return; // tutor só marca blocos e escolhe o horário de domingo; treinos dele não contam
   if(val) S[kind][id]=val; else delete S[kind][id];
   S.meta[kind+":"+id]=Date.now(); save(kind); save("meta"); schedulePush();
 }
 function logAct(txt,force){
   if(ROLE==="tutor" && !force) return;
-  S.activity.unshift({t:Date.now(),txt:(ROLE==="tutor"?"Tutor: ":"")+txt}); S.activity=S.activity.slice(0,60); save("activity"); schedulePush();
+  S.activity.unshift({t:Date.now(),txt:(ROLE==="tutor"?"Tutor: ":"")+txt}); S.activity=S.activity.slice(0,5000); save("activity"); histPush("atividade",{txt}); schedulePush();
 }
 const WD=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
 const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
@@ -3122,8 +3674,8 @@ function linkInfo(link){ // tipo de atividade de um passo do bloco
   if(!link) return "No livro ou no caderno";
   return {T:"Tabuada relâmpago",L:"Lição",Q:"Treino de questões",G:"Jogo do Laboratório"}[link[0]]||"";
 }
-function blockId(date,i){return date+"-"+i}
-const stepKey=(date,i,k)=>`${date}-${i}-${k}`;
+function blockId(date,i){return "rf:"+date+"-"+i}
+const stepKey=(date,i,k)=>`rf:${date}-${i}-${k}`;
 function stepDone(key){return !!store.get("passos",{})[key]}
 function setStep(key,v){const o=store.get("passos",{}); if(v) o[key]=1; else delete o[key]; store.set("passos",o)}
 let BLK=null; // passo aberto a partir da tela do bloco: {date,i,k,link}
@@ -3140,13 +3692,18 @@ function nextBlockOf(date,i){ // próximo bloco não feito no mesmo dia, depois 
   return day[2].findIndex((b,j)=>j>i&&!S.checks[blockId(date,j)]);
 }
 function dayOf(date){return DAYS.find(d=>d[0]===date)}
+function dayHours(day){ if(!day) return []; const h=day[1]; if(h==="dom") return (S.cfg&&S.cfg.domingo==="tarde")?[13,14,15,16]:[8,9,10,11]; return Array.isArray(h)?h:day[2].map((b,i)=>h+i) }
+const hrOf=(date,i)=>dayHours(dayOf(date))[i];
+function periodTxt(day){ const h=dayHours(day), p=[]; let a=h[0], b=h[0]; h.slice(1).forEach(x=>{ if(x!==b+1){p.push([a,b+1]); a=x} b=x }); p.push([a,b+1]); return p.map(([x,y])=>`${x}h às ${y}h`).join(" e ") }
 function examOn(date){const e=EXAM_DAYS.find(x=>x.d===date);return e?e.s:[]}
 function qPool(s,t){
   if(t==="simulado") return simPool(s);
+  if(t.includes("~")){ const [k,p]=t.split("~"); return (partsOf(s,k)[+p]||[]).map(i=>({id:s+"/"+k+"#"+i,q:Q[s+"/"+k][i]})) }
   const keys = t==="all"||t==="erros"||t==="dificil" ? TOPICS[s].map(x=>s+"/"+x[0]) : [s+"/"+t];
   let list = keys.flatMap(k=>(Q[k]||[]).map((q,i)=>({id:k+"#"+i,q})));
-  if(t==="erros") list=list.filter(x=>S.erros[x.id]);
+  if(t==="erros") list=list.filter(x=>S.erros[ek(x.id)]);
   if(t==="dificil") list=list.filter(x=>x.q[4]===3);
+  if(t==="dificil"&&s==="mat") list=shuffle(list).slice(0,PARTE);
   return list;
 }
 function simPool(s){
@@ -3185,7 +3742,7 @@ function toast(msg,action,label){
    ========================================================= */
 let V={name:"inicio",p:{}};
 let APP_READY=false; // vira true na primeira tela do app (depois do login, se houver)
-const TOP={inicio:"inicio",agenda:"agenda",bloco:"agenda",materias:"materias",materia:"materias",licao:"materias",praticar:"praticar",quiz:"praticar",tabuada:"praticar",jogos:"praticar",jogo:"praticar",progresso:"progresso"};
+const TOP={revisao:"praticar",inicio:"inicio",agenda:"agenda",bloco:"agenda",materias:"materias",materia:"materias",licao:"materias",praticar:"praticar",quiz:"praticar",tabuada:"praticar",jogos:"praticar",jogo:"praticar",progresso:"progresso"};
 function go(name,p={}){
   V={name,p}; render(); window.scrollTo({top:0});
   try{history.replaceState(null,"","#"+(TOP[name]||name))}catch(e){}
@@ -3218,20 +3775,21 @@ function render(){
   APP_READY=true;
   if(UPDATE_READY&&updSafe()){ location.reload(); return }
   document.querySelectorAll("[data-nav]").forEach(b=>{ if(b.dataset.nav===TOP[V.name]) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current") });
-  const html = ({inicio:vInicio,agenda:vAgenda,materias:vMaterias,materia:vMateria,licao:vLicao,bloco:vBloco,praticar:vPraticar,quiz:vQuiz,tabuada:vTabuada,jogos:vJogos,jogo:vJogo,progresso:vProgresso})[V.name](V.p);
+  const html = ({inicio:vInicio,agenda:vAgenda,materias:vMaterias,materia:vMateria,licao:vLicao,bloco:vBloco,praticar:vPraticar,quiz:vQuiz,revisao:vRevisao,tabuada:vTabuada,jogos:vJogos,jogo:vJogo,progresso:vProgresso})[V.name](V.p);
   const banner=ROLE==="tutor"?`<div class="flag" style="background:var(--pen-soft);color:var(--pen)">Modo tutor · acompanhando ${STUDENT.nome}. Treinos feitos aqui não contam para ela.</div>`:"";
   $("#main").innerHTML=`<div class="view">${banner}${html}</div>`;
   stackTables();
   if(P.running&&P.end<=Date.now()) setTimeout(()=>pFinish(true)); // o tempo acabou com o app fechado: avisa agora, já com a conta carregada
   if(V.name==="tabuada") tabMount();
   if(V.name==="jogo") gameMount();
+  vivoPing();
 }
 
 /* =========================================================
    Início
    ========================================================= */
 function vInicio(){
-  const t=today(), nx=nextExam();
+  const t=today(), nx=nextExam(), liveTop=ROLE==="tutor"?vivoCard():"";
   let hero;
   if(nx){
     const s0=nx.s[0], n=daysBetween(t,nx.d);
@@ -3255,6 +3813,7 @@ function vInicio(){
         <span class="nm">${e.s.map(s=>SUBJ[s].sh).join(" + ")}</span><span class="when">${done?"feita":whenTxt(e.d)}</span></li>`}).join("")}</ol></section>`;
 
   return `<div class="hello"><span class="eyebrow">${dLong(t)}</span><h1>${ROLE==="tutor"?"Acompanhando":"Olá,"} <span class="hl">${STUDENT.nome}</span></h1><p class="motto">Cada passo de hoje constrói o seu amanhã.</p></div>
+    ${liveTop}
     ${hero}${sessionCard()}${track}
     <div class="quick">
       <button class="qcard" data-nav2="jogos"><span class="eyebrow">Matemática em jogo</span><b>Laboratório</b><span class="muted" style="font-size:14px">${GAMES.reduce((a,g)=>a+gameStars(g.id),0)} de ${GAMES.length*3} estrelas</span></button>
@@ -3276,34 +3835,35 @@ function sessionCard(){
   const t=today(), day=dayOf(t);
   if(!day){
     const nd=DAYS.find(d=>d[0]>t);
-    return `<section class="card session"><h3>Sessão de estudo</h3><p class="muted">${nd?`Hoje não tem sessão marcada. A próxima é ${dLong(nd[0]).toLowerCase()}, às ${nd[1]}h.`:"O cronograma terminou."}</p></section>`;
+    return `<section class="card session"><h3>Sessão de estudo</h3><p class="muted">${nd?`Hoje não tem sessão marcada. A próxima é ${dLong(nd[0]).toLowerCase()}, às ${dayHours(nd)[0]}h.`:"O cronograma terminou."}</p></section>`;
   }
-  const [date,start,blocks]=day; const end=start+blocks.length;
+  const [date,,blocks]=day;
   const doneN=blocks.filter((b,i)=>S.checks[blockId(date,i)]).length;
   const nowI=blocks.findIndex((b,i)=>!S.checks[blockId(date,i)]);
   const ex=examOn(date);
   return `<section class="card session">
-    <div class="sec-title"><div><span class="eyebrow">Sessão de hoje</span><h3 style="margin-top:2px">${pad(start)}h às ${pad(end)}h</h3></div><span class="frac${doneN===blocks.length?" full":""}">${doneN} de ${blocks.length} blocos</span></div>
+    <div class="sec-title"><div><span class="eyebrow">Sessão de hoje</span><h3 style="margin-top:2px">${periodTxt(day)}</h3></div><span class="frac${doneN===blocks.length?" full":""}">${doneN} de ${blocks.length} blocos</span></div>
     ${ex.length?`<span class="flag">Hoje teve prova de ${ex.map(s=>SUBJ[s].n).join(" e ")}</span>`:""}
-    <ul class="blist">${blocks.map((b,i)=>blockRow(date,start,b,i,i===nowI)).join("")}</ul>
+    ${day[1]==="dom"?domChooser():""}
+    <ul class="blist">${blocks.map((b,i)=>blockRow(date,0,b,i,i===nowI)).join("")}</ul>
     ${nowI>=0?`<button class="btn primary block" data-start="${date}|${nowI}">${ICON.play} ${blocks[nowI][3].some((x,k)=>stepDone(stepKey(date,nowI,k)))?"Continuar":"Começar"} bloco ${nowI+1}: ${blocks[nowI][1]}</button>`
       :`<p class="flag" style="background:var(--ok-soft);color:var(--ok)">Sessão concluída! Agora é descansar.</p>`}
     <p class="endnote">Nos últimos 10 minutos, ela explica para você uma coisa que aprendeu hoje.</p>
   </section>`;
 }
 function blockRow(date,start,b,i,now){
-  const id=blockId(date,i), done=!!S.checks[id], h=new Date().getHours();
-  const tag=now?(date===today()&&h===start+i?"agora":"a seguir"):"";
+  const id=blockId(date,i), done=!!S.checks[id], h=new Date().getHours(), H=hrOf(date,i);
+  const tag=now?(date===today()&&h===H?"agora":"a seguir"):"";
   return `<li class="bl${done?" done":""}${now?" now":""}">
     <input type="checkbox" class="ck" id="ck-${id}" data-ck="${id}" ${done?"checked":""} aria-label="Concluído: ${b[1]}">
-    <div class="body"><div class="row" style="gap:8px"><span class="t">${pad(start+i)}:00–${pad(start+i)}:50${tag?` · <span class="tag-now">${tag}</span>`:""}</span>${pill(b[0])}</div>
+    <div class="body"><div class="row" style="gap:8px"><span class="t">${pad(H)}:00–${pad(H)}:50${tag?` · <span class="tag-now">${tag}</span>`:""}</span>${pill(b[0])}</div>
       <label class="ttl" for="ck-${id}">${b[1]}</label>
       <ol class="mini">${b[3].map((x,k)=>`<li class="${stepDone(stepKey(date,i,k))?"ok":""}">${x[0]}</li>`).join("")}</ol></div>
     <button class="go-btn" data-bloco="${date}|${i}" aria-label="Abrir o roteiro do bloco ${b[1]}">${ICON.arrow}</button>
   </li>`;
 }
 function vBloco({date,i}){
-  const day=dayOf(date), [s,title,goal,steps]=day[2][i], hr=day[1]+i, id=blockId(date,i), done=!!S.checks[id];
+  const day=dayOf(date), [s,title,goal,steps]=day[2][i], hr=hrOf(date,i), id=blockId(date,i), done=!!S.checks[id];
   const doneN=steps.filter((x,k)=>stepDone(stepKey(date,i,k))).length, total=steps.reduce((a,x)=>a+x[2],0);
   const back=date===today()?["inicio","Início"]:["agenda","Agenda"];
   return `<button class="back" data-nav2="${back[0]}">${ICON.left} ${back[1]}</button>
@@ -3322,7 +3882,7 @@ function vBloco({date,i}){
     <p class="endnote">O cronômetro de 50 minutos começa sozinho quando ela abre o primeiro passo. No fim, ele avisa a hora da pausa e qual é a próxima atividade.</p>`;
 }
 function statsRow(withBtn=true){
-  const totB=DAYS.reduce((a,d)=>a+d[2].length,0), doneB=Object.values(S.checks).filter(Boolean).length;
+  const totB=DAYS.reduce((a,d)=>a+d[2].length,0), doneB=DAYS.reduce((a,[date,,blocks])=>a+blocks.filter((b,i)=>S.checks[blockId(date,i)]).length,0);
   const cur=examSubjs().flatMap(s=>curLessons(s).map(l=>lessonKey(s,l.id))), totL=cur.length, doneL=cur.filter(k=>doneNow(k)).length;
   const bests=Object.keys(S.best).map(bestNow).filter(v=>v!=null); const avg=bests.length?Math.round(bests.reduce((a,b)=>a+b,0)/bests.length):null;
   return `<section class="stats">
@@ -3345,11 +3905,11 @@ function vAgenda(){
     const cls="day"+(n===0?" today":"")+(n<0?" past":"");
     return `<details class="${cls}" ${n===0||(n>0&&!dayOf(t)&&date===DAYS.find(x=>x[0]>t)?.[0])?"open":""}>
       <summary><span class="date-box"><small>${WD[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b></span>
-        <span class="sum-mid"><b>${n===0?"Hoje":n===1?"Amanhã":dShort(date)} · ${pad(start)}h–${pad(start+blocks.length)}h</b>
+        <span class="sum-mid"><b>${n===0?"Hoje":n===1?"Amanhã":dShort(date)} · ${periodTxt(dayOf(date))}</b>
           <span class="dots">${subs.map(s=>`<i style="--c:${SUBJ[s].c}" title="${SUBJ[s].n}"></i>`).join("")}</span>
           ${ex.length?`<span class="flag" style="font-size:12px;padding:2px 8px">Prova: ${ex.map(s=>SUBJ[s].n).join(" e ")}</span>`:""}</span>
         <span class="frac${doneN===blocks.length?" full":""}">${doneN}/${blocks.length}</span></summary>
-      <div class="day-body"><ul class="blist">${blocks.map((b,i)=>blockRow(date,start,b,i,false)).join("")}</ul>
+      <div class="day-body">${dayOf(date)[1]==="dom"?domChooser():""}<ul class="blist">${blocks.map((b,i)=>blockRow(date,start,b,i,false)).join("")}</ul>
       <p class="endnote">Pausa de 10 minutos depois de cada bloco. Nos últimos 10 minutos do dia, ela explica o que aprendeu.</p></div>
     </details>`;
   }).join("");
@@ -3385,21 +3945,22 @@ function vMateria({s}){
     <section class="subj-head" style="--c:${SUBJ[s].c}"><span class="eyebrow">${e?examTxt(e,true):"Sem prova pendente · revisão livre"}</span><h1>${SUBJ[s].n}</h1>
     ${s==="mat"&&e&&e.caps?`<p>Estas são as lições da <b>${(e.t||"prova").toLowerCase()}</b> (${e.caps.toLowerCase()}). Siga a ordem da Agenda: um pouco de cada capítulo por dia.</p>`:`<p>Estude cada lição e treine no final.</p>`}</section>`;
   const BL=(LESSON_BASE[s]||[]).map(id=>findLesson(s,id)), base=BL.map(l=>{const k=lessonKey(s,l.id), qn=(Q[l.q]||[]).length;
-    return `<div class="card base-card" style="--c:${SUBJ[s].c}"><span class="eyebrow">Reforço de base${doneNow(k)?" · estudada":""}</span><h3>${l.t}</h3>
-      <p class="muted">Lição com vídeo de apoio e ${qn} questões, das fáceis às difíceis.</p>
+    return `<div class="card base-card" style="--c:${SUBJ[s].c}"><span class="eyebrow">Base · pré-requisito${doneNow(k)?" · estudada":" · pendente"}</span><h3>${l.t}</h3>
+      <p class="muted">${qn} questões, das fáceis às difíceis.${s==="mat"?(()=>{const [d,t]=topicParts(s,l.q.split("/")[1]);return ` Partes concluídas: ${d} de ${t}.`})():""}</p>
       <div class="row2"><button class="btn${doneNow(k)?"":" primary"}" data-lesson="${s}/${l.id}">${doneNow(k)?"Rever a lição":"Começar a lição"}</button><button class="btn${doneNow(k)?" primary":""}" data-open="Q:${l.q}">Treinar ${qn} questões</button></div></div>`}).join("");
   if(!L.length) return head+`<div class="card"><h3>Conteúdo em breve</h3><p class="muted" style="margin-top:6px">A escola ainda vai informar o que cai na prova de Inglês. Assim que chegar, as lições e questões aparecem aqui.</p></div>`;
-  return head+base+`<ol class="path" style="--c:${SUBJ[s].c}">${L.map((l,i)=>{
+  const topQ=s==="mat"?`<div class="quick"><button class="qcard" data-open="Q:${s}/erros" style="--c:var(--red)"><span class="eyebrow">${errCount(s)} para refazer</span><b>Caderno de erros</b></button><button class="qcard" data-open="Q:${s}/simulado"><span class="eyebrow">${simN(s)} questões sorteadas</span><b>Simulado</b></button></div>`:"";
+  return head+topQ+base+`<ol class="path" style="--c:${SUBJ[s].c}">${L.map((l,i)=>{
       const k=lessonKey(s,l.id), done=doneNow(k);
       return `<li class="${done?"done":""}"><span class="num">${done?ICON.check:i+1}</span>
-        <button class="lcard" style="--c:${SUBJ[s].c}" data-lesson="${s}/${l.id}"><span>${l.cap} · ${l.steps.length} passos</span><b>${l.t}</b><span>${done?"Estudada":doneBefore(k)?"Estudada na prova anterior · vale revisar":"Começar lição"}</span></button></li>`}).join("")}</ol>
+        <button class="lcard" style="--c:${SUBJ[s].c}" data-lesson="${s}/${l.id}"><span>${l.cap} · ${l.steps.length} passos</span><b>${l.t}</b><span>${done?"Lição estudada":"Lição pendente"}${s==="mat"&&Q[l.q]?(()=>{const [d,t]=topicParts(s,l.q.split("/")[1]);return ` · questões: ${d===t?"✓ capítulo concluído":`${d} de ${t} partes`}`})():""}</span></button></li>`}).join("")}</ol>
     ${OL.length?`<details class="card old"><summary><b>${OLD_LABEL[s]||"Revisão da prova anterior"}</b> <span class="muted">· ${OL.length} lições</span></summary>
       <div class="plist" style="margin-top:8px">${OL.map(l=>`<button class="prow linkrow" data-lesson="${s}/${l.id}"><span>${l.t}<br><span class="sub">${l.cap}</span></span><span class="muted">${ICON.arrow}</span></button>`).join("")}</div></details>`:""}
-    <div class="quick">
+    ${s==="mat"?"":`<div class="quick">
       ${SIMULADO[s]?`<button class="qcard" data-open="Q:${s}/simulado"><span class="eyebrow">${simN(s)} questões sorteadas</span><b>Simulado</b></button>`:""}
       <button class="qcard" data-open="Q:${s}/all"><span class="eyebrow">${qPool(s,"all").length} questões</span><b>Treino completo</b></button>
       <button class="qcard" data-open="Q:${s}/erros"><span class="eyebrow">${errCount(s)} para refazer</span><b>Caderno de erros</b></button>
-    </div>`;
+    </div>`}`;
 }
 function lessonLink(p){return "L:"+p.s+"/"+p.id+(p.from!=null?`@${p.from}-${p.to}`:"")}
 function vLicao(p){
@@ -3425,11 +3986,199 @@ function vLicao(p){
 }
 
 /* =========================================================
+   Treino de Matemática no estilo Duolingo
+   Sem mostrar a resposta certa: no fim da rodada ela refaz as que errou,
+   até acertar todas. Só então a parte (e, com todas as partes, o capítulo) fica concluída.
+   ========================================================= */
+const RF="rf|"; // período da recuperação final: erros, partes e resoluções novas ficam separados das provas anteriores
+const ek=id=>id.startsWith("mat/")?RF+id:id; // chave do caderno de erros
+const PARTE=50;
+function partsOf(s,k){ // divide o assunto em partes de até 50 questões, cada uma com fáceis, médias e difíceis
+  const arr=Q[s+"/"+k]||[], idx=arr.map((q,i)=>i).sort((a,b)=>arr[a][4]-arr[b][4]||a-b);
+  const np=Math.max(1,Math.ceil(idx.length/PARTE));
+  return [...Array(np)].map((_,p)=>idx.filter((x,j)=>j%np===p));
+}
+const partKey=(s,t)=>RF+s+"/"+t;
+const partDone=(s,t)=>!!S.partes[partKey(s,t)];
+function topicDone(s,k){const P=partsOf(s,k); return P.every((x,p)=>partDone(s,k+"~"+p))}
+function topicParts(s,k){const P=partsOf(s,k); return [P.filter((x,p)=>partDone(s,k+"~"+p)).length,P.length]}
+const topicName=(s,k)=>((TOPICS[s]||[]).concat(TOPICS_OLD[s]||[]).find(x=>x[0]===k)||[k,k])[1];
+function planParts(){return TOPICS.mat.flatMap(([k])=>partsOf("mat",k).map((x,p)=>k+"~"+p))}
+const mkList=pool=>shuffle(pool).sort((a,b)=>a.q[4]-b.q[4]).map(x=>({...x,opts:shuffle(x.q[1].map((o,k)=>({o,ok:k===x.q[2],k})))}));
+function answerDuo(k){
+  const it=qz.list[qz.i], o=it.opts[k], ok=o.ok; qz.answered={k,ok};
+  if(qz.round===1){const lv=qz.lv[it.q[4]]; lv[1]++; if(ok){lv[0]++; qz.score++}}
+  if(ok){ qz.sol[it.id]=o.k; if(qz.t==="erros") setItem("erros",ek(it.id),null) }
+  else { qz.wrong.push(it.id); setItem("erros",ek(it.id),1) }
+  logResp(it.id,o.k,ok,qz.round,qz.t);
+  qzSave(); render(); document.querySelector("[data-next]")?.focus({preventScroll:true});
+}
+function duoFinish(){
+  if(qz.finished) return; qz.finished=true;
+  const {s,t}=qz, pct=Math.round(100*qz.score/qz.firstN), key=s+"/"+t;
+  if(t!=="erros"&&pct>(bestNow(key)||0)) setItem("best",key,pct);
+  if(t.includes("~")){
+    setItem("partes",partKey(s,t),{at:Date.now(),first:[qz.score,qz.firstN],rounds:qz.round});
+    setItem("resol",partKey(s,t),qz.sol);
+    const k=t.split("~")[0]; if(topicDone(s,k)) logAct(`Capítulo concluído: ${topicName(s,k)} (acertou todas as questões)`);
+  }
+  logAct(`Treino ${quizTitle()}: ${qz.score} de ${qz.firstN} de primeira (${pct}%) · tudo certo em ${qz.round} rodada${qz.round>1?"s":""}`);
+  blkComplete("Q:"+s+"/"+t); blkComplete("Q:"+s+"/"+t.split("~")[0]); qzForget(s,t);
+}
+function vQuizDuo(){
+  const c=SUBJ[qz.s].c, N=qz.list.length;
+  const top=`<div class="quiz-top"><button class="icon-btn" data-quit aria-label="Sair do treino">${ICON.x}</button>
+    <div style="display:grid;gap:6px"><span class="eyebrow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${qz.round>1?`Refazendo as erradas · rodada ${qz.round}`:quizTitle()}</span><div class="progress" style="--c:${qz.round>1?"var(--red)":c}"><i style="width:${N?100*(qz.i+(qz.answered?1:0))/N:0}%"></i></div></div>
+    <span class="qnum">${Math.min(qz.i+1,N)}/${N}</span></div>`;
+  if(!N){ blkComplete("Q:"+qz.s+"/"+qz.t); return top+`<section class="card result" style="display:grid"><h2>${qz.t==="erros"?"Caderno de erros vazio":"Nada por aqui"}</h2><p class="muted">${qz.t==="erros"?"Nenhuma questão errada para refazer. Ótimo sinal!":"Escolha outro treino."}</p>${blkNextHtml("Q:"+qz.s+"/"+qz.t)}<button class="btn" data-quit>Voltar</button></section>` }
+  if(qz.i>=N&&qz.wrong.length){
+    const w=qz.wrong.length;
+    return top+`<section class="card result" style="display:grid;gap:12px;--c:var(--red)">
+      <div class="ring" style="--p:${Math.round(100*(N-w)/N)}"><div>${N-w}/${N}</div></div>
+      <h2>${qz.round===1?`Ela acertou ${N-w} de ${N} de primeira`:`Rodada ${qz.round}: ${N-w} de ${N} certas`}</h2>
+      <p class="muted">Agora é refazer ${w===1?"a que errou":`as ${w} que errou`}. A resposta certa não aparece: ela tenta de novo até acertar todas.</p>
+      <button class="btn primary block" data-redo>${ICON.play} Refazer ${w===1?"a errada":`as ${w} erradas`}</button>
+      <button class="btn block" data-quit>Continuar depois</button></section>`;
+  }
+  if(qz.i>=N){
+    duoFinish();
+    const pct=Math.round(100*qz.score/qz.firstN), isPart=qz.t.includes("~"), k=qz.t.split("~")[0];
+    const L1="Q:"+qz.s+"/"+qz.t, L2="Q:"+qz.s+"/"+k, nb=blkNextHtml(L1)||blkNextHtml(L2);
+    const cap=isPart&&topicDone(qz.s,k);
+    return top+`<section class="card result" style="display:grid;gap:10px;--c:var(--ok)"><span class="big-check">${ICON.check}</span>
+      <h2>${cap?"Capítulo concluído!":isPart?"Parte concluída!":"Treino concluído!"}</h2>
+      <p class="muted">Ela acertou todas${qz.round>1?` depois de ${qz.round} rodadas`:" de primeira"}. De primeira foram <b>${qz.score} de ${qz.firstN}</b> (${pct}%).</p>
+      <div class="lvl-sum">${[1,2,3].filter(n=>qz.lv[n][1]).map(n=>`<span class="qlvl qlvl-${n}">${LVL[n]}: ${qz.lv[n][0]} de ${qz.lv[n][1]}</span>`).join("")}</div>
+      ${nb}
+      ${isPart?`<button class="btn${nb?"":" primary"} block" data-review="${qz.s}|${qz.t}">Ver respostas e resoluções</button>`:""}
+      <div class="row" style="justify-content:center"><button class="btn" data-again>Treinar de novo</button><button class="btn" data-quit>Sair</button></div></section>`;
+  }
+  const it=qz.list[qz.i], a=qz.answered;
+  return top+`<span class="qlvl qlvl-${it.q[4]}">${LVL[it.q[4]]}</span><p class="q">${it.q[0]}</p>
+    <div class="opts">${it.opts.map((o,k)=>{
+      let cls="opt"; if(a&&a.k===k) cls+=a.ok?" right":" wrong";
+      return `<button class="${cls}" data-opt="${k}" ${a?"disabled":""}><span class="let">${"ABCDE"[k]}</span><span>${o.o}</span></button>`}).join("")}</div>
+    ${a?`<div class="fb ${a.ok?"ok":"no"}"><b>${a.ok?["Certo!","Isso aí!","Acertou!","Muito bem!"][qz.i%4]:"Não foi dessa vez."}</b><span>${a.ok?"":"Ela vai tentar de novo no final, sem ver a resposta."}</span></div>
+      <button class="btn primary block" data-next>${qz.i+1<N?"Próxima questão":"Terminar a rodada"} ${ICON.arrow}</button>`:""}`;
+}
+/* Revisão de uma parte concluída: respostas preenchidas e resolução escrita à mão */
+function vRevisao({s,t}){
+  const pool=qPool(s,t).sort((a,b)=>a.q[4]-b.q[4]), sol=S.resol[partKey(s,t)]||{}, info=S.partes[partKey(s,t)];
+  return `<button class="back" data-nav2="praticar">${ICON.left} Praticar</button>
+    <section class="subj-head" style="--c:${SUBJ[s].c}"><span class="eyebrow">Revisão${info?` · concluída em ${fmtWhen(info.at)}`:""}</span><h1>${quizTitleOf(s,t)}</h1>
+    ${info?`<p>De primeira: <b>${info.first[0]} de ${info.first[1]}</b>. Tudo certo em ${info.rounds} rodada${info.rounds>1?"s":""}.</p>`:""}</section>
+    <div class="rev">${pool.map((x,j)=>{const right=x.q[2], mine=sol[x.id];
+      return `<section class="card rq"><div class="row between"><span class="muted" style="font-size:13px">Questão ${j+1}</span><span class="qlvl qlvl-${x.q[4]}">${LVL[x.q[4]]}</span></div>
+        <p class="rq-q">${x.q[0]}</p>
+        <ul class="rq-o">${x.q[1].map((o,k)=>`<li class="${k===right?"ok":""}">${k===right?ICON.check:""}<span>${o}</span></li>`).join("")}</ul>
+        <button class="btn sm" data-sol="${x.id}">✎ Ver a resolução</button></section>`}).join("")}</div>
+    <button class="btn primary block" data-open-fresh="${s}|${t}">Treinar esta parte de novo</button>`;
+}
+function quizTitleOf(s,t){ if(!t.includes("~")) return topicName(s,t); const [k,p]=t.split("~"); return `${topicName(s,k)} · parte ${+p+1} de ${partsOf(s,k).length}` }
+function solHtml(id){
+  const [k,i]=id.split("#"), q=Q[k][+i];
+  const passos=String(q[3]).split(/(?<=[.!?])\s+(?=[A-ZÀ-ÚÇ0-9(])/).filter(Boolean);
+  return `<div class="caderno"><p class="cq">${q[0]}</p>${passos.map(l=>`<p>${l}</p>`).join("")}<p class="cr">Resposta: <u>${q[1][q[2]]}</u></p></div>`;
+}
+/* histórico de cada resposta: só acrescenta, nunca apaga */
+function logResp(id,k,ok,round,t){
+  if(ROLE==="tutor") return;
+  const key=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  S.resp[key]=[id,k,ok?1:0,round,Date.now(),t]; save("resp");
+  histPush("resposta",{q:id,escolha:k,certa:!!ok,rodada:round,treino:t});
+}
+function histPush(tipo,dados){ if(ROLE==="tutor") return; const q=store.get("histQ",[]); q.push({tipo,dados,quando:new Date().toISOString()}); store.set("histQ",q.slice(-5000)) }
+let HIST_OFF=false;
+async function histFlush(){
+  if(HIST_OFF||!SB||ROLE!=="aluno"||!STUDENT.id) return;
+  const q=store.get("histQ",[]); if(!q.length) return;
+  const lote=q.slice(0,500), {error}=await SB.from("historico").insert(lote.map(x=>({aluno_id:STUDENT.id,quando:x.quando,tipo:x.tipo,dados:x.dados})));
+  if(error){ if(/does not exist|42P01|schema cache/i.test((error.code||"")+" "+(error.message||""))) HIST_OFF=true; return }
+  store.set("histQ",store.get("histQ",[]).slice(lote.length));
+}
+function topicCard(s,k,n){
+  const P=partsOf(s,k), [dn]=topicParts(s,k);
+  return `<div class="tcard${dn===P.length?" done":""}"><div class="row between"><b>${n}</b><span class="score-badge ${dn===P.length?"good":dn?"mid":""}">${dn===P.length?"✓ concluído":`${dn}/${P.length} partes`}</span></div>
+    <span class="muted" style="font-size:13px">${(Q[s+"/"+k]||[]).length} questões · ${lvlCount(Q[s+"/"+k]||[])}</span>
+    <div class="parts">${P.map((ix,p)=>{const key=k+"~"+p, d=S.partes[partKey(s,key)], sv=qzSaved(s,key);
+      return `<button class="part${d?" ok":sv?" go":""}" data-open="Q:${s}/${key}"><b>Parte ${p+1}</b><small>${d?`✓ ${d.first[0]}/${d.first[1]} de primeira · revisar`:sv?`▶ continuar na ${Math.min(sv.i+1,sv.ids.length)}ª`:`${ix.length} questões`}</small></button>`}).join("")}</div></div>`;
+}
+function vPraticarMat(){
+  const s="mat", base=TOPICS.mat.filter(x=>LESSON_BASE.mat.includes(x[0])), caps=TOPICS.mat.filter(x=>!LESSON_BASE.mat.includes(x[0]));
+  const all=planParts(), dp=all.filter(x=>partDone(s,x)).length;
+  return `<div class="hello"><span class="eyebrow">Treino</span><h1>Praticar</h1><p class="muted">A resposta certa não aparece. No fim de cada parte, ela refaz as que errou até acertar todas. Aí a parte fica concluída e dá para rever cada questão com a resolução.</p></div>
+    <div class="chips">${ORDER.filter(x=>TOPICS[x]).map(x=>`<button class="chip" style="--c:${SUBJ[x].c}" aria-pressed="${x===s}" data-psubj="${x}">${SUBJ[x].n}</button>`).join("")}</div>
+    <section class="card" style="display:grid;gap:8px"><div class="row between"><b>Até a prova</b><span class="muted">${dp} de ${all.length} partes · ${TOPICS.mat.reduce((a,[k])=>a+(Q["mat/"+k]||[]).length,0)} questões</span></div>${bar(dp/all.length,"var(--mat)")}</section>
+    <div class="topics" style="--c:${SUBJ[s].c}">
+      <button class="topic" data-open="Q:${s}/erros" style="--c:var(--red)"><div style="display:grid"><b>Caderno de erros</b><span>${errCount(s)} questões para refazer (só desta recuperação)</span>${contTag(s,"erros")}</div><span class="score-badge ${errCount(s)?"low":"good"}">${errCount(s)}</span></button>
+      <button class="topic" data-open="Q:${s}/simulado"><div style="display:grid"><b>Simulado da recuperação</b><span>${simN(s)} questões sorteadas de todos os capítulos. Muda a cada vez.</span>${contTag(s,"simulado")}</div>${badge(bestNow(s+"/simulado"))}</button>
+      <button class="topic" data-open="Q:${s}/dificil"><div style="display:grid"><b>Desafio: só difíceis</b><span>${PARTE} questões difíceis sorteadas</span>${contTag(s,"dificil")}</div>${badge(bestNow(s+"/dificil"))}</button>
+    </div>
+    <button class="lab-card" data-nav2="jogos"><div style="display:grid;gap:4px"><span>Matemática em jogo</span><b>Laboratório</b><span>${GAMES.reduce((a,g)=>a+gameStars(g.id),0)} de ${GAMES.length*3} estrelas · um jogo para cada capítulo</span></div><span class="big-ic">${ICON.arrow}</span></button>
+    <h3 class="sec-h">Base · pré-requisitos</h3>${base.map(([k,n])=>topicCard(s,k,n)).join("")}
+    <h3 class="sec-h">Capítulos da recuperação</h3>${caps.map(([k,n])=>topicCard(s,k,n)).join("")}
+    <details class="card old"><summary><b>${OLD_LABEL.mat}</b> <span class="muted">· caps. 8 e 10</span></summary>
+      <div class="topics" style="--c:${SUBJ[s].c};margin-top:10px">${TOPICS_OLD.mat.map(([k,n])=>`<button class="topic" data-open="Q:${s}/${k}"><div style="display:grid"><b>${n}</b><span>${(Q[s+"/"+k]||[]).length} questões</span></div>${badge(bestNow(s+"/"+k))}</button>`).join("")}</div></details>`;
+}
+/* Ao vivo: o que ela está fazendo agora, para o tutor acompanhar de outro aparelho */
+let vivoSig="";
+function vivoNow(){
+  const v=V.name, p=V.p||{};
+  if(v==="quiz"&&qz){const N=qz.list.length; return {txt:quizTitle()+(qz.duo&&qz.round>1?` · refazendo as erradas (rodada ${qz.round})`:""), det:qz.i<N?`Questão ${qz.i+1} de ${N} · ${qz.score} certas de primeira`:"Terminou a rodada", f:[Math.min(qz.i+(qz.answered?1:0),N),N]}}
+  if(v==="licao"){const l=findLesson(p.s,p.id); return l?{txt:`Lição: ${l.t}`,det:`Passo ${(p.i||0)+1} de ${l.steps.length}`,f:[(p.fin?l.steps.length:(p.i||0)+1),l.steps.length]}:{txt:"Lição"}}
+  if(v==="jogo"&&GM){const g=GAMES.find(x=>x.id===GM.id); return {txt:`Jogo: ${g?g.t:""}`,det:`Desafio ${Math.min(GM.i+1,GM.n)} de ${GM.n}`,f:[GM.i,GM.n]}}
+  if(v==="revisao") return {txt:`Revisando: ${quizTitleOf(p.s,p.t)}`};
+  if(v==="bloco"){const d=dayOf(p.date); return {txt:`Abriu o bloco: ${d?d[2][p.i][1]:""}`}}
+  return {txt:{inicio:"Na tela inicial",agenda:"Olhando a agenda",materias:"Escolhendo a matéria",materia:`Na trilha de ${SUBJ[p.s]?SUBJ[p.s].n:""}`,praticar:"Escolhendo um treino",tabuada:"Tabuada relâmpago",jogos:"No Laboratório",progresso:"Vendo o progresso"}[v]||v};
+}
+function vivoPing(force){
+  if(ROLE==="tutor") return;
+  const d=vivoNow(), b=P.running&&P.blk?blockTitle(P.blk):null;
+  d.blk=b?b.b[1]:null; d.pomo=P.running?{m:P.mode,end:P.end}:null;
+  const sig=JSON.stringify(d); if(!force&&sig===vivoSig) return; vivoSig=sig;
+  S.vivo={...d,t:Date.now()}; save("vivo"); schedulePush();
+}
+setInterval(()=>{ if(APP_READY&&document.visibilityState==="visible") vivoPing(true) },60000);
+function bar(f,c){return `<div class="progress" style="--c:${c||"var(--pen)"}"><i style="width:${Math.max(0,Math.min(100,100*f))}%"></i></div>`}
+function vivoCard(){
+  const v=S.vivo||{}, on=v.t&&Date.now()-v.t<3*60000, t=today(), day=dayOf(t);
+  const nb=day?day[2].length:0, db=day?day[2].filter((b,i)=>S.checks[blockId(t,i)]).length:0;
+  const all=planParts(), dp=all.filter(x=>partDone("mat",x)).length;
+  const caps=TOPICS.mat.map(([k,n])=>{const [d,tt]=topicParts("mat",k), ps=partsOf("mat",k).map((x,p)=>S.partes[partKey("mat",k+"~"+p)]).filter(Boolean);
+    const f=ps.reduce((a,x)=>a+x.first[0],0), fn=ps.reduce((a,x)=>a+x.first[1],0);
+    return `<div class="lrow"><span>${n}</span><span class="muted">${d}/${tt}${fn?` · ${Math.round(100*f/fn)}% de primeira`:""}</span>${bar(d/tt,d===tt?"var(--ok)":"var(--mat)")}</div>`}).join("");
+  return `<section class="card live" style="display:grid;gap:10px">
+    <div class="row between"><h3>Ao vivo</h3><span class="livedot${on?" on":""}">${on?"estudando agora":v.t?`último sinal ${ago(v.t)}`:"sem sinal ainda"}</span></div>
+    ${v.txt?`<div style="display:grid;gap:4px"><b>${v.txt}</b>${v.det?`<span class="muted" style="font-size:14px">${v.det}</span>`:""}${v.f&&v.f[1]?bar(v.f[0]/v.f[1]):""}</div>`:""}
+    ${v.blk?`<span style="font-size:14px">Bloco: <b>${v.blk}</b>${v.pomo?` · ${v.pomo.m==="foco"?"foco":"pausa"} até ${new Date(v.pomo.end).toTimeString().slice(0,5)}`:""}</span>`:""}
+    <div class="lrow"><span>Hoje</span><span class="muted">${db} de ${nb} blocos</span>${bar(nb?db/nb:0,"var(--ok)")}</div>
+    <div class="lrow"><span>Até a prova</span><span class="muted">${dp} de ${all.length} partes de questões</span>${bar(dp/all.length,"var(--mat)")}</div>
+    <details><summary class="muted" style="font-size:14px">Capítulos</summary><div style="display:grid;gap:8px;margin-top:8px">${caps}</div></details>
+    <p class="muted" style="font-size:12px">Atualiza sozinho a cada 10 segundos.</p></section>`;
+}
+function domChooser(){
+  const v=(S.cfg&&S.cfg.domingo)||"manha";
+  return `<div style="display:grid;gap:6px"><span class="muted" style="font-size:14px">Domingo depende do horário do culto:</span><div class="chips">${[["manha","Estudar de manhã (8h às 12h)"],["tarde","Estudar à tarde (13h às 17h)"]].map(([k,t])=>`<button class="chip" aria-pressed="${v===k}" data-dom="${k}">${t}</button>`).join("")}</div></div>`;
+}
+document.addEventListener("click",e=>{
+  const r=e.target.closest("[data-redo],[data-sol],[data-review],[data-open-fresh],[data-dom],[data-hist-all]"); if(!r) return;
+  const d=r.dataset;
+  if(d.redo!==undefined){ qz.list=mkList(qz.list.filter(x=>qz.wrong.includes(x.id))); qz.wrong=[]; qz.i=0; qz.round++; qz.answered=null; qzSave(); render(); window.scrollTo({top:0}); return }
+  if(d.sol) return modal(`<h2 style="font-size:20px">Como resolver</h2>${solHtml(d.sol)}<button class="btn primary block" data-modal-close>Entendi</button>`);
+  if(d.review){ const [s,t]=d.review.split("|"); return go("revisao",{s,t}) }
+  if(d.openFresh){ const [s,t]=d.openFresh.split("|"); return startQuiz(s,t,true) }
+  if(d.dom){ setItem("cfg","domingo",d.dom); return render() }
+  if(d.histAll!==undefined){ HIST_ALL=true; return render() }
+});
+let HIST_ALL=false;
+
+/* =========================================================
    Praticar
    ========================================================= */
 let pracSubj="mat";
 function vPraticar(){
   const s=pracSubj;
+  if(s==="mat") return vPraticarMat();
   return `<div class="hello"><span class="eyebrow">Treino</span><h1>Praticar</h1><p class="muted">Uma questão por vez, com a explicação logo depois. As questões começam fáceis e vão ficando mais difíceis. O que ela errar vai para o caderno de erros.</p></div>
     <button class="lab-card" data-nav2="jogos"><div style="display:grid;gap:4px"><span>Matemática em jogo</span><b>Laboratório</b><span>${GAMES.reduce((a,g)=>a+gameStars(g.id),0)} de ${GAMES.length*3} estrelas · novos: Caça aos ângulos e Barra de frações</span></div><span class="big-ic">${ICON.arrow}</span></button>
     <div class="chips">${ORDER.filter(x=>TOPICS[x]).map(x=>`<button class="chip" style="--c:${SUBJ[x].c}" aria-pressed="${x===s}" data-psubj="${x}">${SUBJ[x].n}</button>`).join("")}</div>
@@ -3447,36 +4196,41 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 let qz=null;
 /* Treino salvo no aparelho: se ela sair no meio, volta na mesma questão, com a mesma ordem. */
 const qzKey=(s,t)=>s+"/"+t;
-function qzSaved(s,t){ const o=store.get("treinos",{})[qzKey(s,t)]; return o&&o.i<o.ids.length?o:null }
+function qzSaved(s,t){ const o=store.get("treinos",{})[qzKey(s,t)]; return o&&(o.i<o.ids.length||(o.duo&&o.wrong&&o.wrong.length))?o:null }
 function qzSave(){
   if(!qz||!qz.list.length) return;
   const all=store.get("treinos",{}), i=qz.i+(qz.answered?1:0); // questão já respondida conta como feita
-  if(i>=qz.list.length) delete all[qzKey(qz.s,qz.t)];
-  else all[qzKey(qz.s,qz.t)]={ids:qz.list.map(x=>x.id),opts:qz.list.map(x=>x.opts.map(o=>o.k)),i,score:qz.score,lv:qz.lv,at:Date.now()};
+  if(i>=qz.list.length&&!(qz.duo&&qz.wrong.length)) delete all[qzKey(qz.s,qz.t)];
+  else all[qzKey(qz.s,qz.t)]={ids:qz.list.map(x=>x.id),opts:qz.list.map(x=>x.opts.map(o=>o.k)),i,score:qz.score,lv:qz.lv,at:Date.now(),
+    ...(qz.duo?{duo:1,round:qz.round,wrong:qz.wrong,firstN:qz.firstN,sol:qz.sol}:{})};
   store.set("treinos",all);
 }
 function qzForget(s,t){ const all=store.get("treinos",{}); delete all[qzKey(s,t)]; store.set("treinos",all) }
 function qzResume(s,t){
   const o=qzSaved(s,t); if(!o) return startQuiz(s,t,true);
-  const byId=Object.fromEntries(qPool(s,t==="erros"||t==="simulado"?"all":t).map(x=>[x.id,x]));
+  const byId=Object.fromEntries(qPool(s,t==="erros"||t==="simulado"||t==="dificil"?"all":t).map(x=>[x.id,x]));
   const list=o.ids.map((id,j)=>{const x=byId[id]; return x&&{...x,opts:o.opts[j].map(k=>({o:x.q[1][k],ok:k===x.q[2],k}))}}).filter(Boolean);
-  qz={s,t,list,i:Math.min(o.i,list.length),score:o.score,answered:null,lv:o.lv};
+  qz={s,t,list,i:Math.min(o.i,list.length),score:o.score,answered:null,lv:o.lv,duo:!!o.duo,round:o.round||1,wrong:o.wrong||[],firstN:o.firstN||list.length,sol:o.sol||{}};
   go("quiz");
 }
 function startQuiz(s,t,fresh){
+  const DUO=s==="mat";
+  if(DUO&&Q[s+"/"+t]){ const P=partsOf(s,t), p=P.findIndex((x,j)=>!partDone(s,t+"~"+j)); t=t+"~"+(p<0?0:p) } // assunto inteiro: abre a próxima parte pendente
+  if(DUO&&t.includes("~")&&partDone(s,t)&&!fresh) return go("revisao",{s,t});
   const sv=qzSaved(s,t);
   if(sv&&!fresh) return modal(`<span class="modal-ic">${ICON.play}</span><h2>Continuar de onde parou?</h2>
     <p>Você parou na <b>questão ${sv.i+1} de ${sv.ids.length}</b> deste treino, com <b>${sv.score} ${sv.score===1?"acerto":"acertos"}</b> até agora.</p>
     <button class="btn primary block" data-qz-resume="${s}|${t}">${ICON.play} Continuar na questão ${sv.i+1}</button>
     <button class="btn block" data-qz-restart="${s}|${t}">Começar do zero</button>`);
   qzForget(s,t);
-  const list=shuffle(qPool(s,t)).sort((a,b)=>a.q[4]-b.q[4]).map(x=>({...x,opts:shuffle(x.q[1].map((o,k)=>({o,ok:k===x.q[2],k})))}));
-  qz={s,t,list,i:0,score:0,answered:null,lv:{1:[0,0],2:[0,0],3:[0,0]}};
+  const list=mkList(qPool(s,t));
+  qz={s,t,list,i:0,score:0,answered:null,lv:{1:[0,0],2:[0,0],3:[0,0]},duo:DUO,round:1,wrong:[],firstN:list.length,sol:{}};
   go("quiz");
 }
-function quizTitle(){const {s,t}=qz; if(t==="all") return `${SUBJ[s].n} · treino completo`; if(t==="erros") return `${SUBJ[s].n} · caderno de erros`; if(t==="dificil") return `${SUBJ[s].n} · desafio difícil`; if(t==="simulado") return `${SUBJ[s].n} · simulado da recuperação`; const tp=[...TOPICS[s],...(TOPICS_OLD[s]||[])].find(x=>x[0]===t); return tp?tp[1]:SUBJ[s].n}
+function quizTitle(){const {s,t}=qz; if(t==="all") return `${SUBJ[s].n} · treino completo`; if(t==="erros") return `${SUBJ[s].n} · caderno de erros`; if(t==="dificil") return `${SUBJ[s].n} · desafio difícil`; if(t==="simulado") return `${SUBJ[s].n} · simulado da recuperação`; if(t.includes("~")) return quizTitleOf(s,t); const tp=[...TOPICS[s],...(TOPICS_OLD[s]||[])].find(x=>x[0]===t); return tp?tp[1]:SUBJ[s].n}
 function vQuiz(){
   if(!qz) return vPraticar();
+  if(qz.duo) return vQuizDuo();
   const c=SUBJ[qz.s].c, N=qz.list.length;
   const top=`<div class="quiz-top"><button class="icon-btn" data-quit aria-label="Sair do treino">${ICON.x}</button>
     <div style="display:grid;gap:6px"><span class="eyebrow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${quizTitle()}</span><div class="progress" style="--c:${c}"><i style="width:${N?100*(qz.i+(qz.answered?1:0))/N:0}%"></i></div></div>
@@ -3500,6 +4254,7 @@ function vQuiz(){
       <button class="btn primary block" data-next>${qz.i+1<N?"Próxima questão":"Ver resultado"} ${ICON.arrow}</button>`:""}`;
 }
 function answer(k){
+  if(qz.duo) return answerDuo(k);
   const it=qz.list[qz.i], ok=it.opts[k].ok; qz.answered={k,ok};
   const lv=qz.lv[it.q[4]]; lv[1]++; if(ok) lv[0]++;
   qzSave();
@@ -3653,7 +4408,7 @@ function pomoForBlock(date,i){
   P.mode="foco"; P.blk=id; P.next=null; P.left=FOCO; pStart();
   toast("Cronômetro ligado: 50 minutos de foco. Bons estudos!");
 }
-function blockTitle(id){ if(!id) return null; const [date,i]=id.split("|"), day=dayOf(date); return day&&day[2][+i]?{date,i:+i,b:day[2][+i],hr:day[1]+(+i)}:null }
+function blockTitle(id){ if(!id) return null; const [date,i]=id.split("|"), day=dayOf(date); return day&&day[2][+i]?{date,i:+i,b:day[2][+i],hr:hrOf(date,+i)}:null }
 const hhmm=t=>{const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())};
 /* Fim do foco ou da pausa. Se a página estava fechada, desconta o tempo que já passou. */
 function pFinish(silent){
@@ -3742,6 +4497,10 @@ pDraw();
 const GAMES=[
   {id:"tabuada",cap:"Base",t:"Tabuada relâmpago",ic:"×",c:"var(--mat)",d:"60 segundos de contas rápidas."},
   {id:"angulo",cap:"Cap. 3 · Ângulos",t:"Caça aos ângulos",ic:"∠",c:"var(--cien)",d:"Agudo, reto, obtuso ou raso? Classifique e meça ângulos."},
+  {id:"expressoes",cap:"Cap. 2 · Operações e expressões",t:"Expressões ninja",ic:"( )",c:"var(--mat)",d:"Resolva na ordem certa: parênteses, potência, × e ÷, depois + e −."},
+  {id:"areagrid",cap:"Cap. 4 · Perímetro e área",t:"Quadradinhos",ic:"▦",c:"var(--geo)",d:"Conte a área e o contorno de figuras no quadriculado."},
+  {id:"conversor",cap:"Cap. 4 e 11 · Medidas",t:"Conversor maluco",ic:"⇄",c:"var(--hist)",d:"km, m, cm, mm, L, mL, kg e g: troque a unidade."},
+  {id:"divisores",cap:"Cap. 5 · Múltiplos e divisores",t:"Caça aos divisores",ic:"÷",c:"var(--ing)",d:"Toque em todos os múltiplos, divisores ou primos."},
   {id:"barra",cap:"Cap. 6 · Frações",t:"Barra de frações",ic:"½",c:"var(--port)",d:"Pinte a fração, ache equivalentes e some partes."},
   {id:"reta",cap:"Cap. 7 · Decimais",t:"Reta dos decimais",ic:"0,5",c:"var(--pen)",d:"Coloque o número no lugar certo da reta."},
   {id:"mercado",cap:"Cap. 7 · Decimais",t:"Mercadinho",ic:"R$",c:"var(--geo)",d:"Separe o troco certo com moedas e notas."},
@@ -3751,7 +4510,7 @@ const GAMES=[
   {id:"liquida",cap:"Cap. 8 · Porcentagem (não cai na recuperação)",t:"Liquidação",ic:"−%",c:"var(--ing)",d:"Descubra o preço com desconto."},
   {id:"sorte",cap:"Cap. 8 · Probabilidade (não cai na recuperação)",t:"Laboratório da sorte",ic:"?",c:"var(--cien)",d:"Descubra a chance de cada sorteio."}
 ];
-const GAMES_FOR={naturais:["tabuada"],geometria:["angulo"],poligonos:["angulo"],multiplos:["tabuada"],fracoes:["barra"],tempo:["relogio"],base:["tabuada"],divisao:["tabuada"],decimais:["reta","mercado"],porcentagem:["pinta","liquida"],probabilidade:["sorte"],plano:["tesouro"]};
+const GAMES_FOR={naturais:["expressoes","tabuada"],geometria:["angulo"],poligonos:["angulo","areagrid"],areas:["areagrid","conversor"],multiplos:["divisores","tabuada"],medidas:["conversor"],fracoes:["barra"],tempo:["relogio"],base:["tabuada"],divisao:["tabuada"],decimais:["reta","mercado"],porcentagem:["pinta","liquida"],probabilidade:["sorte"],plano:["tesouro"]};
 const STAR='<svg viewBox="0 0 24 24" class="star"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 const starsHtml=(n,of=3)=>`<span class="stars">${[...Array(of)].map((x,i)=>`<i class="${i<n?"on":""}">${STAR}</i>`).join("")}</span>`;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -4028,6 +4787,59 @@ const GAMEDEF={
    },
    check(){const n=on.filter(Boolean).length; return {ok:n===target,info:`Você pintou ${n} de ${D} partes (${n}/${D}).`}},
    reveal(){bar.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("ans",i<target))}};
+ }},
+ expressoes:{gen(l){
+  let st,res,steps;
+  if(l===1){const a=rnd(2,20),b=rnd(2,9),c=rnd(2,9); st=`${a} + ${b} × ${c}`; res=a+b*c; steps=`Primeiro ${b} × ${c} = ${b*c}. Depois ${a} + ${b*c} = <b>${res}</b>.`}
+  else if(l===2){ if(Math.random()<.5){const a=rnd(2,12),b=rnd(2,12),c=rnd(2,8); st=`(${a} + ${b}) × ${c}`; res=(a+b)*c; steps=`Parênteses primeiro: ${a} + ${b} = ${a+b}. Depois ${a+b} × ${c} = <b>${res}</b>.`}
+    else {const b=rnd(2,9),c=rnd(2,9),a=rnd(b*c+1,b*c+30); st=`${a} − ${b*c} ÷ ${c}`; res=a-b; steps=`Primeiro ${b*c} ÷ ${c} = ${b}. Depois ${a} − ${b} = <b>${res}</b>.`} }
+  else { if(Math.random()<.5){const a=rnd(2,6),b=rnd(2,9),c=rnd(2,9); st=`${a}² + ${b} × ${c}`; res=a*a+b*c; steps=`Potência: ${a}² = ${a*a}. Multiplicação: ${b} × ${c} = ${b*c}. Soma: <b>${res}</b>.`}
+    else {const x=rnd(2,6),y=rnd(1,x-1),c=rnd(2,5),a=rnd((x-y)*c+5,(x-y)*c+40); st=`${a} − [${c} × (${x} − ${y})]`; res=a-c*(x-y); steps=`Parênteses: ${x} − ${y} = ${x-y}. Colchetes: ${c} × ${x-y} = ${c*(x-y)}. Fim: ${a} − ${c*(x-y)} = <b>${res}</b>.`} }
+  let val="";
+  return {prompt:`Quanto é <span class="bign">${st}</span>?`,hint:`Ordem: parênteses e colchetes, depois potência, depois × e ÷, e por último + e −.`,answer:steps,
+   mount(el,ctx){ el.innerHTML=keypadHtml("Resposta",""); keypadMount(el,ctx,"",v=>val=v) },
+   check(){return {ok:parseBR(val)===res,info:`Você respondeu ${val}.`}}};
+ }},
+ areagrid:{gen(l){
+  const w=rnd(2,l===1?5:7), h=rnd(2,l===1?4:5), cut=l===3?[rnd(1,w-1),rnd(1,h-1)]:null; // nível 3: figura em L
+  const cells=[]; for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(!(cut&&x>=w-cut[0]&&y<cut[1])) cells.push([x,y]);
+  const askArea=l===1?true:Math.random()<.5, area=cells.length, per=2*(w+h);
+  const res=askArea?area:per, S2=26, ox=10, oy=10;
+  const svg=`<div class="gsvg-wrap"><svg viewBox="0 0 ${w*S2+20} ${h*S2+20}" class="gsvg" style="max-width:${Math.min(320,w*S2+20)}px" role="img" aria-label="Figura no quadriculado">
+    ${cells.map(([x,y])=>`<rect x="${ox+x*S2}" y="${oy+y*S2}" width="${S2}" height="${S2}" fill="var(--pen-soft)" stroke="var(--pen)" stroke-width="1.5"/>`).join("")}</svg></div>`;
+  let val="";
+  return {prompt:`${askArea?"Quantos <b>quadradinhos</b> tem a figura (a <b>área</b>)?":"Quantos lados de quadradinho tem o <b>contorno</b> da figura (o <b>perímetro</b>)?"}${svg}`,
+   hint:askArea?(cut?"Conte por fileiras e some. Ou: o retângulo inteiro menos o pedaço que falta.":`São ${h} fileiras de ${w}: faça ${w} × ${h}.`):"Ande pela borda contando os lados dos quadradinhos. Num retângulo: comprimento + largura + comprimento + largura.",
+   answer:askArea?`Área = <b>${area}</b> quadradinhos${cut?` (${w} × ${h} = ${w*h}, menos ${cut[0]*cut[1]} que faltam)`:` (${w} × ${h})`}.`:`Perímetro = <b>${per}</b> lados${cut?" (no L, o contorno é igual ao do retângulo inteiro)":` (${w} + ${h} + ${w} + ${h})`}.`,
+   mount(el,ctx){ el.innerHTML=keypadHtml("Resposta",""); keypadMount(el,ctx,"",v=>val=v) },
+   check(){return {ok:parseBR(val)===res,info:`Você respondeu ${val}.`}}};
+ }},
+ divisores:{gen(l){
+  let N,ok,prompt,hint,answer;
+  if(l===1){const k=rnd(2,6); N=30; ok=x=>x%k===0; prompt=`Toque em <b>todos os múltiplos de ${k}</b>.`; hint=`É a tabuada do ${k}: ${k}, ${2*k}, ${3*k}…`; answer=`Múltiplos de ${k}: <b>${[...Array(N)].map((_,i)=>i+1).filter(ok).join(", ")}</b>.`}
+  else if(l===2){const M=pick([12,16,18,20,24,28,30]); N=M; ok=x=>M%x===0; prompt=`Toque em <b>todos os divisores de ${M}</b>.`; hint=`Procure pares que multiplicados dão ${M}. Não esqueça o 1 e o ${M}.`; answer=`Divisores de ${M}: <b>${[...Array(N)].map((_,i)=>i+1).filter(ok).join(", ")}</b>.`}
+  else {N=30; ok=x=>x>1&&[...Array(x)].every((_,d)=>d<2||x%d); prompt=`Toque em <b>todos os números primos</b> até 30.`; hint=`Primo só é dividido por 1 e por ele mesmo. O 1 não é primo; o 2 é o único primo par.`; answer=`Primos até 30: <b>2, 3, 5, 7, 11, 13, 17, 19, 23, 29</b>.`}
+  const sel=new Set(); let box;
+  return {prompt,hint,answer,
+   mount(el,ctx){ box=el; el.innerHTML=`<div class="ngrid">${[...Array(N)].map((_,i)=>`<button type="button" data-ng="${i+1}" aria-pressed="false">${i+1}</button>`).join("")}</div>`;
+    el.querySelectorAll("[data-ng]").forEach(b=>b.onclick=()=>{const x=+b.dataset.ng; sel.has(x)?sel.delete(x):sel.add(x); b.classList.toggle("on",sel.has(x)); b.setAttribute("aria-pressed",sel.has(x)); ctx.ready(sel.size>0)}) },
+   check(){const want=[...Array(N)].map((_,i)=>i+1).filter(ok), miss=want.filter(x=>!sel.has(x)).length, extra=[...sel].filter(x=>!ok(x)).length;
+    return {ok:!miss&&!extra,info:`${miss?`Faltou ${miss}`:""}${miss&&extra?" e ":""}${extra?`${extra} ${extra>1?"estão":"está"} a mais`:""}.`}},
+   reveal(){box.querySelectorAll("[data-ng]").forEach(b=>b.classList.toggle("ans",ok(+b.dataset.ng)))}};
+ }},
+ conversor:{gen(l){
+  const C=[["km","m",1000],["m","cm",100],["cm","mm",10],["L","mL",1000],["kg","g",1000],["t","kg",1000],["m","mm",1000]];
+  const [a,b,f]=pick(C); let v,res,from,to;
+  if(l===1){v=rnd(2,9); from=a; to=b; res=v*f}
+  else if(l===2){ if(Math.random()<.5){v=rnd(2,9)*f; from=b; to=a; res=v/f} else {v=rnd(11,49)/10; from=a; to=b; res=Math.round(v*f)} }
+  else {v=rnd(12,95)*(f/10); from=b; to=a; res=v/f}
+  const big=from===a, show=x=>String(+(+x).toFixed(3)).replace(".",",");
+  let val="";
+  return {prompt:`<span class="bign">${show(v)} ${from}</span> são quantos <b>${to}</b>?`,
+   hint:`1 ${a} = ${show(f)} ${b}. De ${big?"maior para menor, multiplique":"menor para maior, divida"} por ${show(f)}.`,
+   answer:`${show(v)} ${big?"×":"÷"} ${show(f)} = <b>${show(res)} ${to}</b>.`,
+   mount(el,ctx){ el.innerHTML=keypadHtml("Resposta",""); keypadMount(el,ctx,"",x=>val=x) },
+   check(){return {ok:Math.abs(parseBR(val)-res)<1e-9,info:`Você respondeu ${val} ${to}.`}}};
  }}
 };
 
@@ -4131,22 +4943,23 @@ function vProgresso(){
     return `<section class="card" style="display:grid;gap:10px;--c:${SUBJ[s].c}">
       <div class="row between"><h3 style="color:${SUBJ[s].c}">${SUBJ[s].n}</h3><span class="muted" style="font-size:13px">${examTxt(e)}</span></div>
       <div class="progress"><i style="width:${100*dn/tot}%"></i></div>
-      <div class="plist">${curLessons(s).map(l=>`<div class="prow"><span>${l.t}</span>${doneNow(lessonKey(s,l.id))?`<span class="okmark">✓ estudada</span>`:doneBefore(lessonKey(s,l.id))?`<span class="muted" style="font-size:13px">estudada na prova anterior</span>`:`<span class="muted" style="font-size:13px">pendente</span>`}</div>`).join("")}</div>
+      <div class="plist">${curLessons(s).map(l=>`<div class="prow"><span>${l.t}</span>${doneNow(lessonKey(s,l.id))?`<span class="okmark">✓ estudada</span>`:`<span class="muted" style="font-size:13px">pendente</span>`}</div>`).join("")}</div>
       <span class="eyebrow" style="margin-top:6px">Treinos · melhor nota</span>
-      <div class="plist">${[["all","Treino completo"],...(SIMULADO[s]?[["simulado","Simulado da recuperação"]]:[]),...TOPICS[s],["dificil","Desafio: só difíceis"]].map(([k,n])=>`<div class="prow"><span>${n}</span>${badge(bestNow(s+"/"+k))}</div>`).join("")}
+      <div class="plist">${[...(s==="mat"?[]:[["all","Treino completo"]]),...(SIMULADO[s]?[["simulado","Simulado da recuperação"]]:[]),...TOPICS[s],["dificil","Desafio: só difíceis"]].map(([k,n])=>`<div class="prow"><span>${n}</span>${s==="mat"&&Q[s+"/"+k]?(()=>{const [d,t]=topicParts(s,k);return `<span class="score-badge ${d===t?"good":d?"mid":""}">${d}/${t} partes</span>`})():badge(bestNow(s+"/"+k))}</div>`).join("")}
         <div class="prow"><span>Caderno de erros</span><span class="score-badge ${er?"low":"good"}">${er} para refazer</span></div></div>
     </section>`}).join("");
   return `<div class="hello"><span class="eyebrow">Acompanhamento</span><h1>Progresso da <span class="hl">${nome}</span></h1>
       <p class="muted">${last?`Última atividade ${ago(last.t)}: ${last.txt}`:"Ainda não há atividade registrada."}</p></div>
     <section class="card sync">${who}<span class="sdot ${cls}" data-sync-status>${txt}</span></section>
+    ${vivoCard()}
     ${statsRow(false)}
     <section class="card" style="display:grid;gap:12px"><h3>Blocos por dia</h3>${days}
       <p class="muted" style="font-size:13px">Verde: dia completo · Amarelo: dia pela metade</p></section>
     <section class="card" style="display:grid;gap:8px"><h3>Laboratório de Matemática</h3>
       <div class="plist">${GAMES.map(g=>`<div class="prow"><span>${g.t}<br><span class="sub">${g.id==="tabuada"?`Recorde: ${S.tabBest} acertos`:g.cap}</span></span>${starsHtml(gameStars(g.id))}</div>`).join("")}</div></section>
     ${subjects}
-    <section class="card" style="display:grid;gap:8px"><h3>Atividade recente</h3>
-      ${S.activity.length?`<ul class="act">${S.activity.slice(0,20).map(a=>`<li><time>${fmtWhen(a.t)}</time><span>${a.txt}</span></li>`).join("")}</ul>`:`<p class="muted">Nada ainda.</p>`}</section>`;
+    <section class="card" style="display:grid;gap:8px"><h3>Histórico de atividades</h3><p class="muted" style="font-size:13px">Tudo o que ela fez fica guardado: ${S.activity.length} registros e ${Object.keys(S.resp).length} respostas de questões.</p>
+      ${S.activity.length?`<ul class="act">${S.activity.slice(0,HIST_ALL?5000:30).map(a=>`<li><time>${fmtWhen(a.t)}</time><span>${a.txt}</span></li>`).join("")}</ul>${!HIST_ALL&&S.activity.length>30?`<button class="btn" data-hist-all>Ver o histórico inteiro (${S.activity.length})</button>`:""}`:`<p class="muted">Nada ainda.</p>`}</section>`;
 }
 
 /* =========================================================
@@ -4154,19 +4967,21 @@ function vProgresso(){
    ========================================================= */
 const CONFIGURED = !!(SUPABASE_URL && SUPABASE_KEY);
 let SB=null, USER=null, STUDENTS=[], SYNC={state:"off",at:0,msg:""}, syncing=false, pushT=null, pollIv=null;
-const KEYS=["checks","lessons","best","erros","meta","tabBest","activity","jogos"];
+const KEYS=["checks","lessons","best","erros","meta","tabBest","activity","jogos","partes","resol","cfg","resp","vivo"];
 
 function loadState(){
-  ["checks","lessons","best","erros","meta","jogos"].forEach(k=>S[k]=store.get(k,{}));
+  ["checks","lessons","best","erros","meta","jogos","partes","resol","cfg","resp","vivo"].forEach(k=>S[k]=store.get(k,{}));
   S.tabBest=store.get("tabBest",0); S.activity=store.get("activity",[]);
 }
 function migrateLegacy(){ // leva o progresso feito antes do login para a conta da aluna
   try{KEYS.forEach(k=>{const old=localStorage.getItem("alice:"+k); if(old&&!localStorage.getItem(NS+k)) localStorage.setItem(NS+k,old)})}catch(e){}
 }
-function snapshot(){return {checks:S.checks,lessons:S.lessons,erros:S.erros,best:S.best,tabBest:S.tabBest,meta:S.meta,activity:S.activity,jogos:S.jogos}}
+function snapshot(){return {checks:S.checks,lessons:S.lessons,erros:S.erros,best:S.best,tabBest:S.tabBest,meta:S.meta,activity:S.activity,jogos:S.jogos,partes:S.partes,resol:S.resol,cfg:S.cfg,resp:S.resp,vivo:S.vivo}}
 function mergeState(r){
   r=r||{}; const rm=r.meta||{};
-  ["checks","lessons","erros","best","jogos"].forEach(kind=>{
+  S.resp=Object.assign({},r.resp||{},S.resp); // respostas: só acrescenta
+  if((r.vivo&&r.vivo.t||0)>(S.vivo&&S.vivo.t||0)) S.vivo=r.vivo;
+  ["checks","lessons","erros","best","jogos","partes","resol","cfg"].forEach(kind=>{
     const R=r[kind]||{}, ids=new Set([...Object.keys(S[kind]),...Object.keys(R)]);
     ids.forEach(id=>{
       const k=kind+":"+id, lt=S.meta[k]||0, rt=rm[k]||0, lv=id in S[kind], rv=id in R;
@@ -4175,7 +4990,7 @@ function mergeState(r){
   });
   S.tabBest=Math.max(S.tabBest||0,r.tabBest||0);
   const seen=new Set(), all=[...S.activity,...(r.activity||[])].filter(a=>{const k=a.t+"|"+a.txt;if(seen.has(k))return false;seen.add(k);return true});
-  S.activity=all.sort((a,b)=>b.t-a.t).slice(0,60);
+  S.activity=all.sort((a,b)=>b.t-a.t).slice(0,5000);
   KEYS.forEach(save);
 }
 function setSync(state,msg){
@@ -4191,11 +5006,11 @@ async function syncNow(){
     const before=JSON.stringify(snapshot());
     if(data&&data.dados) mergeState(data.dados);
     const after=JSON.stringify(snapshot());
-    if(!data || after!==JSON.stringify(Object.assign({checks:{},lessons:{},erros:{},best:{},tabBest:0,meta:{},activity:[],jogos:{}},data.dados))){
+    if(!data || after!==JSON.stringify(Object.assign({checks:{},lessons:{},erros:{},best:{},tabBest:0,meta:{},activity:[],jogos:{},partes:{},resol:{},cfg:{},resp:{},vivo:{}},data.dados))){
       const {error:e2}=await SB.from("progresso").upsert({aluno_id:STUDENT.id,dados:snapshot(),atualizado_em:new Date().toISOString()});
       if(e2) throw e2;
     }
-    setSync("ok");
+    setSync("ok"); histFlush();
     if(after!==before && ["inicio","agenda","bloco","materias","materia","praticar","progresso"].includes(V.name)) render();
   }catch(e){ setSync("err") } finally{ syncing=false }
 }
@@ -4357,7 +5172,7 @@ async function afterLogin(user){
   document.body.classList.remove("locked");
   go("inicio"); // depois do login, sempre começa no Início
   await syncNow();
-  clearInterval(pollIv); pollIv=setInterval(()=>{if(document.visibilityState==="visible") syncNow()},30000);
+  clearInterval(pollIv); pollIv=setInterval(()=>{if(document.visibilityState==="visible") syncNow()},ROLE==="tutor"?10000:30000);
 }
 async function logout(){
   clearInterval(pollIv); clearTimeout(pushT);
