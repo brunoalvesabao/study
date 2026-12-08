@@ -467,6 +467,14 @@ body.locked main{margin-left:auto; margin-right:auto; max-width:460px; padding-i
 .lab-card span{font-size:14px;opacity:.9}
 .lab-card .big-ic{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px}
 
+svg text.mu{fill:var(--muted)} svg text.ok{fill:var(--ok)} svg text.no{fill:var(--red)}
+.opt.sel{border-color:var(--pen); background:var(--pen-soft)}
+.fbar{display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--line)}
+.fbar button{flex:1 1 0; min-width:0; height:72px; padding:0; border:0; border-radius:10px; background:var(--surface); cursor:pointer}
+.fbar button.on{background:var(--port)}
+.fbar button.ans{box-shadow:inset 0 0 0 3px var(--ok)}
+.flab{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; color:var(--muted)}
+
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important; transition:none!important}}
 </style>
 </head>
@@ -548,60 +556,63 @@ const SUBJ = {
   cien:{n:"Ciências",sh:"Ciên.",ic:"C",c:"var(--cien)"}, ing:{n:"Inglês",sh:"Ing.",ic:"En",c:"var(--ing)"}, rev:{n:"Revisão",sh:"Rev.",ic:"R",c:"var(--rev)"}
 };
 const ORDER = ["mat","port","hist","geo","cien","ing"];
-const EXAM_DAYS = [ // avaliação trimestral do 3º trimestre (Inglês: turma 601)
-  {d:"2026-11-10",s:["ing"]},{d:"2026-11-13",s:["port"]},{d:"2026-11-16",s:["mat"]},
-  {d:"2026-11-17",s:["hist"]},{d:"2026-11-18",s:["geo"]},{d:"2026-11-19",s:["cien"]}
+const EXAM_DAYS = [ // recuperação final de Matemática, a última chance do ano. As outras matérias não têm prova pendente.
+  {d:"2026-12-14",s:["mat"],t:"Recuperação final",caps:"Caps. 2, 3, 4, 5, 6, 7, 9 e 11"}
 ];
 const EXAM_HOUR_END = 9; // a prova vai das 7h às 8h40
 
 /* ---------- cronograma ----------
    Cada dia: [data, hora de início, blocos]. Cada bloco dura 50 min + 10 min de pausa.
    Bloco: [matéria, título, objetivo/dica, passos]. Passo: [o que fazer, link, minutos].
+   Depois dos blocos vem o rótulo curto do dia, usado na "Reta final" do Início.
    Links: "T" tabuada misturada · "T:8" tabuada do 8 · "T:6,7" do 6 e do 7
           "L:mat/decimais" lição inteira · "L:mat/decimais@0-2" só os passos 1 a 3 da lição
-          "Q:mat/decimais" treino · "G:reta" jogo do Laboratório · null tarefa fora do app (livro, caderno) */
+          "Q:mat/decimais" treino · "Q:mat/simulado" simulado sorteado · "G:reta" jogo do Laboratório · null tarefa fora do app (livro, caderno) */
 const DAYS = [
- ["2026-11-14",14,[
-  ["mat","Tempo: horas, minutos e segundos","O foco do professor: converter sem errar. Para a unidade menor, × 60; para a maior, ÷ 60.",[
-   ["Aquecimento: tabuada do 6 (é a do 60!)","T:6",5],["Lição: unidades e conversões de tempo","L:mat/tempo@0-4",25],["Jogo: Relógio maluco","G:relogio",20]]],
-  ["mat","Poliedros e planificações","Faces, vértices e arestas. Prisma tem 2 bases; pirâmide tem 1.",[
-   ["Lição: poliedros, prismas e pirâmides","L:mat/poliedros",25],["Treino: poliedros","Q:mat/poliedros",25]]],
-  ["mat","Noções de álgebra","A igualdade é uma balança. Partilhas com \"a mais\" e com \"o dobro\".",[
-   ["Lição: noções de álgebra","L:mat/algebra",25],["Treino: álgebra","Q:mat/algebra",25]]],
-  ["mat","Outras medidas","Volume, capacidade (L e mL), massa (kg e g) e temperatura.",[
-   ["Lição: outras medidas","L:mat/medidas",25],["Treino: outras medidas","Q:mat/medidas",25]]]]],
- ["2026-11-15",14,[
-  ["mat","Tempo: duração e horários","Quanto tempo passou, que horas termina e somar tempos.",[
-   ["Aquecimento: tabuada do 6","T:6",5],["Lição: duração, horários e relógios","L:mat/tempo@5-7",20],["Jogo: Relógio maluco","G:relogio",10],["Treino: tempo","Q:mat/tempo",15]]],
-  ["mat","Plano cartesiano e vistas","Revisão do capítulo 9, que também cai na prova.",[
-   ["Rever a lição: plano cartesiano e vistas","L:mat/plano",20],["Jogo: Caça ao tesouro","G:tesouro",10],["Treino: plano cartesiano","Q:mat/plano",20]]],
-  ["mat","Simulado de Matemática","Ela resolve sozinha e você só confere no fim.",[
-   ["Treino completo de Matemática","Q:mat/all",50]]],
-  ["mat","Caderno de erros e tempo de novo","Refazer o que errou e mais uma rodada de tempo.",[
-   ["Caderno de erros de Matemática","Q:mat/erros",30],["Jogo: Relógio maluco","G:relogio",10],["Pausa: água e lanche",null,10]]],
-  ["mat","Divisão: reforço de base","Lição com vídeo e no mínimo 50 questões. Ela confere cada conta com a prova real. Depois, material separado e dormir cedo: a prova é amanhã às 7h.",[
-   ["Lição: divisão sem medo (com vídeo)","L:mat/divisao",20],["Treino: divisão (fazer pelo menos 50)","Q:mat/divisao",45],["Separar o material e dormir cedo",null,10]]]]],
- ["2026-11-16",15,[
-  ["hist","Cap. 10: Mundo islâmico","Maomé, os 5 pilares, os califados e os reinos de Gana, Mali e Songhai.",[
-   ["Lição: mundo islâmico","L:hist/islamico",30],["Treino: mundo islâmico","Q:hist/islamico",20]]],
-  ["hist","Cap. 11: Alta Idade Média","Reinos germânicos, Carlos Magno, feudalismo e a vida na Idade Média.",[
-   ["Lição: Alta Idade Média","L:hist/altaidade",30],["Treino: Alta Idade Média","Q:hist/altaidade",20]]],
-  ["hist","Simulado de História","Dormir cedo: amanhã tem prova de História.",[
-   ["Treino completo de História","Q:hist/all",40],["Explicar em voz alta: os 5 pilares do Islã e as obrigações dos servos",null,10]]]]],
- ["2026-11-17",15,[
-  ["geo","Cap. 10: Espaço rural","Latifúndio e minifúndio, agricultura, pecuária, extrativismo, êxodo rural.",[
-   ["Lição: espaço rural","L:geo/rural",25],["Treino: espaço rural","Q:geo/rural",25]]],
-  ["geo","Cap. 11: Espaço urbano","Urbanização, metrópoles, problemas urbanos e os três setores da economia.",[
-   ["Lição: espaço urbano","L:geo/urbano",25],["Treino: espaço urbano","Q:geo/urbano",25]]],
-  ["geo","Simulado de Geografia","Dormir cedo: amanhã tem prova de Geografia.",[
-   ["Treino completo de Geografia","Q:geo/all",40],["Caderno de erros de Geografia","Q:geo/erros",10]]]]],
- ["2026-11-18",15,[
-  ["cien","Cap. 10: Separação de misturas e ambiente","Métodos de separação, ETA, ETE, vazamento de petróleo e filtros de ar.",[
-   ["Lição: separação de misturas e ambiente","L:cien/ambiente",30],["Treino: misturas e ambiente","Q:cien/ambiente",20]]],
-  ["cien","Cap. 11: Transformações e método científico","Física × química, mudanças de estado, método científico e materiais sintéticos.",[
-   ["Lição: transformações e método científico","L:cien/transformacoes",30],["Treino: transformações","Q:cien/transformacoes",20]]],
-  ["cien","Simulado de Ciências","Última prova! Dormir cedo.",[
-   ["Treino completo de Ciências","Q:cien/all",40],["Ela explica para você a diferença entre ETA e ETE",null,10]]]]]
+ ["2026-12-08",15,[
+  ["mat","Cap. 2: números e as quatro operações","Valor posicional, somar, subtrair, multiplicar e dividir. Na subtração, ela confere somando.",[
+   ["Aquecimento: tabuada relâmpago","T",5],["Lição: números naturais e operações (passos 1 a 4)","L:mat/naturais@0-3",25],["Treino: números naturais e operações","Q:mat/naturais",20]]],
+  ["mat","Cap. 2: potência, raiz e expressões","Potência é multiplicação repetida (3² = 9, não 6). Nas expressões: ( ) primeiro, depois × e ÷, por último + e −.",[
+   ["Lição: números naturais e operações (passos 5 a 8)","L:mat/naturais@4-7",25],["Treino: continuar números naturais","Q:mat/naturais",25]]],
+  ["mat","Cap. 3: ponto, reta e ângulos","Reta, semirreta e segmento; paralelas e perpendiculares; ângulo agudo, reto, obtuso e raso.",[
+   ["Lição: elementos da geometria","L:mat/geometria",25],["Jogo: Caça aos ângulos","G:angulo",10],["Treino: elementos da geometria","Q:mat/geometria",15]]]],"Caps. 2 e 3"],
+ ["2026-12-09",15,[
+  ["mat","Cap. 4: polígonos, triângulos e quadriláteros","Nome pelo número de lados. Triângulos pelos lados e pelos ângulos (a soma é 180°). O quadrado também é retângulo.",[
+   ["Aquecimento: Caça aos ângulos","G:angulo",5],["Lição: polígonos, triângulos e quadriláteros","L:mat/poligonos",25],["Treino: polígonos","Q:mat/poligonos",20]]],
+  ["mat","Cap. 5: múltiplos, divisores e primos","Múltiplo é a tabuada; divisor divide sem sobrar. Critérios de divisibilidade e números primos.",[
+   ["Aquecimento: tabuada relâmpago","T",5],["Lição: múltiplos e divisores (passos 1 a 4)","L:mat/multiplos@0-3",25],["Treino: múltiplos e divisores","Q:mat/multiplos",20]]],
+  ["mat","Cap. 5: múltiplos comuns e problemas","O menor múltiplo comum vai ajudar a somar frações amanhã.",[
+   ["Lição: múltiplos e divisores (passos 5 e 6)","L:mat/multiplos@4-5",15],["Treino: continuar múltiplos e divisores","Q:mat/multiplos",25],["Caderno de erros de Matemática","Q:mat/erros",10]]]],"Caps. 4 e 5"],
+ ["2026-12-10",15,[
+  ["mat","Cap. 6: frações (parte 1)","O que é fração, fração de uma quantidade, tipos de fração e frações equivalentes.",[
+   ["Aquecimento: Barra de frações","G:barra",5],["Lição: frações (passos 1 a 4)","L:mat/fracoes@0-3",25],["Treino: frações","Q:mat/fracoes",20]]],
+  ["mat","Cap. 6: frações (parte 2)","Comparar, somar e subtrair. Denominadores diferentes? Iguale antes de somar. Nunca some os de baixo!",[
+   ["Lição: frações (passos 5 a 7)","L:mat/fracoes@4-6",20],["Jogo: Barra de frações","G:barra",10],["Treino: continuar frações","Q:mat/fracoes",20]]],
+  ["mat","Cap. 4: comprimento, perímetro e área","Perímetro é o contorno (soma dos lados). Área é o espaço de dentro (comprimento × largura).",[
+   ["Lição: comprimento, perímetro e área","L:mat/areas",25],["Treino: perímetro e área","Q:mat/areas",25]]]],"Caps. 6 e 4"],
+ ["2026-12-11",15,[
+  ["mat","Cap. 7: números decimais","Vírgula embaixo de vírgula na soma e na subtração; na multiplicação, conte as casas.",[
+   ["Aquecimento: Reta dos decimais","G:reta",5],["Rever a lição: números decimais","L:mat/decimais",20],["Treino: números decimais","Q:mat/decimais",25]]],
+  ["mat","Cap. 9: plano cartesiano e vistas","Primeiro o x (para o lado), depois o y (para cima). Planta baixa é a vista de cima.",[
+   ["Rever a lição: plano cartesiano e vistas","L:mat/plano",15],["Jogo: Caça ao tesouro","G:tesouro",10],["Treino: plano cartesiano","Q:mat/plano",25]]],
+  ["mat","Cap. 11: medidas de tempo","1 h = 60 min e 1 min = 60 s. Para a unidade menor, × 60; para a maior, ÷ 60.",[
+   ["Rever a lição: medidas de tempo","L:mat/tempo",15],["Jogo: Relógio maluco","G:relogio",10],["Treino: tempo","Q:mat/tempo",25]]]],"Caps. 7, 9, 11"],
+ ["2026-12-12",14,[
+  ["mat","Cap. 11: outras medidas","Volume, capacidade (L e mL), massa (kg e g) e temperatura.",[
+   ["Rever a lição: outras medidas","L:mat/medidas",20],["Treino: outras medidas","Q:mat/medidas",30]]],
+  ["mat","Simulado 1","30 questões sorteadas de todos os capítulos. Ela resolve sozinha e você só confere no fim.",[
+   ["Simulado da recuperação","Q:mat/simulado",50]]],
+  ["mat","Caderno de erros","Refazer o que errou no simulado e nos treinos da semana.",[
+   ["Caderno de erros de Matemática","Q:mat/erros",40],["Ela explica para você um erro que não comete mais",null,10]]],
+  ["mat","Reforço: frações e expressões","Os dois assuntos que mais derrubam alunos na prova.",[
+   ["Rever: somar e subtrair frações","L:mat/fracoes@5-5",10],["Treino: frações","Q:mat/fracoes",15],["Rever: expressões numéricas","L:mat/naturais@6-6",10],["Desafio: só difíceis","Q:mat/dificil",15]]]],"Simulado"],
+ ["2026-12-13",14,[
+  ["mat","Simulado 2","Um novo sorteio de 30 questões. Compare com o de ontem.",[
+   ["Simulado da recuperação","Q:mat/simulado",50]]],
+  ["mat","Caderno de erros final","Só o que ainda está errado. Errou de novo? Volte ao passo da lição.",[
+   ["Caderno de erros de Matemática","Q:mat/erros",35],["Jogo: Barra de frações","G:barra",15]]],
+  ["mat","Revisão leve e descanso","Sem conteúdo novo. Ler os quadros das lições, separar o material e dormir cedo: a prova é amanhã às 7h.",[
+   ["Ler os quadros \"Para lembrar\" e \"Erro comum\" das lições",null,20],["Separar lápis, borracha, régua e transferidor",null,10],["Dormir cedo: a prova é às 7h",null,5]]]],"Revisão"]
 ];
 
 
@@ -620,6 +631,56 @@ const ARVORE_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 300 170"
 <text x="102" y="47" font-size="13" font-weight="700">Cara</text><text x="102" y="133" font-size="13" font-weight="700">Coroa</text>
 <text x="204" y="25" font-size="13">Cara → CC</text><text x="204" y="67" font-size="13">Coroa → CK</text>
 <text x="204" y="113" font-size="13">Cara → KC</text><text x="204" y="155" font-size="13">Coroa → KK</text></svg></div>`;
+/* figuras das lições da recuperação (caps. 3, 4 e 6) */
+const GEO_LINHAS_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 320 170" width="320" role="img" aria-label="Reta AB, semirreta OA e segmento AB">
+<g stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"><line x1="34" y1="30" x2="226" y2="30"/><line x1="40" y1="88" x2="226" y2="88"/><line x1="60" y1="146" x2="200" y2="146"/></g>
+<g fill="var(--ink)"><path d="M22 30l14-7v14z"/><path d="M238 30l-14-7v14z"/><path d="M238 88l-14-7v14z"/></g>
+<g fill="var(--mat)"><circle cx="90" cy="30" r="5"/><circle cx="170" cy="30" r="5"/><circle cx="40" cy="88" r="5"/><circle cx="140" cy="88" r="5"/><circle cx="60" cy="146" r="5"/><circle cx="200" cy="146" r="5"/></g>
+<g font-size="13" font-weight="700"><text x="85" y="19">A</text><text x="165" y="19">B</text><text x="35" y="77">O</text><text x="135" y="77">A</text><text x="55" y="135">A</text><text x="195" y="135">B</text></g>
+<g font-size="13"><text x="248" y="35">reta</text><text x="248" y="93">semirreta</text><text x="212" y="151">segmento</text></g></svg></div>`;
+const GEO_RETAS_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 336 140" width="336" role="img" aria-label="Retas concorrentes, paralelas e perpendiculares">
+<g stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" fill="none"><line x1="12" y1="22" x2="96" y2="100"/><line x1="12" y1="100" x2="96" y2="22"/>
+<line x1="124" y1="34" x2="212" y2="58"/><line x1="124" y1="74" x2="212" y2="98"/><line x1="238" y1="64" x2="330" y2="64"/><line x1="284" y1="14" x2="284" y2="112"/></g>
+<path d="M284 50h14v14" fill="none" stroke="var(--mat)" stroke-width="2"/><circle cx="54" cy="61" r="4.5" fill="var(--mat)"/>
+<g font-size="12" font-weight="700" text-anchor="middle"><text x="54" y="130">concorrentes</text><text x="168" y="130">paralelas</text><text x="284" y="130">perpendiculares</text></g></svg></div>`;
+const GEO_ANGULOS_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 400 128" width="400" role="img" aria-label="Ângulos agudo, reto, obtuso e raso">
+<g stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M57 43L15 85H75"/><path d="M110 25V85H170"/><path d="M207.6 42.6L250 85H305"/><path d="M320 85H390"/></g>
+<g stroke="var(--mat)" stroke-width="2" fill="none"><path d="M33 85A18 18 0 0 0 27.7 72.3"/><path d="M110 71h14v14"/><path d="M268 85A18 18 0 0 0 237.3 72.3"/><path d="M373 85A18 18 0 0 0 337 85"/></g>
+<g fill="var(--ink)"><circle cx="15" cy="85" r="3.5"/><circle cx="110" cy="85" r="3.5"/><circle cx="250" cy="85" r="3.5"/><circle cx="355" cy="85" r="3.5"/></g>
+<g text-anchor="middle"><g font-size="13" font-weight="700"><text x="45" y="107">agudo</text><text x="140" y="107">reto</text><text x="258" y="107">obtuso</text><text x="355" y="107">raso</text></g>
+<g font-size="12"><text x="45" y="123" class="mu">menor que 90°</text><text x="140" y="123" class="mu">90°</text><text x="258" y="123" class="mu">entre 90° e 180°</text><text x="355" y="123" class="mu">180°</text></g></g></svg></div>`;
+const POLIGONOS_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 344 200" width="344" role="img" aria-label="Figuras que são polígonos e figuras que não são">
+<text x="4" y="13" font-size="12" font-weight="700" class="ok">São polígonos</text><text x="4" y="113" font-size="12" font-weight="700" class="no">Não são polígonos</text>
+<g fill="var(--pen-soft)" stroke="var(--pen)" stroke-width="2.5" stroke-linejoin="round"><polygon points="14,82 52,24 86,82"/><polygon points="106,82 116,30 168,24 180,82"/><polygon points="235,22 263.5,42.7 252.6,76.3 217.4,76.3 206.5,42.7"/><polygon points="333,52 319,76.2 291,76.2 277,52 291,27.8 319,27.8"/></g>
+<g stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round" fill="var(--red-soft)"><circle cx="46" cy="148" r="28"/><polyline points="104,176 114,124 168,120 178,176" fill="none"/><polygon points="204,122 262,176 262,122 204,176"/><path d="M286 176V122H322Q344 149 322 176Z"/></g>
+<g font-size="11" text-anchor="middle"><text x="50" y="96" class="mu">3 lados</text><text x="143" y="96" class="mu">4 lados</text><text x="235" y="96" class="mu">5 lados</text><text x="305" y="96" class="mu">6 lados</text>
+<text x="46" y="194" class="mu">curva</text><text x="141" y="194" class="mu">aberta</text><text x="233" y="194" class="mu">lados se cruzam</text><text x="312" y="194" class="mu">lado curvo</text></g></svg></div>`;
+const TRIANGULOS_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 330 132" width="330" role="img" aria-label="Triângulos equilátero, isósceles e escaleno">
+<g fill="var(--pen-soft)" stroke="var(--pen)" stroke-width="2.5" stroke-linejoin="round"><polygon points="15,100 95,100 55,30.7"/><polygon points="125,100 185,100 155,20"/><polygon points="215,100 320,100 245,45"/></g>
+<g stroke="var(--mat)" stroke-width="2.5" stroke-linecap="round"><line x1="55" y1="94" x2="55" y2="106"/><line x1="30.7" y1="62.9" x2="39.3" y2="67.9"/><line x1="70.7" y1="67.9" x2="79.3" y2="62.9"/>
+<line x1="135.3" y1="58.3" x2="144.7" y2="61.8"/><line x1="165.3" y1="61.8" x2="174.7" y2="58.3"/></g>
+<g font-size="13" font-weight="700" text-anchor="middle"><text x="55" y="124">equilátero</text><text x="155" y="124">isósceles</text><text x="267" y="124">escaleno</text></g></svg></div>`;
+const QUADRILATEROS_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 410 106" width="410" role="img" aria-label="Quadrado, retângulo, losango, paralelogramo e trapézio">
+<g fill="var(--pen-soft)" stroke="var(--pen)" stroke-width="2.5" stroke-linejoin="round"><rect x="10" y="18" width="52" height="52"/><rect x="80" y="30" width="76" height="40"/><polygon points="195,12 222,44 195,76 168,44"/><polygon points="240,70 256,26 322,26 306,70"/><polygon points="334,70 352,30 384,30 402,70"/></g>
+<g font-size="13" font-weight="700" text-anchor="middle"><text x="36" y="96">quadrado</text><text x="118" y="96">retângulo</text><text x="195" y="96">losango</text><text x="281" y="96">paralelogramo</text><text x="368" y="96">trapézio</text></g></svg></div>`;
+const AREA_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 250 118" width="250" role="img" aria-label="Retângulo com 5 colunas e 3 fileiras: 15 quadradinhos">
+<g fill="var(--pen-soft)" stroke="var(--pen)" stroke-width="1.5">${[...Array(15)].map((_,i)=>`<rect x="${50+(i%5)*30}" y="${6+Math.floor(i/5)*30}" width="30" height="30"/>`).join("")}</g>
+<text x="125" y="114" font-size="12" text-anchor="middle">5 colunas × 3 fileiras = 15 quadradinhos</text></svg></div>`;
+const TRI_AREA_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 250 118" width="250" role="img" aria-label="O triângulo ocupa metade do retângulo de mesma base e altura">
+<rect x="40" y="10" width="170" height="80" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5"/>
+<polygon points="40,90 210,90 125,10" fill="var(--pen-soft)" stroke="var(--pen)" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="125" y1="10" x2="125" y2="90" stroke="var(--mat)" stroke-width="2" stroke-dasharray="4 3"/><path d="M125 80h10v10" fill="none" stroke="var(--mat)" stroke-width="1.5"/>
+<g font-size="12" font-weight="700"><text x="131" y="58">altura</text><text x="111" y="108">base</text></g></svg></div>`;
+const FRACAO_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 300 58" width="300" role="img" aria-label="Barra dividida em 4 partes iguais com 3 pintadas: três quartos">
+<g stroke="var(--ink)" stroke-width="2">${[0,1,2,3].map(i=>`<rect x="${8+i*58}" y="8" width="58" height="40" fill="${i<3?"var(--mat)":"var(--surface)"}"/>`).join("")}</g>
+<text x="252" y="36" font-size="22" font-weight="800">3/4</text></svg></div>`;
+const FRAC_EQ_SVG = `<div class="tbl" style="border:0"><svg viewBox="0 0 300 126" width="300" role="img" aria-label="1/2, 2/4 e 4/8 pintam a mesma parte da barra">
+${[[2,1,"1/2"],[4,2,"2/4"],[8,4,"4/8"]].map(([n,k,t],r)=>`<g stroke="var(--ink)" stroke-width="1.5">${[...Array(n)].map((_,i)=>`<rect x="${8+i*(232/n)}" y="${6+r*40}" width="${232/n}" height="30" fill="${i<k?"var(--mat)":"var(--surface)"}"/>`).join("")}</g><text x="252" y="${27+r*40}" font-size="18" font-weight="800">${t}</text>`).join("")}</svg></div>`;
+/* ângulo desenhado (questões e jogo): d em graus; não diz o tipo no rótulo */
+const ANG=(d,w=170)=>{const r=d*Math.PI/180, cx=d>95?84:30, cy=84, L=64, a=20, f=n=>(+n.toFixed(1));
+ const mark=d===90?`<path d="M${cx} ${cy-15}h15v15" fill="none" stroke="var(--mat)" stroke-width="2.5"/>`
+  :`<path d="M${cx+a} ${cy}A${a} ${a} 0 0 0 ${f(cx+a*Math.cos(r))} ${f(cy-a*Math.sin(r))}" fill="none" stroke="var(--mat)" stroke-width="2.5"/>`;
+ return `<svg viewBox="0 0 170 96" width="${w}" role="img" aria-label="ângulo desenhado" style="display:block;margin:10px auto 0"><g stroke="var(--ink)" stroke-width="3" stroke-linecap="round"><line x1="${cx}" y1="${cy}" x2="${cx+L}" y2="${cy}"/><line x1="${cx}" y1="${cy}" x2="${f(cx+L*Math.cos(r))}" y2="${f(cy-L*Math.sin(r))}"/></g>${mark}<circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/></svg>`};
 
 const LESSONS = {
  mat:[
@@ -854,7 +915,7 @@ const LESSONS = {
      <tr><td>200 minutos em horas e minutos</td><td>200 ÷ 60 = 3, resto 20</td><td><b>3 h 20 min</b>: o resto são os minutos</td></tr></table></div>
     <div class="box tip"><span class="lbl">Ligação com o tempo</span><p>Minutos para horas e segundos para minutos é sempre <b>÷ 60</b>. O quociente é a unidade maior e o resto é o que sobra na menor: 150 s ÷ 60 = 2, resto 30 → <b>2 min 30 s</b>.</p></div>
     <details class="try"><summary>Tente você: 180 alunos vão em ônibus de 45 lugares. Quantos ônibus?</summary><p>180 ÷ 45 = <b>4</b> (45 × 4 = 180), divisão exata: 4 ônibus.</p></details>`]]},
-  {id:"tempo",cap:"Cap. 11 · Foco",t:"Medidas de tempo: hora, minuto e segundo",q:"mat/tempo",steps:[
+  {id:"tempo",cap:"Cap. 11",t:"Medidas de tempo: hora, minuto e segundo",q:"mat/tempo",steps:[
    ["As unidades de tempo",`<p>Medimos o tempo com várias unidades. As três que mais caem na prova são <b>hora (h)</b>, <b>minuto (min)</b> e <b>segundo (s)</b>.</p>
     <div class="tbl"><table><tr><th>Unidade</th><th>Vale</th></tr>
      <tr><td>1 minuto</td><td><b>60 segundos</b></td></tr><tr><td>1 hora</td><td><b>60 minutos</b> = 3 600 segundos</td></tr>
@@ -980,7 +1041,280 @@ const LESSONS = {
      <tr><td>quanto tempo dura o filme</td><td>tempo</td><td>h, min, s</td></tr><tr><td>quanto cabe na garrafa</td><td>capacidade</td><td>L, mL</td></tr>
      <tr><td>quanto pesa o saco de arroz</td><td>massa</td><td>kg, g</td></tr><tr><td>quanto espaço a caixa ocupa</td><td>volume</td><td>cm³, m³</td></tr>
      <tr><td>se está quente ou frio</td><td>temperatura</td><td>°C</td></tr></table></div>
-    <details class="try"><summary>Tente você: um remédio de 5 mL mede o quê?</summary><p><b>Capacidade</b> (quantidade de líquido).</p></details>`]]}
+    <details class="try"><summary>Tente você: um remédio de 5 mL mede o quê?</summary><p><b>Capacidade</b> (quantidade de líquido).</p></details>`]]},
+  {id:"naturais",cap:"Cap. 2",t:"Números naturais e operações",q:"mat/naturais",steps:[
+   ["Valor posicional e números grandes",`<p class="muted">Depende de: saber contar e a tabuada.</p>
+    <p>Os números naturais são 0, 1, 2, 3, 4… e não acabam nunca. No nosso sistema, cada algarismo vale conforme o <b>lugar</b> onde está.</p>
+    <div class="tbl"><table><tr><th>No número 52 734, o algarismo…</th><th>vale</th></tr>
+     <tr><td><b>5</b> (dezena de milhar)</td><td>50 000</td></tr><tr><td><b>2</b> (unidade de milhar)</td><td>2 000</td></tr>
+     <tr><td><b>7</b> (centena)</td><td>700</td></tr><tr><td><b>3</b> (dezena)</td><td>30</td></tr><tr><td><b>4</b> (unidade)</td><td>4</td></tr></table></div>
+    <p><b>Para ler números grandes</b>, separe os algarismos de 3 em 3, da direita para a esquerda: unidades, milhares, milhões.</p>
+    <div class="ex">3 405 012 → <b>3</b> milhões, <b>405</b> mil e <b>12</b><br>Lê-se: três milhões, quatrocentos e cinco mil e doze</div>
+    <div class="ex"><b>Decompor:</b> 4 503 = 4 000 + 500 + 3 (o zero das dezenas não aparece)</div>
+    <details class="try"><summary>Tente você: quanto vale o 6 em 16 829? E como se escreve "vinte mil e oito"?</summary><p>O 6 está nas unidades de milhar: vale <b>6 000</b>. Vinte mil e oito: <b>20 008</b>.</p></details>`],
+   ["Somar e subtrair",`<p><b>Adição:</b> parcela + parcela = <b>soma</b>. <b>Subtração:</b> minuendo − subtraendo = <b>diferença</b>.</p>
+    <p>Na conta armada, <b>unidade embaixo de unidade</b>, dezena embaixo de dezena. Comece sempre pela direita.</p>
+    <div class="ex">&nbsp;&nbsp;1 358<br>+ 2 467<br>8 + 7 = 15 → escreve 5, <b>vai 1</b><br>5 + 6 + 1 = 12 → escreve 2, <b>vai 1</b><br>3 + 4 + 1 = 8 · 1 + 2 = 3 → <b>3 825</b></div>
+    <div class="ex">&nbsp;&nbsp;503<br>− 278<br>3 − 8 não dá: o 5 empresta, o 0 vira 9 e o 3 vira 13<br>13 − 8 = 5 · 9 − 7 = 2 · 4 − 2 = 2 → <b>225</b></div>
+    <div class="box tip"><span class="lbl">Prova real da subtração</span><p>Some o resultado com o que você tirou. Tem que dar o número do começo: 225 + 278 = 503 ✓</p></div>
+    <details class="try"><summary>Tente você: 4 806 + 1 597 e 900 − 345.</summary><p>4 806 + 1 597 = <b>6 403</b>. 900 − 345 = <b>555</b> (confere: 555 + 345 = 900).</p></details>`],
+   ["Multiplicar",`<p>fator × fator = <b>produto</b>. Multiplicar é somar parcelas iguais: 4 × 6 = 6 + 6 + 6 + 6 = 24.</p>
+    <div class="ex"><b>Vezes 10, 100, 1 000:</b> acrescente 1, 2 ou 3 zeros.<br>35 × 10 = 350 · 35 × 100 = 3 500 · 35 × 1 000 = 35 000</div>
+    <p><b>Com dois algarismos</b>, quebre o número de baixo em dezenas e unidades:</p>
+    <div class="ex">23 × 14<br>23 × 4 = <b>92</b><br>23 × 10 = <b>230</b><br>92 + 230 = <b>322</b></div>
+    <div class="box tip"><span class="lbl">Truques que ajudam</span><ul><li>A ordem não muda o produto: 3 × 7 = 7 × 3.</li><li>Quebrar facilita: 7 × 12 = 7 × 10 + 7 × 2 = 70 + 14 = 84.</li><li>Qualquer número × 0 = 0. Qualquer número × 1 = ele mesmo.</li></ul></div>
+    <details class="try"><summary>Tente você: 46 × 100 e 12 × 15.</summary><p>46 × 100 = <b>4 600</b>. 12 × 15 → 12 × 5 = 60 e 12 × 10 = 120 → <b>180</b>.</p></details>`],
+   ["Dividir",`<p>dividendo ÷ divisor = <b>quociente</b>. O que sobra é o <b>resto</b>, e ele é sempre <b>menor que o divisor</b>.</p>
+    <div class="ex">157 ÷ 6 → 15 ÷ 6 = 2 (12), sobra 3 · baixa o 7: 37 ÷ 6 = 6 (36), sobra 1<br>Quociente <b>26</b> e resto <b>1</b></div>
+    <div class="box tip"><span class="lbl">Prova real</span><p>divisor × quociente + resto = dividendo → 6 × 26 + 1 = 156 + 1 = 157 ✓</p></div>
+    <div class="box warn"><span class="lbl">Não existe divisão por zero</span><p>0 ÷ 5 = 0 (não há nada para repartir), mas 5 ÷ 0 não existe.</p></div>
+    <p>Se a divisão ainda trava, faça a lição <b>Divisão sem medo</b>, no reforço de base.</p>
+    <details class="try"><summary>Tente você: 250 ÷ 8. Qual o quociente e o resto?</summary><p>8 × 31 = 248 → quociente <b>31</b>, resto <b>2</b>. Confere: 248 + 2 = 250.</p></details>`],
+   ["Potenciação",`<p><b>Potência</b> é uma multiplicação de fatores iguais. O <b>expoente</b> (o número pequeno em cima) diz quantas vezes a <b>base</b> se repete.</p>
+    <div class="ex">2⁵ = 2 × 2 × 2 × 2 × 2 = <b>32</b> → base 2, expoente 5, potência 32</div>
+    <div class="ex">5² = 5 × 5 = <b>25</b> ("cinco ao quadrado")<br>4³ = 4 × 4 × 4 = <b>64</b> ("quatro ao cubo")</div>
+    <div class="ex"><b>Potências de 10:</b> o expoente diz quantos zeros. 10² = 100 · 10³ = 1 000 · 10⁶ = 1 000 000</div>
+    <div class="ex"><b>Casos especiais:</b> expoente 1 → o próprio número (7¹ = 7) · expoente 0 → 1 (7⁰ = 1)</div>
+    <div class="box warn"><span class="lbl">Erro comum</span><p>Fazer 3² = 6. O expoente <b>não</b> multiplica a base: 3² = 3 × 3 = <b>9</b>.</p></div>
+    <details class="try"><summary>Tente você: 2⁴, 6² e 10⁵.</summary><p>2⁴ = <b>16</b>. 6² = <b>36</b>. 10⁵ = <b>100 000</b>.</p></details>`],
+   ["Raiz quadrada",`<p>A <b>raiz quadrada</b> pergunta: que número, vezes ele mesmo, dá este?</p>
+    <div class="ex">√49 = <b>7</b>, porque 7 × 7 = 49<br>√100 = <b>10</b>, porque 10 × 10 = 100</div>
+    <p>Os quadrados que mais aparecem (vale decorar):</p>
+    <div class="ex">1 · 4 · 9 · 16 · 25 · 36 · 49 · 64 · 81 · 100 · 121 · 144<br>São 1², 2², 3², … até 12².</div>
+    <div class="box tip"><span class="lbl">Raiz é o contrário da potência</span><p>Se 8² = 64, então √64 = 8.</p></div>
+    <details class="try"><summary>Tente você: √81 e √144.</summary><p>√81 = <b>9</b> (9 × 9 = 81). √144 = <b>12</b> (12 × 12 = 144).</p></details>`],
+   ["Expressões numéricas",`<p>Numa expressão, a ordem das contas <b>não</b> é da esquerda para a direita. Siga esta ordem:</p>
+    <ol><li><b>Potências e raízes</b></li><li><b>Multiplicações e divisões</b>, na ordem em que aparecem</li><li><b>Adições e subtrações</b>, na ordem em que aparecem</li></ol>
+    <p>Se tiver sinais, resolva primeiro o que está dentro dos <b>parênteses ( )</b>, depois dos <b>colchetes [ ]</b> e por último das <b>chaves { }</b>.</p>
+    <div class="ex">2 + 3 × 4 = 2 + 12 = <b>14</b> (e não 20)<br>20 − 12 ÷ 4 = 20 − 3 = <b>17</b><br>(2 + 3) × 4 = 5 × 4 = <b>20</b><br>3² + 4 × 2 = 9 + 8 = <b>17</b></div>
+    <div class="ex">30 − [12 + (8 − 2) × 2]<br>= 30 − [12 + 6 × 2]<br>= 30 − [12 + 12]<br>= 30 − 24 = <b>6</b></div>
+    <div class="box warn"><span class="lbl">Erro comum</span><p>Fazer 2 + 3 primeiro só porque aparece antes. A multiplicação vem antes da soma.</p></div>
+    <details class="try"><summary>Tente você: 18 − 2 × 5 + 1 e (18 − 2) × 5.</summary><p>18 − 10 + 1 = <b>9</b>. (18 − 2) × 5 = 16 × 5 = <b>80</b>.</p></details>`],
+   ["Problemas: qual conta usar?",`<div class="tbl"><table><tr><th>A pergunta fala em…</th><th>Conta</th></tr>
+     <tr><td>juntar, ganhar, a mais, total</td><td><b>somar</b></td></tr>
+     <tr><td>tirar, perder, gastar, quanto falta, diferença, troco</td><td><b>subtrair</b></td></tr>
+     <tr><td>vezes, grupos iguais, cada um tem, dobro, triplo</td><td><b>multiplicar</b></td></tr>
+     <tr><td>repartir igualmente, quantas vezes cabe, metade</td><td><b>dividir</b></td></tr></table></div>
+    <div class="ex"><b>Problema de duas etapas:</b> Alice comprou 3 cadernos de R$ 12 e uma mochila de R$ 85. Pagou com R$ 150. Qual o troco?<br>1º: 3 × 12 = 36 · 2º: 36 + 85 = 121 · 3º: 150 − 121 = <b>R$ 29</b></div>
+    <div class="ex">Um teatro tem 18 fileiras com 24 cadeiras. Fileiras iguais → multiplicar: 18 × 24 = <b>432 lugares</b></div>
+    <div class="box tip"><span class="lbl">Sempre confira</span><p>O resultado faz sentido? Troco não pode ser maior que o dinheiro dado; uma parte não pode ser maior que o total.</p></div>
+    <details class="try"><summary>Tente você: quanto é o dobro de 125, menos 50?</summary><p>2 × 125 = 250 → 250 − 50 = <b>200</b>.</p></details>`]]},
+  {id:"geometria",cap:"Cap. 3",t:"Elementos da geometria: ponto, reta e ângulos",q:"mat/geometria",steps:[
+   ["Ponto, reta e plano",`<p class="muted">Depende de: observar as formas do dia a dia.</p>
+    <p>A geometria começa com três ideias:</p>
+    <ul><li><b>Ponto:</b> uma marquinha que indica um lugar. Não tem tamanho. Usamos letra <b>maiúscula</b>: A, B, P.</li>
+     <li><b>Reta:</b> uma linha <b>reta</b> que não tem começo nem fim: segue sem parar para os dois lados. Usamos letra <b>minúscula</b> (r, s) ou dois pontos dela (reta AB).</li>
+     <li><b>Plano:</b> uma superfície lisa e reta que se estende sem fim para todos os lados, como o tampo de uma mesa que nunca acabasse.</li></ul>
+    <div class="box tip"><span class="lbl">No dia a dia</span><p>Ponto: uma estrela no céu, o pingo do i. Reta: um fio bem esticado (imagine que ele não acaba). Plano: o chão, uma parede, a água de um lago calmo.</p></div>
+    <p>Por dois pontos diferentes passa <b>uma única reta</b>.</p>
+    <details class="try"><summary>Tente você: a ponta de um lápis lembra o quê? E o chão da sala?</summary><p>A ponta do lápis lembra um <b>ponto</b>. O chão lembra um <b>plano</b>.</p></details>`],
+   ["Semirreta e segmento de reta",`<p>Um ponto marcado numa reta divide a reta em duas <b>semirretas</b>. Um pedaço da reta entre dois pontos é um <b>segmento de reta</b>.</p>${GEO_LINHAS_SVG}
+    <div class="tbl"><table><tr><th>Figura</th><th>Começo e fim</th></tr>
+     <tr><td><b>Reta</b></td><td>não tem começo nem fim</td></tr>
+     <tr><td><b>Semirreta</b></td><td>tem começo (a <b>origem</b>), mas não tem fim</td></tr>
+     <tr><td><b>Segmento</b></td><td>tem começo e fim (as <b>extremidades</b>): por isso dá para medir com a régua</td></tr></table></div>
+    <p>O <b>ponto médio</b> divide o segmento em duas partes iguais. Segmentos com a mesma medida são <b>congruentes</b>.</p>
+    <details class="try"><summary>Tente você: um raio de luz que sai de uma lanterna e segue sem fim parece o quê? E a borda de uma folha?</summary><p>O raio de luz parece uma <b>semirreta</b> (tem começo na lanterna). A borda da folha é um <b>segmento</b> (tem começo e fim).</p></details>`],
+   ["Paralelas, concorrentes e perpendiculares",`<p>Duas retas no mesmo plano podem ser:</p>${GEO_RETAS_SVG}
+    <ul><li><b>Concorrentes:</b> se cruzam em <b>um ponto</b>.</li>
+     <li><b>Paralelas:</b> <b>nunca</b> se cruzam e ficam sempre à mesma distância. Ex.: trilhos do trem, linhas do caderno.</li>
+     <li><b>Perpendiculares:</b> se cruzam formando <b>ângulos retos</b> (90°), como o sinal +. Ex.: as bordas de uma folha, a esquina de duas ruas retas.</li></ul>
+    <div class="box tip"><span class="lbl">Para lembrar</span><p>Toda perpendicular é concorrente (elas se cruzam). Mas só é perpendicular se o cruzamento formar o "cantinho do quadrado".</p></div>
+    <details class="try"><summary>Tente você: as margens de uma rua reta são paralelas ou perpendiculares? E os ponteiros do relógio às 3 h?</summary><p>As margens da rua são <b>paralelas</b>. Às 3 h os ponteiros formam 90°: são <b>perpendiculares</b>.</p></details>`],
+   ["O que é ângulo",`<p><b>Ângulo</b> é a abertura entre duas semirretas que saem do <b>mesmo ponto</b>. As semirretas são os <b>lados</b> e o ponto de onde elas saem é o <b>vértice</b>.</p>
+    <p>Medimos ângulos em <b>graus (°)</b>, com o <b>transferidor</b>. O comprimento dos lados não importa, só a <b>abertura</b>.</p>
+    <div class="tbl"><table><tr><th>Giro</th><th>Ângulo</th></tr>
+     <tr><td>uma volta inteira</td><td><b>360°</b></td></tr><tr><td>meia volta</td><td><b>180°</b></td></tr><tr><td>um quarto de volta</td><td><b>90°</b></td></tr></table></div>
+    <div class="box tip"><span class="lbl">O relógio ajuda</span><p>De um número ao seguinte no relógio são <b>30°</b> (360° ÷ 12). Às 3 h os ponteiros formam 90°; às 6 h, 180°; às 2 h, 60°.</p></div>
+    <details class="try"><summary>Tente você: quantos graus tem meia volta? E qual o ângulo entre os ponteiros às 4 h?</summary><p>Meia volta = <b>180°</b>. Às 4 h: 4 × 30° = <b>120°</b>.</p></details>`],
+   ["Tipos de ângulo",`<p>Comparando com o ângulo reto (90°):</p>${GEO_ANGULOS_SVG}
+    <div class="tbl"><table><tr><th>Nome</th><th>Medida</th></tr>
+     <tr><td><b>Agudo</b></td><td>menor que 90° (mais fechado)</td></tr>
+     <tr><td><b>Reto</b></td><td>exatamente 90° (o "cantinho do quadrado", marcado com um quadradinho)</td></tr>
+     <tr><td><b>Obtuso</b></td><td>maior que 90° e menor que 180° (mais aberto)</td></tr>
+     <tr><td><b>Raso</b></td><td>exatamente 180° (os lados formam uma linha reta)</td></tr></table></div>
+    <p>Também existem o ângulo <b>nulo</b> (0°) e o de <b>uma volta</b> (360°).</p>
+    <div class="box warn"><span class="lbl">Erro comum</span><p>Achar que o ângulo é maior porque os lados foram desenhados compridos. Lado comprido ou curto não muda a abertura.</p></div>
+    <details class="try"><summary>Tente você: classifique 35°, 90°, 120° e 180°.</summary><p>35°: <b>agudo</b>. 90°: <b>reto</b>. 120°: <b>obtuso</b>. 180°: <b>raso</b>.</p></details>`],
+   ["Medindo com o transferidor",`<ol><li>Coloque o <b>centro</b> do transferidor (a marquinha do meio) bem no <b>vértice</b>.</li>
+     <li>Deixe a linha do <b>0°</b> em cima de um dos lados do ângulo.</li>
+     <li>Siga a escala que <b>começa no 0</b> desse lado até o outro lado do ângulo e leia o número.</li></ol>
+    <div class="box warn"><span class="lbl">O transferidor tem duas escalas</span><p>Uma vai de 0 a 180 da direita para a esquerda; a outra, ao contrário. Se o ângulo é agudo e você leu 120°, leu a escala errada: o certo é 60°.</p></div>
+    <div class="box tip"><span class="lbl">Confira de olho</span><p>Antes de medir, compare com o cantinho do quadrado. Mais fechado? A medida tem que dar menos que 90°. Mais aberto? Mais que 90°.</p></div>
+    <details class="try"><summary>Tente você: ao medir um ângulo agudo, as duas escalas mostravam 50 e 130. Quanto ele mede?</summary><p>É agudo, então é menor que 90°: <b>50°</b>.</p></details>`]]},
+  {id:"poligonos",cap:"Cap. 4",t:"Polígonos, triângulos e quadriláteros",q:"mat/poligonos",steps:[
+   ["O que é polígono",`<p class="muted">Depende de: segmento de reta e ângulos (cap. 3).</p>
+    <p><b>Polígono</b> é uma figura plana <b>fechada</b>, formada só por <b>segmentos de reta</b> que não se cruzam.</p>${POLIGONOS_SVG}
+    <p><b>Elementos:</b> os <b>lados</b> (os segmentos), os <b>vértices</b> (os cantos, onde dois lados se encontram) e os <b>ângulos internos</b>. Num polígono, lados, vértices e ângulos são <b>sempre em mesmo número</b>.</p>
+    <p><b>Diagonal</b> é o segmento que liga dois vértices que <b>não</b> são vizinhos. O triângulo não tem diagonal; o quadrilátero tem 2.</p>
+    <details class="try"><summary>Tente você: um polígono tem 7 vértices. Quantos lados ele tem?</summary><p><b>7 lados</b>: lados e vértices são sempre em mesmo número.</p></details>`],
+   ["Nomes dos polígonos",`<p>O nome vem do número de lados:</p>
+    <div class="tbl"><table><tr><th>Lados</th><th>Nome</th></tr>
+     <tr><td>3</td><td><b>triângulo</b></td></tr><tr><td>4</td><td><b>quadrilátero</b></td></tr><tr><td>5</td><td><b>pentágono</b></td></tr>
+     <tr><td>6</td><td><b>hexágono</b></td></tr><tr><td>7</td><td>heptágono</td></tr><tr><td>8</td><td><b>octógono</b></td></tr>
+     <tr><td>9</td><td>eneágono</td></tr><tr><td>10</td><td><b>decágono</b></td></tr><tr><td>12</td><td>dodecágono</td></tr></table></div>
+    <div class="box tip"><span class="lbl">Para decorar</span><p><b>Penta</b> = 5 (pentacampeão). <b>Hexa</b> = 6 (hexacampeão). <b>Octo</b> = 8 (o polvo, em inglês <i>octopus</i>, tem 8 braços). <b>Deca</b> = 10 (década).</p></div>
+    <p><b>Polígono regular</b> tem <b>todos os lados iguais</b> e <b>todos os ângulos iguais</b>. Ex.: o quadrado, o triângulo equilátero e a placa de PARE (octógono regular).</p>
+    <details class="try"><summary>Tente você: cada casinha de um favo de mel tem a forma de que polígono?</summary><p>De um <b>hexágono</b> (6 lados).</p></details>`],
+   ["Triângulos: pelos lados",`<p>O triângulo tem 3 lados, 3 vértices e 3 ângulos. Pelos <b>lados</b>, ele pode ser:</p>${TRIANGULOS_SVG}
+    <ul><li><b>Equilátero:</b> os <b>3 lados iguais</b>.</li><li><b>Isósceles:</b> <b>2 lados iguais</b>.</li><li><b>Escaleno:</b> os <b>3 lados diferentes</b>.</li></ul>
+    <p>Os tracinhos no desenho marcam os lados de mesma medida.</p>
+    <div class="box tip"><span class="lbl">Para lembrar</span><p><b>Equi</b>látero: "equi" quer dizer igual, como em equilíbrio. Todos iguais.</p></div>
+    <details class="try"><summary>Tente você: um triângulo tem lados de 5 cm, 5 cm e 8 cm. Qual é o tipo?</summary><p>Dois lados iguais: <b>isósceles</b>.</p></details>`],
+   ["Triângulos: pelos ângulos",`<p>Pelos <b>ângulos</b>, o triângulo pode ser:</p>
+    <ul><li><b>Acutângulo:</b> os 3 ângulos são <b>agudos</b> (menores que 90°).</li>
+     <li><b>Retângulo:</b> tem <b>1 ângulo reto</b> (90°), como o esquadro.</li>
+     <li><b>Obtusângulo:</b> tem <b>1 ângulo obtuso</b> (maior que 90°).</li></ul>
+    <div class="box tip"><span class="lbl">Fato importante</span><p>Somando os 3 ângulos de <b>qualquer</b> triângulo, dá sempre <b>180°</b>. Por isso um triângulo não pode ter dois ângulos retos: 90° + 90° já dá 180°.</p></div>
+    <div class="ex">Ângulos de 90° e 35° → o terceiro mede 180° − 90° − 35° = <b>55°</b></div>
+    <details class="try"><summary>Tente você: um triângulo tem ângulos de 50°, 60° e 70°. Como ele se chama?</summary><p>Os três são agudos: <b>acutângulo</b>. (Confere: 50 + 60 + 70 = 180.)</p></details>`],
+   ["Quadriláteros",`<p>Quadrilátero é o polígono de <b>4 lados</b>. Os principais:</p>${QUADRILATEROS_SVG}
+    <div class="tbl"><table><tr><th>Nome</th><th>Como é</th></tr>
+     <tr><td><b>Quadrado</b></td><td>4 lados iguais e 4 ângulos retos</td></tr>
+     <tr><td><b>Retângulo</b></td><td>4 ângulos retos; lados opostos iguais</td></tr>
+     <tr><td><b>Losango</b></td><td>4 lados iguais (os ângulos não precisam ser retos)</td></tr>
+     <tr><td><b>Paralelogramo</b></td><td>2 pares de lados paralelos</td></tr>
+     <tr><td><b>Trapézio</b></td><td>só 1 par de lados paralelos (as bases)</td></tr></table></div>
+    <p>Retângulo, losango e quadrado também são paralelogramos. O <b>quadrado</b> é especial: é retângulo e losango ao mesmo tempo.</p>
+    <div class="box warn"><span class="lbl">Erro comum</span><p>Dizer que o quadrado "não é retângulo". Ele é: tem os 4 ângulos retos. Só que, além disso, tem os 4 lados iguais.</p></div>
+    <details class="try"><summary>Tente você: um quadrilátero tem os 4 lados iguais, mas nenhum ângulo reto. Qual é?</summary><p>Um <b>losango</b>.</p></details>`],
+   ["Lados paralelos e perpendiculares",`<p>As retas do capítulo 3 aparecem nos lados dos polígonos:</p>
+    <ul><li>No <b>retângulo</b>, os lados opostos são <b>paralelos</b> e os lados vizinhos são <b>perpendiculares</b> (formam 90°).</li>
+     <li>No <b>trapézio</b>, só um par de lados é paralelo.</li>
+     <li>No <b>triângulo retângulo</b>, os dois lados do ângulo reto são perpendiculares.</li></ul>
+    <p>O contorno dos polígonos (o <b>perímetro</b>) e o espaço de dentro (a <b>área</b>) ficam para a próxima lição.</p>
+    <details class="try"><summary>Tente você: uma folha de caderno tem quantos pares de lados paralelos?</summary><p>A folha é um retângulo: <b>2 pares</b> de lados paralelos.</p></details>`]]},
+  {id:"areas",cap:"Cap. 4",t:"Comprimento, perímetro e área",q:"mat/areas",steps:[
+   ["Medidas de comprimento",`<p class="muted">Depende de: multiplicar e dividir por 10, 100 e 1 000.</p>
+    <p>A unidade principal de comprimento é o <b>metro (m)</b>. Para distâncias grandes usamos o <b>quilômetro (km)</b>; para coisas pequenas, o <b>centímetro (cm)</b> e o <b>milímetro (mm)</b>.</p>
+    <div class="tbl"><table><tr><th>Igualdade</th><th>Para lembrar</th></tr>
+     <tr><td>1 km = <b>1 000 m</b></td><td>"quilo" = mil</td></tr><tr><td>1 m = <b>100 cm</b></td><td>"centi" = centésimo</td></tr>
+     <tr><td>1 cm = <b>10 mm</b></td><td>os tracinhos da régua</td></tr><tr><td>1 m = <b>1 000 mm</b></td><td>"mili" = milésimo</td></tr></table></div>
+    <p>A escada completa: <b>km · hm · dam · m · dm · cm · mm</b>. Cada degrau para a direita é <b>× 10</b>; para a esquerda, <b>÷ 10</b>.</p>
+    <div class="ex">3 km = 3 × 1 000 = <b>3 000 m</b><br>2,5 m = 2,5 × 100 = <b>250 cm</b><br>450 cm = 450 ÷ 100 = <b>4,5 m</b><br>80 mm = 80 ÷ 10 = <b>8 cm</b></div>
+    <div class="box tip"><span class="lbl">Regra de ouro</span><p>De unidade <b>maior</b> para <b>menor</b>, o número aumenta: <b>multiplica</b>. De <b>menor</b> para <b>maior</b>, o número diminui: <b>divide</b>.</p></div>
+    <details class="try"><summary>Tente você: 4 m são quantos cm? E 2 500 m são quantos km?</summary><p>4 × 100 = <b>400 cm</b>. 2 500 ÷ 1 000 = <b>2,5 km</b>.</p></details>`],
+   ["Perímetro",`<p><b>Perímetro</b> é a medida do <b>contorno</b> da figura: <b>some todos os lados</b>.</p>
+    <div class="ex">Triângulo de lados 5 cm, 7 cm e 9 cm → 5 + 7 + 9 = <b>21 cm</b></div>
+    <div class="ex">Quadrado de lado 6 m → 6 + 6 + 6 + 6 = 4 × 6 = <b>24 m</b></div>
+    <div class="ex">Retângulo de 8 m por 3 m → 8 + 3 + 8 + 3 = <b>22 m</b></div>
+    <p>Serve para saber quanto de <b>cerca</b>, <b>rodapé</b>, <b>moldura</b> ou <b>fita</b> é preciso para dar a volta.</p>
+    <div class="box warn"><span class="lbl">Erro comum</span><p>No retângulo, somar só dois lados (8 + 3 = 11). O contorno tem 4 lados: dois de 8 e dois de 3.</p></div>
+    <details class="try"><summary>Tente você: um terreno de 20 m por 15 m. Quantos metros de cerca para dar uma volta?</summary><p>20 + 15 + 20 + 15 = <b>70 m</b>.</p></details>`],
+   ["Medidas de superfície (área)",`<p><b>Área</b> é a medida da <b>superfície</b>, o espaço de dentro da figura. Medimos contando quantos <b>quadradinhos</b> cabem nela.</p>${AREA_SVG}
+    <p>Se cada quadradinho tem 1 cm de lado, ele tem <b>1 cm²</b> (um centímetro quadrado). Esse retângulo tem <b>15 cm²</b>.</p>
+    <div class="tbl"><table><tr><th>Unidade</th><th>Usada para</th></tr>
+     <tr><td><b>cm²</b></td><td>caderno, figurinha, azulejo</td></tr><tr><td><b>m²</b></td><td>quarto, casa, terreno</td></tr><tr><td><b>km²</b></td><td>bairro, cidade, país</td></tr></table></div>
+    <div class="box warn"><span class="lbl">Cuidado</span><p>1 m = 100 cm, mas <b>1 m² = 10 000 cm²</b>: o quadrado de 1 m de lado tem 100 fileiras de 100 quadradinhos de 1 cm². Na área, cada degrau da escada vale <b>× 100</b>.</p></div>
+    <details class="try"><summary>Tente você: um tapete tem 2 m por 3 m. Qual é a área?</summary><p>2 × 3 = <b>6 m²</b>.</p></details>`],
+   ["Área do retângulo e do quadrado",`<p>Não precisa contar quadradinho por quadradinho: multiplique.</p>
+    <div class="ex"><b>Retângulo:</b> área = comprimento × largura<br><b>Quadrado:</b> área = lado × lado</div>
+    <div class="ex">Quarto de 4 m por 3 m → 4 × 3 = <b>12 m²</b><br>Azulejo quadrado de 15 cm de lado → 15 × 15 = <b>225 cm²</b></div>
+    <div class="ex"><b>Ao contrário:</b> um retângulo tem 40 m² e 8 m de comprimento. A largura é 40 ÷ 8 = <b>5 m</b>.</div>
+    <details class="try"><summary>Tente você: quantos pisos de 1 m² cobrem uma sala de 6 m por 5 m?</summary><p>6 × 5 = 30 m² → <b>30 pisos</b>.</p></details>`],
+   ["Área do paralelogramo e do triângulo",`<p><b>Paralelogramo:</b> cortando um triângulo de um lado e encaixando no outro, ele vira um retângulo. Por isso:</p>
+    <div class="ex">área do paralelogramo = <b>base × altura</b></div>
+    <p><b>Triângulo:</b> todo triângulo é a <b>metade</b> de um retângulo com a mesma base e a mesma altura:</p>${TRI_AREA_SVG}
+    <div class="ex">área do triângulo = <b>(base × altura) ÷ 2</b><br>Base 10 cm e altura 6 cm → 10 × 6 = 60 → 60 ÷ 2 = <b>30 cm²</b></div>
+    <div class="box warn"><span class="lbl">Erro comum</span><p>Esquecer de dividir por 2 no triângulo. E a altura é a distância "em pé" até a base, formando 90° com ela, não o lado inclinado.</p></div>
+    <details class="try"><summary>Tente você: paralelogramo de base 9 m e altura 4 m. E um triângulo com a mesma base e altura?</summary><p>Paralelogramo: 9 × 4 = <b>36 m²</b>. Triângulo: 36 ÷ 2 = <b>18 m²</b>.</p></details>`],
+   ["Figuras compostas e problemas",`<p>Figura em forma de L ou de casinha? <b>Divida em partes</b> que você conhece, calcule a área de cada uma e some.</p>
+    <div class="ex">Casinha: um quadrado de 6 m de lado com um telhado triangular de base 6 m e altura 4 m<br>Quadrado: 6 × 6 = 36 · Triângulo: 6 × 4 ÷ 2 = 12 · Total: <b>48 m²</b></div>
+    <div class="tbl"><table><tr><th>A pergunta fala em…</th><th>Calcule</th></tr>
+     <tr><td>cerca, rodapé, moldura, contorno, dar a volta</td><td><b>perímetro</b> (soma dos lados)</td></tr>
+     <tr><td>piso, azulejo, tinta, grama, tapete, cobrir</td><td><b>área</b> (comprimento × largura)</td></tr></table></div>
+    <div class="box warn"><span class="lbl">Não confunda</span><p>Perímetro se mede em <b>m</b> ou <b>cm</b>. Área se mede em <b>m²</b> ou <b>cm²</b>. Um quadrado de lado 4 cm tem perímetro 16 cm e área 16 cm²: o número é igual, mas são medidas diferentes.</p></div>
+    <details class="try"><summary>Tente você: jardim de 10 m por 7 m. Quantos metros de cerca? E quantos m² de grama?</summary><p>Cerca (perímetro): 10 + 7 + 10 + 7 = <b>34 m</b>. Grama (área): 10 × 7 = <b>70 m²</b>.</p></details>`]]},
+  {id:"multiplos",cap:"Cap. 5",t:"Múltiplos e divisores",q:"mat/multiplos",steps:[
+   ["Múltiplos",`<p class="muted">Depende de: tabuada e divisão.</p>
+    <p>Os <b>múltiplos</b> de um número são os resultados da tabuada dele, começando do zero e sem fim:</p>
+    <div class="ex">M(4) = 0, 4, 8, 12, 16, 20, 24, …<br>M(7) = 0, 7, 14, 21, 28, 35, …</div>
+    <ul><li>O <b>zero</b> é múltiplo de todos os números (4 × 0 = 0).</li><li>Todo número é múltiplo dele mesmo (7 × 1 = 7).</li><li>Os múltiplos <b>nunca acabam</b>.</li></ul>
+    <div class="box tip"><span class="lbl">Como saber se é múltiplo</span><p>Divida. Se a divisão for <b>exata</b> (resto 0), é múltiplo. 36 é múltiplo de 4? 36 ÷ 4 = 9, resto 0 → <b>sim</b>. 30 é múltiplo de 4? 30 ÷ 4 = 7, resto 2 → <b>não</b>.</p></div>
+    <details class="try"><summary>Tente você: escreva os múltiplos de 6 entre 20 e 40.</summary><p><b>24, 30 e 36</b>.</p></details>`],
+   ["Divisores",`<p>Os <b>divisores</b> de um número são os números que o dividem <b>sem deixar resto</b>.</p>
+    <div class="ex">D(12) = 1, 2, 3, 4, 6, 12<br>D(18) = 1, 2, 3, 6, 9, 18<br>D(7) = 1, 7</div>
+    <p><b>Truque dos pares:</b> procure as multiplicações que dão o número. Cada uma dá dois divisores.</p>
+    <div class="ex">20 = 1 × 20 = 2 × 10 = 4 × 5 → D(20) = 1, 2, 4, 5, 10, 20</div>
+    <ul><li>O <b>1</b> é divisor de todos os números.</li><li>Todo número é divisor dele mesmo.</li><li>Os divisores <b>acabam</b>: nenhum é maior que o próprio número.</li></ul>
+    <div class="box tip"><span class="lbl">Múltiplo e divisor andam juntos</span><p>Se 24 é múltiplo de 6, então 6 é divisor de 24. Também dizemos que 24 é <b>divisível</b> por 6.</p></div>
+    <details class="try"><summary>Tente você: quais são os divisores de 16?</summary><p>1 × 16, 2 × 8, 4 × 4 → <b>1, 2, 4, 8 e 16</b>.</p></details>`],
+   ["Critérios de divisibilidade",`<p>Dá para saber se a divisão é exata <b>sem fazer a conta</b>:</p>
+    <div class="tbl"><table><tr><th>Divisível por</th><th>Quando</th></tr>
+     <tr><td><b>2</b></td><td>é <b>par</b> (termina em 0, 2, 4, 6 ou 8)</td></tr>
+     <tr><td><b>3</b></td><td>a <b>soma dos algarismos</b> é da tabuada do 3</td></tr>
+     <tr><td><b>4</b></td><td>os <b>dois últimos algarismos</b> formam um número divisível por 4 (ou são 00)</td></tr>
+     <tr><td><b>5</b></td><td>termina em <b>0 ou 5</b></td></tr>
+     <tr><td><b>6</b></td><td>é divisível por <b>2 e por 3</b> ao mesmo tempo</td></tr>
+     <tr><td><b>9</b></td><td>a <b>soma dos algarismos</b> é da tabuada do 9</td></tr>
+     <tr><td><b>10</b></td><td>termina em <b>0</b></td></tr></table></div>
+    <div class="ex">471 → 4 + 7 + 1 = 12 → é da tabuada do 3 → <b>471 é divisível por 3</b><br>738 → 7 + 3 + 8 = 18 → divisível por 9 (e por 3); é par → também por 2 e por 6<br>316 → os dois últimos formam 16, e 16 ÷ 4 = 4 → <b>divisível por 4</b></div>
+    <details class="try"><summary>Tente você: 1 035 é divisível por 2? Por 3? Por 5? Por 9?</summary><p>Por 2, <b>não</b> (é ímpar). 1 + 0 + 3 + 5 = 9 → por 3, <b>sim</b>, e por 9, <b>sim</b>. Termina em 5 → por 5, <b>sim</b>.</p></details>`],
+   ["Números primos e compostos",`<p>Um número é <b>primo</b> quando tem <b>exatamente dois divisores</b>: o 1 e ele mesmo. Quando tem <b>mais de dois</b>, é <b>composto</b>.</p>
+    <div class="ex">7 → divisores 1 e 7 → <b>primo</b><br>9 → divisores 1, 3 e 9 → <b>composto</b><br>2 → divisores 1 e 2 → <b>primo</b> (o único primo par!)</div>
+    <p>Os primos até 50: <b>2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47</b>.</p>
+    <div class="box warn"><span class="lbl">Pegadinhas</span><p>O <b>1</b> não é primo nem composto (só tem um divisor). E nem todo ímpar é primo: 9, 15, 21, 25, 27 e 33 são compostos.</p></div>
+    <p><b>Decompor em fatores primos</b> é escrever o número como multiplicação só de primos. Divida sempre pelo menor primo possível:</p>
+    <div class="ex">60 ÷ 2 = 30 · 30 ÷ 2 = 15 · 15 ÷ 3 = 5 · 5 ÷ 5 = 1<br>60 = <b>2 × 2 × 3 × 5</b> = 2² × 3 × 5</div>
+    <details class="try"><summary>Tente você: 21 e 23 são primos?</summary><p>21 = 3 × 7 → <b>composto</b>. 23 só é dividido por 1 e por 23 → <b>primo</b>.</p></details>`],
+   ["Múltiplos comuns e divisores comuns",`<p>Às vezes precisamos de um número que seja múltiplo de <b>dois números ao mesmo tempo</b>. Liste os múltiplos e procure o primeiro repetido (sem contar o zero):</p>
+    <div class="ex">M(4): 4, 8, <b>12</b>, 16, 20, <b>24</b>…<br>M(6): 6, <b>12</b>, 18, <b>24</b>…<br>Múltiplos comuns: 12, 24, 36… O menor é <b>12</b> (o <b>mmc</b>, mínimo múltiplo comum).</div>
+    <p>Do mesmo jeito, os <b>divisores comuns</b> de 12 e 18 são 1, 2, 3 e 6. O maior é <b>6</b> (o <b>mdc</b>, máximo divisor comum).</p>
+    <div class="box tip"><span class="lbl">Para que serve</span><p><b>mmc:</b> quando duas coisas se repetem e queremos saber quando coincidem (dois ônibus, dois remédios) e para somar frações. <b>mdc:</b> para repartir em grupos iguais do maior tamanho possível e para simplificar frações.</p></div>
+    <div class="ex">Um ônibus passa a cada 4 min e outro a cada 6 min. Passaram juntos agora. Vão passar juntos de novo daqui a <b>12 min</b>.</div>
+    <details class="try"><summary>Tente você: qual o menor múltiplo comum de 3 e 5? E o maior divisor comum de 8 e 12?</summary><p>M(3): 3, 6, 9, 12, 15… e M(5): 5, 10, 15… → <b>15</b>. D(8) = 1, 2, 4, 8 e D(12) = 1, 2, 3, 4, 6, 12 → <b>4</b>.</p></details>`],
+   ["Problemas",`<p>Como saber se o problema é de <b>múltiplo</b> ou de <b>divisor</b>?</p>
+    <ul><li><b>Divisor:</b> repartir em grupos iguais, sem sobrar. "De que jeitos posso formar grupos iguais com 24 alunos?" → divisores de 24.</li>
+     <li><b>Múltiplo:</b> coisas que se repetem de tanto em tanto. "Um remédio a cada 8 horas: em que horários?" → múltiplos de 8.</li></ul>
+    <div class="ex">24 alunos em grupos iguais: grupos de 1, 2, 3, 4, 6, 8, 12 ou 24 alunos (os divisores de 24). Grupos de 5 não dá: 24 ÷ 5 deixa resto.</div>
+    <div class="ex">Remédio de 8 em 8 horas, começando à 0 h: 0 h, 8 h e 16 h (e de novo 0 h no dia seguinte).</div>
+    <details class="try"><summary>Tente você: 30 balas em saquinhos iguais, sem sobrar, com mais de 1 bala por saquinho. Quantas balas pode ter cada saquinho?</summary><p>Os divisores de 30, menos o 1: <b>2, 3, 5, 6, 10, 15 ou 30</b>.</p></details>`]]},
+  {id:"fracoes",cap:"Cap. 6",t:"Frações",q:"mat/fracoes",steps:[
+   ["O que é fração",`<p class="muted">Depende de: divisão e multiplicação.</p>
+    <p><b>Fração</b> representa partes de um inteiro que foi dividido em <b>partes iguais</b>.</p>${FRACAO_SVG}
+    <div class="ex">3/4: o inteiro foi dividido em <b>4</b> partes iguais (o <b>denominador</b>, embaixo) e pegamos <b>3</b> delas (o <b>numerador</b>, em cima).</div>
+    <div class="tbl"><table><tr><th>Fração</th><th>Como se lê</th></tr>
+     <tr><td>1/2 · 1/3 · 1/4</td><td>um meio · um terço · um quarto</td></tr><tr><td>2/5 · 5/6 · 3/7</td><td>dois quintos · cinco sextos · três sétimos</td></tr>
+     <tr><td>7/8 · 4/9 · 3/10</td><td>sete oitavos · quatro nonos · três décimos</td></tr><tr><td>5/12 · 1/100</td><td>cinco doze avos · um centésimo</td></tr></table></div>
+    <div class="box tip"><span class="lbl">"Avos"</span><p>Com denominador maior que 10 (menos 100, 1 000…), leia o número e acrescente "avos": 3/15 = três quinze avos.</p></div>
+    <details class="try"><summary>Tente você: uma pizza cortada em 8 pedaços iguais, e Alice comeu 3. Que fração ela comeu? E que fração sobrou?</summary><p>Comeu <b>3/8</b> (três oitavos). Sobraram 5 pedaços: <b>5/8</b>.</p></details>`],
+   ["Fração de uma quantidade",`<p>Para achar uma fração de um número: <b>divida pelo denominador</b> (de baixo) e <b>multiplique pelo numerador</b> (de cima).</p>
+    <div class="ex">3/4 de 20 → 20 ÷ 4 = 5 (um quarto) → 5 × 3 = <b>15</b></div>
+    <div class="ex">2/5 de R$ 30 → 30 ÷ 5 = 6 → 6 × 2 = <b>R$ 12</b></div>
+    <div class="ex">1/3 de 1 hora → 60 ÷ 3 = <b>20 minutos</b></div>
+    <p>A fração também é uma <b>divisão</b>: 3/4 = 3 ÷ 4. Por isso 8/2 = 8 ÷ 2 = 4.</p>
+    <details class="try"><summary>Tente você: uma turma tem 28 alunos e 3/7 são meninos. Quantos meninos?</summary><p>28 ÷ 7 = 4 → 4 × 3 = <b>12 meninos</b>.</p></details>`],
+   ["Própria, imprópria e aparente",`<div class="tbl"><table><tr><th>Tipo</th><th>Como é</th></tr>
+     <tr><td><b>Própria</b></td><td>numerador <b>menor</b> que o denominador. Vale menos que 1 inteiro. Ex.: 3/5, 1/4</td></tr>
+     <tr><td><b>Imprópria</b></td><td>numerador <b>maior ou igual</b> ao denominador. Vale 1 inteiro ou mais. Ex.: 7/4, 5/3</td></tr>
+     <tr><td><b>Aparente</b></td><td>numerador é <b>múltiplo</b> do denominador: é um número inteiro "disfarçado". Ex.: 8/4 = 2, 6/6 = 1</td></tr></table></div>
+    <p>Toda fração aparente também é imprópria: 12/4 vale 3 inteiros.</p>
+    <p><b>Número misto:</b> 7/4 = 4/4 + 3/4 = 1 inteiro e 3/4. Escrevemos <b>1 3/4</b>. É só dividir: 7 ÷ 4 = 1, resto 3.</p>
+    <details class="try"><summary>Tente você: classifique 2/9, 9/2 e 18/9.</summary><p>2/9: <b>própria</b>. 9/2: <b>imprópria</b> (4 inteiros e 1/2). 18/9: <b>aparente</b> (= 2).</p></details>`],
+   ["Frações equivalentes",`<p>Frações <b>equivalentes</b> representam a <b>mesma quantidade</b>, escritas de jeitos diferentes.</p>${FRAC_EQ_SVG}
+    <p>Para achar uma equivalente, <b>multiplique</b> (ou <b>divida</b>) o numerador e o denominador <b>pelo mesmo número</b>.</p>
+    <div class="ex">1/2 = 2/4 = 3/6 = 4/8 = 5/10 (multiplicando em cima e embaixo por 2, 3, 4 e 5)</div>
+    <p><b>Simplificar</b> é dividir os dois pelo mesmo número até não dar mais:</p>
+    <div class="ex">12/18 → ÷ 2 → 6/9 → ÷ 3 → <b>2/3</b> (irredutível: não simplifica mais)</div>
+    <div class="box warn"><span class="lbl">Erro comum</span><p>Somar o mesmo número em cima e embaixo. 1/2 e 2/3 <b>não</b> são equivalentes (só somou 1 nos dois).</p></div>
+    <details class="try"><summary>Tente você: complete 3/5 = ?/20 e simplifique 10/15.</summary><p>5 × 4 = 20, então 3 × 4 = <b>12</b>: 3/5 = 12/20. 10/15 ÷ 5 = <b>2/3</b>.</p></details>`],
+   ["Comparar frações",`<ul><li><b>Mesmo denominador:</b> ganha o <b>maior numerador</b>. 5/8 > 3/8.</li>
+     <li><b>Mesmo numerador:</b> ganha o <b>menor denominador</b> (o inteiro foi dividido em menos partes, então cada parte é maior). 1/3 > 1/5.</li>
+     <li><b>Tudo diferente:</b> troque por frações equivalentes com o <b>mesmo denominador</b>.</li></ul>
+    <div class="ex">2/3 ou 3/4? → múltiplo comum de 3 e 4: 12 → 2/3 = 8/12 e 3/4 = 9/12 → <b>3/4 é maior</b></div>
+    <div class="box warn"><span class="lbl">Erro comum</span><p>Achar que 1/8 é maior que 1/4 "porque 8 é maior que 4". Pense na pizza: dividida em 8, cada pedaço é <b>menor</b> do que dividida em 4.</p></div>
+    <details class="try"><summary>Tente você: qual é maior, 2/5 ou 3/10?</summary><p>2/5 = 4/10, e 4/10 > 3/10 → <b>2/5 é maior</b>.</p></details>`],
+   ["Somar e subtrair frações",`<p><b>Mesmo denominador:</b> some (ou subtraia) os numeradores e <b>conserve o denominador</b>.</p>
+    <div class="ex">2/7 + 3/7 = <b>5/7</b> · 5/9 − 1/9 = <b>4/9</b></div>
+    <p><b>Denominadores diferentes:</b> primeiro troque por frações equivalentes com o <b>mesmo denominador</b> (um múltiplo comum). Depois some.</p>
+    <div class="ex">1/2 + 1/4 → 2/4 + 1/4 = <b>3/4</b><br>1/3 + 1/4 → 4/12 + 3/12 = <b>7/12</b><br>5/6 − 1/2 → 5/6 − 3/6 = 2/6 = <b>1/3</b></div>
+    <div class="box warn"><span class="lbl">O erro mais comum da prova</span><p>Somar em cima e embaixo: 1/2 + 1/4 = 2/6 está <b>errado</b>. O denominador diz o <b>tamanho</b> do pedaço; ele não se soma.</p></div>
+    <details class="try"><summary>Tente você: 3/8 + 1/8 e 2/3 − 1/6.</summary><p>3/8 + 1/8 = 4/8 = <b>1/2</b>. 2/3 − 1/6 = 4/6 − 1/6 = 3/6 = <b>1/2</b>.</p></details>`],
+   ["Problemas com frações",`<ol><li><b>Qual é o inteiro?</b> (a pizza, o dinheiro, a turma, o tanque)</li><li><b>O que a pergunta quer?</b> Uma fração (quanto da pizza) ou uma quantidade (quantos reais)?</li><li>Se quer o que <b>sobrou</b>, tire do inteiro: o inteiro é 4/4, 5/5, 8/8…</li></ol>
+    <div class="ex">Alice comeu 1/4 da pizza e o irmão, 2/4. Comeram 1/4 + 2/4 = <b>3/4</b>. Sobrou 4/4 − 3/4 = <b>1/4</b>.</div>
+    <div class="ex">Um tanque de 60 L está com 2/3. Tem 60 ÷ 3 × 2 = <b>40 L</b>. Faltam 20 L para encher.</div>
+    <div class="ex">Gastei 2/5 do meu dinheiro e ainda tenho R$ 30. O que sobrou é 3/5 → 1/5 = 30 ÷ 3 = 10 → o total era 5 × 10 = <b>R$ 50</b>.</div>
+    <details class="try"><summary>Tente você: João leu 3/10 de um livro de 200 páginas. Quantas páginas faltam?</summary><p>3/10 de 200 = 200 ÷ 10 × 3 = 60 lidas. Faltam 200 − 60 = <b>140 páginas</b>.</p></details>`]]}
  ],
  port:[
   {id:"generos",cap:"Cap. 8",t:"Cartaz, anúncio e outdoor",q:"port/cap8",steps:[
@@ -1648,7 +1982,7 @@ const LESSONS = {
 };
 
 const TOPICS = {
-  mat:[["tempo","Cap. 11 · Tempo: hora, minuto e segundo"],["plano","Cap. 9 · Plano cartesiano e vistas"],["poliedros","Cap. 10 · Poliedros e planificações"],["algebra","Cap. 10 · Noções de álgebra"],["medidas","Cap. 11 · Volume, capacidade, massa e temperatura"],["divisao","Base · Divisão (reforço)"]],
+  mat:[["naturais","Cap. 2 · Números naturais e operações"],["geometria","Cap. 3 · Ponto, reta, plano e ângulos"],["poligonos","Cap. 4 · Polígonos, triângulos e quadriláteros"],["areas","Cap. 4 · Comprimento, perímetro e área"],["multiplos","Cap. 5 · Múltiplos e divisores"],["fracoes","Cap. 6 · Frações"],["decimais","Cap. 7 · Números decimais"],["plano","Cap. 9 · Plano cartesiano e vistas"],["tempo","Cap. 11 · Tempo: hora, minuto e segundo"],["medidas","Cap. 11 · Volume, capacidade, massa e temperatura"],["divisao","Base · Divisão (reforço)"]],
   port:[["cap8","Cap. 8 · Para convencer"],["cap9","Cap. 9 · O consumidor atento"]],
   hist:[["islamico","Cap. 10 · Mundo islâmico"],["altaidade","Cap. 11 · Alta Idade Média"]],
   geo:[["rural","Cap. 10 · Espaço rural"],["urbano","Cap. 11 · Espaço urbano"]],
@@ -1656,21 +1990,25 @@ const TOPICS = {
   ing:[["l13","LANGUAGE 13 · My family rocks!"],["l14","LANGUAGE 14 · I love texting my friends"],["l15","LANGUAGE 15 · Discovering new hobbies"],["cap14","CLIL 14 · To infinity and beyond!"],["cap15","CLIL 15 · A picture is worth a thousand words"],["cap16","CLIL 16 · Spread the word!"],["lang","CLIL · vocabulário e expressões"]]
 };
 
-/* Treinos da prova anterior (parcial): continuam no Praticar para revisar, mas fora do treino completo. */
+/* Treinos que não caem na próxima prova: continuam no Praticar para revisar, mas fora do treino completo. */
 const TOPICS_OLD = {
-  mat:[["base","Pré-requisitos"],["decimais","Números decimais"],["porcentagem","Porcentagem"],["probabilidade","Probabilidade"]],
+  mat:[["base","Pré-requisitos"],["porcentagem","Cap. 8 · Porcentagem"],["probabilidade","Cap. 8 · Probabilidade"],["poliedros","Cap. 10 · Poliedros e planificações"],["algebra","Cap. 10 · Noções de álgebra"]],
   hist:[["roma","Cap. 8 · Império Romano"],["bizancio","Cap. 9 · Império Bizantino"]],
   geo:[["vegetacao","Cap. 8 · Formações vegetais"],["acao","Cap. 9 · Ação humana no clima e na vegetação"]],
   cien:[["locomotor","Cap. 8 · Sistema locomotor"],["misturas","Cap. 9 · Misturas"]]
 };
 /* Lições que caem na próxima prova de cada matéria, na ordem de estudo. As outras ficam como revisão. */
 const LESSON_NOW = {
-  mat:["tempo","plano","poliedros","algebra","medidas"],
+  mat:["naturais","geometria","poligonos","areas","multiplos","fracoes","decimais","plano","tempo","medidas"],
   hist:["islamico","altaidade"], geo:["rural","urbano"], cien:["ambiente","transformacoes"]
 };
 const curLessons=s=>LESSON_NOW[s]?LESSON_NOW[s].map(id=>findLesson(s,id)):LESSONS[s];
 /* Reforço de base pedido pela família: aparece em destaque na matéria, fora da trilha e da revisão antiga. */
 const LESSON_BASE = {mat:["divisao"]};
+/* Nome da caixa com o que não cai na próxima prova (o padrão é "Revisão da prova anterior"). */
+const OLD_LABEL = {mat:"Não cai na recuperação"};
+/* Simulado: sorteia 1 questão fácil, 1 média e 1 difícil de cada assunto da prova (menos os de reforço de base). */
+const SIMULADO = {mat:{skip:["divisao"]}};
 const oldLessons=s=>LESSON_NOW[s]?LESSONS[s].filter(l=>!LESSON_NOW[s].includes(l.id)&&!(LESSON_BASE[s]||[]).includes(l.id)):[];
 
 /* Cada questão: [pergunta, [5 alternativas — a certa sempre primeiro, elas são embaralhadas], 0, explicação, nível]
@@ -1682,12 +2020,12 @@ const Q = {
   ["Como se escreve 7/10 na forma decimal?",["0,7","7,10","0,07","70","0,007"],0,"Dividir por 10 dá uma casa depois da vírgula.",1],
   ["Como se escreve 25/100 na forma decimal?",["0,25","2,5","25,100","0,025","25,0"],0,"Centésimos são duas casas depois da vírgula.",1],
   ["8 × 7 = ?",["56","54","48","63","58"],0,"Tabuada do 8: 8 × 7 = 56.",1],
-  ["45 ÷ 5 = ?",["9","8","7","11","6"],0,"5 × 9 = 45.",1],
+  ["49 ÷ 7 = ?",["7","6","8","9","42"],0,"7 × 7 = 49.",1],
   ["12 × 10 = ?",["120","1210","22","102","1200"],0,"Multiplicar por 10 acrescenta um zero.",1],
   ["Metade de 1 inteiro é:",["1/2 = 0,5","1/5 = 0,2","2/1 = 2","1/4 = 0,25","1/10 = 0,1"],0,"1 ÷ 2 = 0,5.",1],
   ["6 × 9 = ?",["54","56","45","63","48"],0,"Tabuada do 6: 6 × 9 = 54.",1],
   ["9 × 7 = ?",["63","56","72","49","64"],0,"Tabuada do 9: 9 × 7 = 63.",1],
-  ["72 ÷ 8 = ?",["9","8","7","12","6"],0,"8 × 9 = 72.",1],
+  ["32 ÷ 4 = ?",["8","7","6","9","28"],0,"4 × 8 = 32.",1],
   ["Um quarto de 20 é:",["5","4","10","80","15"],0,"Um quarto é dividir por 4: 20 ÷ 4 = 5.",1],
   ["Qual é o maior: 1/2, 1/4, 1/10 ou 1/100?",["1/2","1/4","1/10","1/100","São todos iguais"],0,"Quanto menos partes o inteiro é dividido, maior cada parte.",1],
   ["Quanto vale o algarismo 4 em 12,48?",["4 décimos","4 centésimos","4 unidades","4 dezenas","4 milésimos"],0,"O 4 está na primeira casa depois da vírgula: décimos.",2],
@@ -1696,12 +2034,12 @@ const Q = {
   ["34 ÷ 100 = ?",["0,34","3,4","340","0,034","34,00"],0,"Dividir por 100: a vírgula anda 2 casas para a esquerda.",2],
   ["Qual fração é igual a 0,25?",["1/4","1/25","2/5","25/10","1/2"],0,"0,25 = 25/100 = 1/4.",2],
   ["Conta armada: 146 × 3 = ?",["438","418","448","428","349"],0,"6 × 3 = 18 (vai 1), 4 × 3 + 1 = 13 (vai 1), 1 × 3 + 1 = 4 → 438.",2],
-  ["Conta armada: 252 ÷ 4 = ?",["63","62","73","53","64"],0,"Confere: 4 × 63 = 252.",2],
+  ["Conta armada: 174 ÷ 6 = ?",["29","28","39","19","30"],0,"17 ÷ 6 = 2, sobra 5. Baixa o 4: 54 ÷ 6 = 9. Resultado 29. Confere: 6 × 29 = 174.",2],
   ["Alice leu 1/4 de um livro de 120 páginas. Quantas páginas ela leu?",["30","40","25","60","12"],0,"1/4 de 120 é 120 ÷ 4 = 30.",2],
   ["Quantos centésimos cabem em 1 inteiro?",["100","10","1000","1","50"],0,"1 inteiro = 100 centésimos (como 1 real = 100 centavos).",2],
   ["Um pacote tem 6 balas. Quantas balas há em 15 pacotes?",["90","80","96","21","75"],0,"6 × 15 = 90.",2],
   ["Qual número é igual a 2 inteiros e 7 centésimos?",["2,07","2,7","2,007","27,0","0,27"],0,"Centésimos são a 2ª casa: o décimo fica 0 → 2,07.",3],
-  ["Numa conta, 8 × ___ = 96. Qual é o número que falta?",["12","11","13","14","88"],0,"96 ÷ 8 = 12. Confere: 8 × 12 = 96.",3],
+  ["Numa conta, 7 × ___ = 84. Qual é o número que falta?",["12","11","13","14","77"],0,"84 ÷ 7 = 12. Confere: 7 × 12 = 84.",3],
   ["4,07 ÷ 1000 = ?",["0,00407","0,0407","4070","0,407","407"],0,"Dividir por 1000: a vírgula anda 3 casas para a esquerda.",3],
   ["375 ÷ 25 = ?",["15","25","12","17","14"],0,"25 × 15 = 375 (25 × 10 = 250 e 25 × 5 = 125).",3],
   ["O número 5,308 lido por extenso é:",["cinco inteiros e trezentos e oito milésimos","cinco inteiros e trinta e oito centésimos","cinco inteiros e trezentos e oito centésimos","cinquenta e três inteiros e oito décimos","cinco mil trezentos e oito"],0,"São três casas depois da vírgula: milésimos.",3],
@@ -2140,7 +2478,7 @@ const Q = {
   ["\"Telescope\" in Portuguese is:",["telescópio","televisão","telefone","microscópio","satélite"],0,"Telescope = telescópio.",1],
   ["\"Noise\" in Portuguese is:",["barulho","nariz","notícia","noite","neve"],0,"Noise = barulho.",1],
   ["\"Painting\" in Portuguese is:",["pintura","escultura","música","fotografia","caneta"],0,"Painting = pintura.",1],
-  ["Which sentence is correct?",["I enjoy reading books.","I enjoy read books.","I enjoy to reading books.","I enjoys reading books.","I reading enjoy books."],0,"Enjoy + verbo com -ing.",2],
+  ["Which sentence uses ENJOY correctly?",["I enjoy reading books.","I enjoy read books.","I enjoy to reading books.","I enjoys reading books.","I reading enjoy books."],0,"Enjoy + verbo com -ing.",2],
   ["\"Kobra's art ___ historical personalities.\" (retrata)",["depicts","has","eats","listens","prefers"],0,"Depicts = retrata.",2],
   ["\"You can either watch a movie ___ play a game.\"",["or","and","either","but","so"],0,"Either … or.",2],
   ["\"My sister ___ texting her friends.\"",["loves","love","loving","to love","loved to"],0,"Com he/she, o verbo ganha -s: loves.",3],
@@ -2184,8 +2522,8 @@ const Q = {
   ["\"Silly\" means:",["not serious","very serious","sad","big","expensive"],0,"Silly = bobo, não sério.",3],
   ["What is mooing?",["making the sound of a cow","a type of surfing","a video game","collecting stamps","a kind of cooking"],0,"Believe it or not: pessoas imitam vacas. Há até o festival Moo-la-palooza.",3],
   ["Where is the Moo-la-palooza festival?",["Wisconsin, USA","London, England","São Paulo, Brazil","Paris, France","Tokyo, Japan"],0,"O festival é em Wisconsin, nos Estados Unidos.",3],
-  ["Which sentence is correct?",["My mother reads books in her free time.","My mother read books in her free time.","My mother reading books in her free time.","My mother reads books in his free time.","My mother to read books in her free time."],0,"She → reads, e \"her free time\" para mulher.",3],
-  ["\"I love ___ my friends.\"",["texting","text","texts","to texting","texted"],0,"Love + verbo com -ing.",3]
+  ["Which sentence about Mom's free time is correct?",["My mother reads books in her free time.","My mother read books in her free time.","My mother reading books in her free time.","My mother reads books in his free time.","My mother to read books in her free time."],0,"She → reads, e \"her free time\" para mulher.",3],
+  ["\"My friends and I love ___ selfies.\"",["taking","take","takes","to taking","took"],0,"Love + verbo com -ing: love taking.",3]
  ],
  "ing/l15":[
   ["\"IDK\" means:",["I don't know","I do know","I did know","it doesn't kill","I don't kiss"],0,"IDK = I don't know.",1],
@@ -2202,7 +2540,7 @@ const Q = {
   ["\"___ he like stamps?\"",["Does","Do","Is","Are","Has"],0,"He → Does.",2],
   ["\"Does Alice know how to ride a bike?\" Short answer:",["Yes, she does.","Yes, she do.","Yes, she knows.","Yes, she is.","Yes, does she."],0,"Resposta curta: Yes, she does.",3],
   ["\"Do they run every day?\" Short answer (negative):",["No, they don't.","No, they doesn't.","No, they aren't.","No, don't they.","No, they not."],0,"They → don't.",3],
-  ["Which sentence is correct?",["She doesn't like knitting.","She doesn't likes knitting.","She don't like knitting.","She not like knitting.","She isn't like knitting."],0,"Com doesn't o verbo fica sem s.",3],
+  ["Which NEGATIVE sentence is correct?",["She doesn't like knitting.","She doesn't likes knitting.","She don't like knitting.","She not like knitting.","She isn't like knitting."],0,"Com doesn't o verbo fica sem s.",3],
   ["\"Stuart has a big stamp collection.\" Pete is the opposite:",["Pete doesn't have a big stamp collection.","Pete doesn't has a big stamp collection.","Pete don't have a big stamp collection.","Pete hasn't got stamp.","Pete not have a big stamp collection."],0,"doesn't + have (sem s).",3],
   ["Unscramble: \"he / do / magic / tricks / Does\"",["Does he do magic tricks?","He does do magic tricks?","Do he does magic tricks?","Does do he magic tricks?","Magic tricks does he do?"],0,"Does + sujeito + verbo: Does he do magic tricks?",3],
   ["What do a message exchange and an interview have in common?",["They have questions and answers","They are always very long","They are only on paper","They have no people","They always have a signature"],0,"Os dois têm perguntas e respostas entre pessoas.",3]
@@ -2258,8 +2596,8 @@ const Q = {
   ["Comprei 5 cadernos iguais e paguei R$ 65,00. Quanto custou cada caderno?",["R$ 13,00","R$ 12,00","R$ 15,00","R$ 60,00","R$ 11,00"],0,"65 ÷ 5 = 13, porque 5 × 13 = 65.",2],
   ["Um livro de 144 páginas vai ser lido em 6 dias, a mesma quantidade por dia. Quantas páginas por dia?",["24","22","26","23","138"],0,"144 ÷ 6: 14 ÷ 6 = 2 (12), sobra 2; baixa o 4: 24 ÷ 6 = 4. Resultado 24. Confere: 6 × 24 = 144.",2],
   ["Quantas semanas completas cabem em 50 dias, e quantos dias sobram?",["7 semanas e sobra 1 dia","7 semanas e sobram 2 dias","6 semanas e sobram 8 dias","8 semanas e sobra 1 dia","5 semanas e não sobra nada"],0,"Uma semana tem 7 dias: 50 ÷ 7 = 7 (49) e sobra 1.",2],
-  ["180 minutos são quantas horas?",["3 h","2 h","4 h","30 h","18 h"],0,"Minutos para horas: divida por 60. 180 ÷ 60 = 3 (pense 18 ÷ 6 = 3).",2],
-  ["240 segundos são quantos minutos?",["4 min","3 min","24 min","40 min","2 min"],0,"Segundos para minutos: divida por 60. 240 ÷ 60 = 4 (pense 24 ÷ 6 = 4).",2],
+  ["480 minutos são quantas horas?",["8 h","6 h","48 h","4 h","80 h"],0,"Minutos para horas: divida por 60. 480 ÷ 60 = 8 (pense 48 ÷ 6 = 8).",2],
+  ["360 segundos são quantos minutos?",["6 min","5 min","36 min","60 min","3 min"],0,"Segundos para minutos: divida por 60. 360 ÷ 60 = 6 (pense 36 ÷ 6 = 6).",2],
   ["Quanto é 600 ÷ 10?",["60","6","600","61","590"],0,"Dividir por 10 tira um zero: 600 ÷ 10 = 60.",2],
   ["Quanto é 4 200 ÷ 100?",["42","420","4 200","402","24"],0,"Dividir por 100 tira dois zeros: 4 200 ÷ 100 = 42.",2],
   ["Quanto é 128 ÷ 4?",["32","31","33","23","42"],0,"12 ÷ 4 = 3; baixa o 8: 8 ÷ 4 = 2. Resultado 32. Confere: 4 × 32 = 128.",2],
@@ -2279,8 +2617,8 @@ const Q = {
   ["Uma excursão tem 130 pessoas e cada van leva 12. Quantas vans são necessárias para levar todo mundo?",["11","10","12","9","118"],0,"130 ÷ 12 = 10 e sobram 10 pessoas. Essas 10 também precisam ir, então é preciso mais uma van: 11.",3],
   ["Uma costureira tem 100 botões e usa 8 em cada camisa. Quantas camisas ela consegue completar?",["12","13","11","92","4"],0,"100 ÷ 8 = 12 e sobram 4 botões. Com 4 botões não dá para completar outra camisa, então são 12.",3],
   ["Numa divisão, o divisor é 9, o quociente é 15 e o resto é 7. Qual é o dividendo?",["142","135","144","152","131"],0,"Prova real: 9 × 15 + 7 = 135 + 7 = 142.",3],
-  ["200 minutos são quantas horas e minutos?",["3 h 20 min","2 h 20 min","3 h 2 min","2 h 50 min","20 h"],0,"200 ÷ 60 = 3 (180) e sobram 20. O quociente são as horas e o resto são os minutos: 3 h 20 min.",3],
-  ["150 segundos são quantos minutos e segundos?",["2 min 30 s","1 min 50 s","2 min 50 s","15 min","1 min 30 s"],0,"150 ÷ 60 = 2 (120) e sobram 30: 2 min 30 s.",3],
+  ["250 minutos são quantas horas e minutos?",["4 h 10 min","2 h 50 min","4 h 50 min","3 h 10 min","25 h"],0,"250 ÷ 60 = 4 (240) e sobram 10. O quociente são as horas e o resto são os minutos: 4 h 10 min.",3],
+  ["195 segundos são quantos minutos e segundos?",["3 min 15 s","1 min 95 s","3 min 5 s","19 min 5 s","2 min 15 s"],0,"195 ÷ 60 = 3 (180) e sobram 15: 3 min 15 s.",3],
   ["7 200 segundos são quantas horas?",["2 h","72 h","20 h","120 h","12 h"],0,"7 200 ÷ 60 = 120 minutos. 120 ÷ 60 = 2 horas. (Ou direto: 1 h = 3 600 s, e 7 200 ÷ 3 600 = 2.)",3],
   ["Pedro dividiu um número por 8 e encontrou quociente 23 e resto 5. Que número ele dividiu?",["189","184","193","176","180"],0,"Prova real: 8 × 23 + 5 = 184 + 5 = 189.",3],
   ["Quantas semanas completas há em 365 dias, e quantos dias sobram?",["52 semanas e sobra 1 dia","52 semanas e sobram 2 dias","51 semanas e sobram 8 dias","53 semanas e não sobra nada","50 semanas e sobram 15 dias"],0,"365 ÷ 7 = 52 (364) e sobra 1 dia.",3],
@@ -2488,8 +2826,8 @@ const Q = {
   ["Qual relação entre êxodo rural e urbanização?",["pessoas saindo do campo fizeram as cidades crescerem","não têm relação","o êxodo rural esvaziou as cidades","a urbanização aumentou o campo","as duas acabaram com as indústrias"],0,"O êxodo rural alimentou a urbanização.",3]
  ],
  "cien/ambiente":[
-  ["Para separar pedrinhas do feijão usamos:",["catação","destilação","imantação","centrifugação","evaporação"],0,"Separar com a mão.",1],
-  ["Para separar limalha de ferro da areia usamos:",["imantação","filtração","decantação","ventilação","catação de água"],0,"O ímã atrai o ferro.",1],
+  ["Nas cooperativas de reciclagem, os catadores separam o lixo com as mãos. Esse método é a:",["catação","destilação","imantação","centrifugação","evaporação"],0,"Separar pegando com a mão é catação.",1],
+  ["Nas usinas de reciclagem, um ímã gigante puxa as latas de aço do meio do lixo. Esse método é a:",["imantação","filtração","decantação","ventilação","catação"],0,"O ímã atrai o ferro e o aço: imantação.",1],
   ["ETA significa:",["Estação de Tratamento de Água","Estação de Tratamento de Esgoto","Empresa de Transporte Aéreo","Escola Técnica Ambiental","Estação de Terra e Ar"],0,"Água para beber.",1],
   ["ETE significa:",["Estação de Tratamento de Esgoto","Estação de Tratamento de Água","Escola de Tecnologia","Energia Térmica Elétrica","Estação de Teste"],0,"Limpa o esgoto.",1],
   ["Água e óleo formam uma mistura:",["heterogênea","homogênea","pura","gasosa","simples"],0,"Dá para ver as duas fases.",1],
@@ -2529,6 +2867,212 @@ const Q = {
   ["Um problema dos materiais sintéticos como o plástico é:",["demorar centenas de anos para se decompor","ser muito pesado","ser sempre caro","não existir","ser natural"],0,"Por isso: reduzir, reutilizar, reciclar.",3],
   ["\"Guardei um pão em lugar seco e outro em lugar úmido.\" Essa etapa é:",["o experimento","a hipótese","a observação","a conclusão","o problema"],0,"É o teste da hipótese.",3],
   ["Materiais sintéticos são obtidos por meio de:",["transformações químicas em indústrias e laboratórios","catação na natureza","peneiração","mudança de estado","nenhuma transformação"],0,"Criam substâncias novas.",3]
+ ],
+ "mat/naturais":[
+  ["No número 4 527, quanto vale o algarismo 5?",["500","5","50","5 000","527"],0,"O 5 está na casa das centenas: vale 5 centenas = 500.",1],
+  ["Como se escreve \"dois mil e trinta e cinco\"?",["2 035","2 305","20 035","235","2 350"],0,"Dois mil = 2 000 e trinta e cinco = 35. Não há centenas: 2 0 3 5.",1],
+  ["Quanto é 2 476 + 1 389?",["3 865","3 755","3 765","4 865","3 855"],0,"6 + 9 = 15 (vai 1); 7 + 8 + 1 = 16 (vai 1); 4 + 3 + 1 = 8; 2 + 1 = 3 → 3 865.",1],
+  ["Quanto é 85 − 37?",["48","52","58","42","122"],0,"5 − 7 não dá: empresta do 8. 15 − 7 = 8 e 7 − 3 = 4 → 48. Confere: 48 + 37 = 85.",1],
+  ["Como se chama o resultado de uma multiplicação?",["produto","soma","diferença","quociente","resto"],0,"Fator × fator = produto. Soma é da adição, diferença da subtração e quociente da divisão.",1],
+  ["Quanto é 35 × 10?",["350","35","3 500","45","305"],0,"Vezes 10: acrescente um zero no fim → 350.",1],
+  ["Quanto é 2³?",["8","6","5","9","23"],0,"2³ = 2 × 2 × 2 = 8. O expoente 3 diz quantas vezes o 2 aparece na multiplicação.",1],
+  ["Quanto é 5²?",["25","10","7","52","20"],0,"5² = 5 × 5 = 25. Não é 5 × 2!",1],
+  ["Qual é a raiz quadrada de 49?",["7","24,5","49","8","6"],0,"√49 = 7, porque 7 × 7 = 49.",1],
+  ["Quanto é 2 + 3 × 4?",["14","20","24","9","10"],0,"Primeiro a multiplicação: 3 × 4 = 12. Depois 2 + 12 = 14.",1],
+  ["Em 125 + 75 = 200, como se chamam o 125 e o 75?",["parcelas","fatores","produtos","quocientes","restos"],0,"Na adição, os números que somamos são as parcelas, e o resultado é a soma.",1],
+  ["Ana tinha 48 figurinhas e ganhou 27. Com quantas ficou?",["75","65","21","85","74"],0,"Ganhou → juntar → somar: 48 + 27 = 75.",1],
+  ["Qual é a decomposição de 30 406?",["30 000 + 400 + 6","3 000 + 400 + 6","30 000 + 40 + 6","300 + 40 + 6","30 000 + 4 000 + 6"],0,"3 dezenas de milhar (30 000), 0 unidades de milhar, 4 centenas (400), 0 dezenas e 6 unidades.",2],
+  ["Como se lê o número 2 060 305?",["dois milhões, sessenta mil, trezentos e cinco","dois milhões, seiscentos mil, trezentos e cinco","duzentos e seis mil, trezentos e cinco","dois milhões, sessenta mil e trinta e cinco","dois milhões, seis mil, trezentos e cinco"],0,"Separando de 3 em 3: 2 | 060 | 305 → 2 milhões, 60 mil e 305.",2],
+  ["Quanto é 702 − 356?",["346","454","356","446","336"],0,"2 − 6 não dá: o 7 empresta, o 0 vira 9 e o 2 vira 12. 12 − 6 = 6; 9 − 5 = 4; 6 − 3 = 3 → 346. Confere: 346 + 356 = 702.",2],
+  ["Quanto é 32 × 15?",["480","160","470","490","4 800"],0,"32 × 5 = 160 e 32 × 10 = 320. Somando: 160 + 320 = 480.",2],
+  ["Quanto é 10⁴?",["10 000","40","1 000","100 000","14"],0,"Nas potências de 10, o expoente diz quantos zeros: 10⁴ = 10 000.",2],
+  ["Quanto é 30 − 18 ÷ 3?",["24","4","26","6","12"],0,"Primeiro a divisão: 18 ÷ 3 = 6. Depois 30 − 6 = 24. (Fazer 30 − 18 primeiro está errado.)",2],
+  ["Quanto é (8 + 4) × 3?",["36","20","15","24","32"],0,"Primeiro o que está nos parênteses: 8 + 4 = 12. Depois 12 × 3 = 36.",2],
+  ["Quanto é 4² + 3 × 5?",["31","95","23","24","53"],0,"Primeiro a potência: 4² = 16. Depois a multiplicação: 3 × 5 = 15. Por último 16 + 15 = 31.",2],
+  ["Quanto é √81 + √16?",["13","97","9","10","5"],0,"√81 = 9 (9 × 9 = 81) e √16 = 4 (4 × 4 = 16). Então 9 + 4 = 13.",2],
+  ["Um auditório tem 15 fileiras com 22 cadeiras cada. Quantos lugares há?",["330","37","320","340","300"],0,"Fileiras iguais → multiplicar: 15 × 22. 15 × 2 = 30 e 15 × 20 = 300 → 330.",2],
+  ["Qual expressão representa \"o dobro de 35, mais 10\"?",["2 × 35 + 10","35 + 2 + 10","2 + 35 × 10","35 × 10 + 2","(35 + 10) ÷ 2"],0,"O dobro de 35 é 2 × 35. Mais 10: + 10. Resultado: 70 + 10 = 80.",2],
+  ["Paulo tinha R$ 150 e comprou 3 camisetas de R$ 28. Quanto sobrou?",["R$ 66","R$ 122","R$ 84","R$ 94","R$ 56"],0,"Primeiro o gasto: 3 × 28 = 84. Depois o que sobrou: 150 − 84 = 66.",2],
+  ["Quanto é 2⁵?",["32","10","25","16","7"],0,"2⁵ = 2 × 2 × 2 × 2 × 2 = 32.",2],
+  ["Quanto é 50 − [6 + (9 − 4) × 3]?",["29","17","36","59","21"],0,"Parênteses: 9 − 4 = 5. Colchetes: 5 × 3 = 15 e 6 + 15 = 21. Fim: 50 − 21 = 29.",3],
+  ["Quanto é 3⁴?",["81","12","64","27","7"],0,"3⁴ = 3 × 3 × 3 × 3 = 9 × 9 = 81.",3],
+  ["Quanto é 6 + 4 × 5 − 8 ÷ 2?",["22","21","46","18","25"],0,"Primeiro × e ÷: 4 × 5 = 20 e 8 ÷ 2 = 4. Depois, da esquerda para a direita: 6 + 20 = 26 e 26 − 4 = 22.",3],
+  ["Bia comprou 4 canetas de R$ 3 e um estojo de R$ 27. Pagou com R$ 50. Qual foi o troco?",["R$ 11","R$ 20","R$ 39","R$ 23","R$ 13"],0,"Canetas: 4 × 3 = 12. Total: 12 + 27 = 39. Troco: 50 − 39 = 11.",3],
+  ["Qual número completa a conta? 25 × ___ = 1 000",["40","4","400","975","25"],0,"1 000 ÷ 25 = 40. Confere: 25 × 40 = 1 000.",3],
+  ["Quanto é 7⁰ + 1⁵?",["2","7","1","8","0"],0,"7⁰ = 1 (todo número, menos o zero, elevado a 0 dá 1) e 1⁵ = 1 × 1 × 1 × 1 × 1 = 1. Total: 2.",3],
+  ["Um número vezes ele mesmo dá 144. Que número é esse?",["12","72","14","11","24"],0,"É a raiz quadrada: √144 = 12, porque 12 × 12 = 144.",3],
+  ["Quanto é 1 000 − 487?",["513","613","523","1 487","487"],0,"Truque: 999 − 487 = 512 e mais 1 dá 513. Confere: 513 + 487 = 1 000.",3],
+  ["Num estádio cabem 45 000 pessoas. No jogo havia 38 650. Quantos lugares ficaram vazios?",["6 350","7 350","6 450","83 650","7 650"],0,"Quanto falta → subtrair: 45 000 − 38 650 = 6 350. Confere: 38 650 + 6 350 = 45 000.",3]
+ ],
+ "mat/geometria":[
+  ["Uma linha reta que não tem começo nem fim é:",["uma reta","um segmento de reta","uma semirreta","um ângulo","um ponto"],0,"A reta segue sem fim para os dois lados.",1],
+  ["O que tem começo e fim e, por isso, pode ser medido com a régua?",["segmento de reta","reta","semirreta","plano","ângulo raso"],0,"O segmento vai de um ponto a outro: tem duas extremidades.",1],
+  ["A semirreta:",["tem começo, mas não tem fim","não tem começo nem fim","tem começo e fim","é sempre curva","é um ponto"],0,"A semirreta começa num ponto (a origem) e segue sem fim para um lado só.",1],
+  ["Duas retas que nunca se cruzam e ficam sempre à mesma distância são:",["paralelas","perpendiculares","concorrentes","curvas","semirretas"],0,"Como os trilhos do trem.",1],
+  ["Duas retas que se cruzam formando ângulo reto (90°) são:",["perpendiculares","paralelas","curvas","segmentos","semirretas"],0,"Perpendiculares formam o cantinho do quadrado, como as bordas de uma folha.",1],
+  ["Um ângulo de 90° se chama:",["reto","agudo","obtuso","raso","nulo"],0,"90° é o ângulo reto, marcado com um quadradinho.",1],
+  ["Um ângulo menor que 90° é:",["agudo","reto","obtuso","raso","de uma volta"],0,"Agudo é o ângulo mais fechado que o reto.",1],
+  ["Uma volta inteira tem quantos graus?",["360°","180°","90°","100°","60°"],0,"Volta inteira = 360°. Meia volta = 180°.",1],
+  ["Com que instrumento medimos ângulos?",["transferidor","régua","compasso","balança","termômetro"],0,"O transferidor tem a escala de 0° a 180°.",1],
+  ["O tampo de uma mesa dá a ideia de:",["plano","ponto","reta","semirreta","ângulo"],0,"Uma superfície lisa e reta lembra um plano.",1],
+  ["Que tipo de ângulo é este?"+ANG(40),["agudo","reto","obtuso","raso","de uma volta"],0,"Ele é mais fechado que o cantinho do quadrado: menor que 90°.",1],
+  ["O ângulo do desenho, marcado com um quadradinho, é:"+ANG(90),["reto","agudo","obtuso","raso","nulo"],0,"O quadradinho marca o ângulo reto: 90°.",1],
+  ["Um ângulo de 120° é:",["obtuso","agudo","reto","raso","nulo"],0,"Está entre 90° e 180°: obtuso.",2],
+  ["Um ângulo de 180° é:",["raso","reto","obtuso","agudo","de uma volta"],0,"180° é meia volta: os dois lados formam uma linha reta.",2],
+  ["Meia volta corresponde a:",["180°","90°","360°","45°","120°"],0,"Meia volta = 360° ÷ 2 = 180°.",2],
+  ["Às 3 h em ponto, os ponteiros do relógio formam um ângulo de:",["90°","30°","180°","45°","3°"],0,"De um número ao seguinte do relógio são 30°. Do 12 ao 3: 3 × 30° = 90°.",2],
+  ["As linhas de um caderno são retas:",["paralelas","perpendiculares","concorrentes","curvas","que se cruzam"],0,"Elas nunca se encontram.",2],
+  ["Retas concorrentes são retas que:",["se cruzam em um ponto","nunca se cruzam","são curvas","têm o mesmo tamanho","não têm nenhum ponto"],0,"Concorrentes se encontram em um ponto.",2],
+  ["Uma reta perpendicular a outra também é:",["concorrente a ela","paralela a ela","igual a ela","curva","uma semirreta"],0,"Perpendiculares se cruzam (formando 90°). Então também são concorrentes.",2],
+  ["Por dois pontos diferentes passam quantas retas?",["uma só","duas","três","nenhuma","infinitas"],0,"Por dois pontos diferentes passa uma única reta.",2],
+  ["Num ângulo, o ponto de onde saem os dois lados se chama:",["vértice","lado","grau","origem da régua","centro"],0,"Os lados do ângulo saem do vértice.",2],
+  ["Como se classifica o ângulo do desenho?"+ANG(130),["obtuso","agudo","reto","raso","nulo"],0,"É mais aberto que o reto, mas não chega a formar uma linha reta: obtuso.",2],
+  ["Um segmento AB mede 10 cm. O ponto médio M fica a quantos centímetros de A?",["5 cm","10 cm","20 cm","2 cm","15 cm"],0,"O ponto médio divide o segmento em duas partes iguais: 10 ÷ 2 = 5 cm.",2],
+  ["Às 6 h em ponto, os ponteiros do relógio formam um ângulo:",["raso (180°)","reto (90°)","agudo","de uma volta (360°)","nulo (0°)"],0,"Do 12 ao 6 é meia volta: 6 × 30° = 180°.",2],
+  ["Às 2 h em ponto, qual é o ângulo entre os ponteiros?",["60°","20°","30°","90°","120°"],0,"De um número a outro do relógio são 30°. Do 12 ao 2: 2 × 30° = 60°.",3],
+  ["Ao medir um ângulo agudo, as duas escalas do transferidor mostravam 40 e 140. Qual é a medida certa?",["40°","140°","180°","100°","90°"],0,"Agudo é menor que 90°. Então só pode ser 40°.",3],
+  ["Quantos ângulos retos cabem em uma volta inteira?",["4","2","3","1","360"],0,"360° ÷ 90° = 4.",3],
+  ["Um ponto marcado numa reta divide a reta em:",["duas semirretas","dois segmentos","duas retas","três semirretas","um ângulo"],0,"De cada lado do ponto sai uma semirreta, sem fim.",3],
+  ["Sobre reta, semirreta e segmento, qual afirmação está CERTA?",["Uma reta não pode ser medida, porque não tem fim.","Um segmento de reta não tem fim.","A semirreta não tem começo.","Retas paralelas se cruzam em um ponto.","Um ângulo raso mede 90°."],0,"Só o segmento, que tem duas extremidades, pode ser medido.",3],
+  ["Quantos graus faltam para um ângulo de 65° virar um ângulo reto?",["25°","35°","115°","65°","15°"],0,"O reto tem 90°: 90° − 65° = 25°.",3],
+  ["Um ângulo raso foi dividido em dois ângulos. Um deles mede 110°. Quanto mede o outro?",["70°","90°","110°","250°","80°"],0,"O raso tem 180°: 180° − 110° = 70°.",3],
+  ["Em qual destes horários os ponteiros do relógio formam um ângulo agudo?",["1 h","3 h","6 h","9 h","4 h"],0,"À 1 h são 30°, menos que 90°. Às 3 h e às 9 h é reto (90°), às 6 h é raso (180°) e às 4 h é obtuso (120°).",3]
+ ],
+ "mat/poligonos":[
+  ["Polígono é uma figura plana:",["fechada, formada só por segmentos de reta","aberta, com linhas curvas","fechada, com pelo menos um lado curvo","formada por uma única linha curva","que não tem vértices"],0,"Polígono: fechado e só com lados retos que não se cruzam.",1],
+  ["Qual destas figuras NÃO é um polígono?",["círculo","triângulo","quadrado","pentágono","hexágono"],0,"O círculo é formado por uma linha curva.",1],
+  ["Um polígono de 5 lados se chama:",["pentágono","hexágono","quadrilátero","octógono","decágono"],0,"Penta = 5.",1],
+  ["Um polígono de 6 lados se chama:",["hexágono","pentágono","heptágono","octógono","quadrilátero"],0,"Hexa = 6.",1],
+  ["Quantos lados tem um octógono?",["8","6","10","7","12"],0,"Octo = 8, como os 8 braços do polvo.",1],
+  ["Um triângulo com os 3 lados iguais é:",["equilátero","isósceles","escaleno","retângulo","obtusângulo"],0,"\"Equi\" quer dizer igual: os três lados iguais.",1],
+  ["Um triângulo que tem um ângulo reto (90°) é chamado de triângulo:",["retângulo","equilátero","acutângulo","obtusângulo","escaleno sempre"],0,"Triângulo retângulo: tem um ângulo reto.",1],
+  ["Quadrilátero é o polígono de quantos lados?",["4","3","5","6","8"],0,"Quadri = 4.",1],
+  ["Qual figura tem 4 lados iguais e 4 ângulos retos?",["quadrado","trapézio","triângulo equilátero","pentágono","hexágono"],0,"O quadrado tem os 4 lados iguais e os 4 ângulos retos.",1],
+  ["Num polígono, o segmento que liga dois vértices que NÃO são vizinhos se chama:",["diagonal","lado","vértice","perímetro","ângulo"],0,"A diagonal liga dois cantos que não estão lado a lado.",1],
+  ["Um triângulo tem lados de 6 cm, 6 cm e 4 cm. Ele é:",["isósceles","equilátero","escaleno","quadrado","regular"],0,"Tem exatamente 2 lados iguais: isósceles.",2],
+  ["Um triângulo tem lados de 3 cm, 4 cm e 5 cm. Pelos lados, ele é:",["escaleno","isósceles","equilátero","quadrilátero","regular"],0,"Os três lados são diferentes: escaleno. (Pelos ângulos, esse triângulo é retângulo!)",2],
+  ["Quantos vértices tem um hexágono?",["6","5","8","12","4"],0,"Lados e vértices são sempre em mesmo número: 6.",2],
+  ["A placa de trânsito PARE tem a forma de um:",["octógono","hexágono","pentágono","decágono","quadrado"],0,"Ela tem 8 lados.",2],
+  ["Um quadrilátero com só um par de lados paralelos é um:",["trapézio","retângulo","quadrado","losango","paralelogramo"],0,"O trapézio tem só 2 lados paralelos, chamados de bases.",2],
+  ["O losango tem sempre:",["os 4 lados iguais","os 4 ângulos retos","só 3 lados iguais","um lado curvo","5 vértices"],0,"Losango: 4 lados iguais. Os ângulos podem não ser retos.",2],
+  ["Um triângulo com um ângulo obtuso é chamado:",["obtusângulo","acutângulo","retângulo","equilátero","raso"],0,"Obtusângulo: tem um ângulo maior que 90°.",2],
+  ["Um triângulo com os três ângulos agudos é:",["acutângulo","obtusângulo","retângulo","raso","um quadrilátero"],0,"Acutângulo: os três ângulos são menores que 90°.",2],
+  ["A soma dos 3 ângulos de qualquer triângulo é:",["180°","90°","360°","270°","100°"],0,"Sempre 180°, em qualquer triângulo.",2],
+  ["Polígono regular é aquele que tem:",["todos os lados e todos os ângulos iguais","os lados todos diferentes","pelo menos um ângulo reto","um lado curvo","sempre 4 lados"],0,"Ex.: o quadrado, o triângulo equilátero e o hexágono do favo de mel.",2],
+  ["Num retângulo, dois lados vizinhos são:",["perpendiculares","paralelos","curvos","sempre iguais","de tamanhos que não se pode medir"],0,"Os lados vizinhos formam ângulo reto (90°): são perpendiculares. Os opostos é que são paralelos.",2],
+  ["Um polígono de 10 lados se chama:",["decágono","octógono","dodecágono","eneágono","hexágono"],0,"Deca = 10.",2],
+  ["Um polígono tem 12 vértices. Quantos lados ele tem?",["12","10","24","6","11"],0,"Número de lados = número de vértices = 12 (é um dodecágono).",2],
+  ["Um triângulo tem ângulos de 90° e 40°. Quanto mede o terceiro ângulo?",["50°","60°","130°","90°","40°"],0,"A soma é 180°: 180° − 90° − 40° = 50°.",3],
+  ["Sobre os quadriláteros e as figuras planas, qual afirmação é VERDADEIRA?",["Todo quadrado é também um retângulo.","Todo retângulo é um quadrado.","Todo trapézio é um paralelogramo.","Todo losango tem 4 ângulos retos.","O círculo é um polígono."],0,"O quadrado tem os 4 ângulos retos, então é um retângulo especial (com os lados iguais).",3],
+  ["Um triângulo pode ter dois ângulos retos?",["Não, porque a soma dos ângulos passaria de 180°","Sim, sempre","Sim, se for equilátero","Só se for isósceles","Sim, se os lados forem grandes"],0,"90° + 90° = 180°, e ainda faltaria o terceiro ângulo. A soma tem que dar exatamente 180°.",3],
+  ["Quantas diagonais tem um quadrilátero?",["2","4","1","0","3"],0,"Ligando os vértices que não são vizinhos: são 2 diagonais (um X dentro dele).",3],
+  ["Os ângulos de um triângulo equilátero medem:",["60° cada","90° cada","45° cada","180° cada","30° cada"],0,"Os 3 ângulos são iguais e somam 180°: 180° ÷ 3 = 60°.",3],
+  ["Um triângulo tem ângulos de 30°, 40° e 110°. Ele é:",["obtusângulo","acutângulo","retângulo","equilátero","um quadrilátero"],0,"110° é maior que 90°: tem um ângulo obtuso. (30 + 40 + 110 = 180.)",3],
+  ["Qual polígono NÃO tem nenhuma diagonal?",["triângulo","quadrado","pentágono","hexágono","retângulo"],0,"No triângulo, cada vértice é vizinho dos outros dois. Então não existe diagonal.",3]
+ ],
+ "mat/areas":[
+  ["1 metro tem quantos centímetros?",["100","10","1 000","60","12"],0,"1 m = 100 cm.",1],
+  ["1 quilômetro tem quantos metros?",["1 000","100","10","10 000","60"],0,"Quilo = mil: 1 km = 1 000 m.",1],
+  ["1 centímetro tem quantos milímetros?",["10","100","1 000","1","5"],0,"Na régua, cada centímetro tem 10 tracinhos de milímetro.",1],
+  ["Perímetro é:",["a medida do contorno da figura","a medida do espaço de dentro","o número de vértices","a altura da figura","a soma dos ângulos"],0,"Perímetro = soma dos lados (o contorno).",1],
+  ["Qual é o perímetro de um quadrado de lado 5 cm?",["20 cm","25 cm","10 cm","15 cm","5 cm"],0,"São 4 lados de 5 cm: 4 × 5 = 20 cm.",1],
+  ["Qual é a área de um retângulo de 6 cm por 4 cm?",["24 cm²","20 cm²","10 cm²","12 cm²","48 cm²"],0,"Área = comprimento × largura = 6 × 4 = 24 cm².",1],
+  ["Qual unidade é usada para medir a área de uma sala?",["metro quadrado (m²)","metro (m)","quilograma (kg)","litro (L)","grau (°)"],0,"Área se mede em unidades \"ao quadrado\", como o m².",1],
+  ["Para medir a distância entre duas cidades usamos o:",["quilômetro (km)","milímetro (mm)","centímetro (cm)","metro quadrado (m²)","litro (L)"],0,"Distâncias grandes: km.",1],
+  ["Qual é a área de um quadrado de lado 3 m?",["9 m²","12 m²","6 m²","3 m²","27 m²"],0,"Lado × lado = 3 × 3 = 9 m².",1],
+  ["Qual é o perímetro de um triângulo de lados 4 cm, 5 cm e 6 cm?",["15 cm","120 cm","20 cm","11 cm","9 cm"],0,"Soma dos lados: 4 + 5 + 6 = 15 cm.",1],
+  ["3 m são quantos centímetros?",["300 cm","30 cm","3 000 cm","3,00 cm","13 cm"],0,"De m para cm: × 100 → 3 × 100 = 300 cm.",2],
+  ["4 200 m são quantos quilômetros?",["4,2 km","42 km","420 km","0,42 km","4 200 km"],0,"De m para km: ÷ 1 000 → 4 200 ÷ 1 000 = 4,2 km.",2],
+  ["380 cm são quantos metros?",["3,8 m","38 m","3 800 m","0,38 m","380 m"],0,"De cm para m: ÷ 100 → 380 ÷ 100 = 3,8 m.",2],
+  ["Qual é o perímetro de um retângulo de 9 m por 4 m?",["26 m","13 m","36 m","36 m²","18 m"],0,"9 + 4 + 9 + 4 = 26 m. (36 m² seria a área.)",2],
+  ["Um terreno quadrado tem 12 m de lado. Quantos metros de cerca são precisos para dar uma volta?",["48 m","144 m","24 m","36 m","120 m"],0,"Dar a volta = perímetro: 4 × 12 = 48 m. (144 seria a área!)",2],
+  ["Quantos pisos de 1 m² cobrem um quarto de 4 m por 3 m?",["12","14","7","24","16"],0,"Área: 4 × 3 = 12 m² → 12 pisos.",2],
+  ["Qual é a área de um triângulo com base 8 cm e altura 5 cm?",["20 cm²","40 cm²","13 cm²","26 cm²","80 cm²"],0,"(base × altura) ÷ 2 = (8 × 5) ÷ 2 = 40 ÷ 2 = 20 cm².",2],
+  ["Qual é a área de um paralelogramo com base 7 m e altura 4 m?",["28 m²","14 m²","22 m²","11 m²","56 m²"],0,"Base × altura = 7 × 4 = 28 m².",2],
+  ["Uma figura ocupa 18 quadradinhos de 1 cm². Qual é a área dela?",["18 cm²","18 cm","36 cm²","9 cm²","18 m²"],0,"Cada quadradinho vale 1 cm²: 18 × 1 = 18 cm².",2],
+  ["Para saber quanto rodapé colocar em volta de uma sala, calculamos:",["o perímetro","a área","o volume","a massa","a temperatura"],0,"O rodapé vai no contorno da sala: perímetro.",2],
+  ["Para saber quantos azulejos cobrem uma parede, calculamos:",["a área","o perímetro","o volume","a capacidade","a diagonal"],0,"Cobrir uma superfície: área.",2],
+  ["8 cm são quantos milímetros?",["80 mm","8 mm","800 mm","0,8 mm","18 mm"],0,"De cm para mm: × 10 → 8 × 10 = 80 mm.",2],
+  ["1,5 km são quantos metros?",["1 500 m","150 m","15 m","15 000 m","1,500 m"],0,"De km para m: × 1 000 → 1,5 × 1 000 = 1 500 m.",2],
+  ["Um retângulo tem 54 m² de área e 9 m de comprimento. Qual é a largura?",["6 m","45 m","63 m","7 m","12 m"],0,"Comprimento × largura = área → 9 × ? = 54 → 54 ÷ 9 = 6 m.",3],
+  ["Um quadrado tem perímetro de 36 cm. Qual é a área dele?",["81 cm²","36 cm²","144 cm²","9 cm²","72 cm²"],0,"Lado = 36 ÷ 4 = 9 cm. Área = 9 × 9 = 81 cm².",3],
+  ["1 m² equivale a quantos cm²?",["10 000 cm²","100 cm²","1 000 cm²","10 cm²","1 000 000 cm²"],0,"1 m² é um quadrado de 100 cm por 100 cm: 100 × 100 = 10 000 cm².",3],
+  ["Um jardim retangular tem 10 m por 6 m. Quanto de grama cobre o jardim e quanto de cerca o contorna?",["60 m² de grama e 32 m de cerca","32 m² de grama e 60 m de cerca","60 m² de grama e 16 m de cerca","16 m² de grama e 60 m de cerca","120 m² de grama e 32 m de cerca"],0,"Grama = área: 10 × 6 = 60 m². Cerca = perímetro: 10 + 6 + 10 + 6 = 32 m.",3],
+  ["Uma figura em forma de L é formada por um retângulo de 6 m × 2 m e outro de 3 m × 4 m, sem sobrepor. Qual é a área total?",["24 m²","15 m²","12 m²","20 m²","48 m²"],0,"Divida em duas partes: 6 × 2 = 12 e 3 × 4 = 12. Total: 12 + 12 = 24 m².",3],
+  ["Uma casinha é um quadrado de 5 m de lado com um telhado triangular de base 5 m e altura 2 m. Qual é a área total?",["30 m²","35 m²","25 m²","27 m²","50 m²"],0,"Quadrado: 5 × 5 = 25. Telhado: (5 × 2) ÷ 2 = 5. Total: 25 + 5 = 30 m².",3],
+  ["Quantos azulejos de 20 cm × 20 cm cobrem uma parede de 2 m × 1 m?",["50","10","100","25","40"],0,"A parede tem 200 cm × 100 cm. Cabem 200 ÷ 20 = 10 azulejos na largura e 100 ÷ 20 = 5 na altura: 10 × 5 = 50.",3],
+  ["Um quadrado e um retângulo têm o mesmo perímetro, 24 cm. O retângulo tem 8 cm de comprimento. Qual tem a maior área?",["o quadrado (36 cm² contra 32 cm²)","o retângulo (32 cm² contra 36 cm²)","os dois têm a mesma área","o retângulo, com 48 cm²","não dá para saber"],0,"Quadrado: lado 24 ÷ 4 = 6 → área 36 cm². Retângulo: 8 + 8 = 16, sobram 8 para as duas larguras → largura 4 → área 8 × 4 = 32 cm².",3]
+ ],
+ "mat/multiplos":[
+  ["Qual destes números é múltiplo de 5?",["35","32","41","53","28"],0,"35 = 5 × 7. Os múltiplos de 5 terminam em 0 ou 5.",1],
+  ["Quais são os primeiros múltiplos de 3?",["0, 3, 6, 9, 12","1, 3, 5, 7, 9","3, 4, 5, 6, 7","0, 1, 3, 6, 9","3, 13, 23, 33"],0,"É a tabuada do 3: 3 × 0, 3 × 1, 3 × 2…",1],
+  ["Qual número é divisor de 12?",["4","5","7","8","24"],0,"12 ÷ 4 = 3, sem resto.",1],
+  ["Qual destes números é par?",["58","37","91","45","13"],0,"Número par termina em 0, 2, 4, 6 ou 8.",1],
+  ["O número 1 é divisor de:",["todos os números","só dos números pares","só do 1","nenhum número","só dos números primos"],0,"Qualquer número dividido por 1 dá ele mesmo, sem resto.",1],
+  ["Qual destes números é divisível por 10?",["230","235","203","2 301","123"],0,"Divisível por 10: termina em 0.",1],
+  ["Quais são os divisores de 6?",["1, 2, 3 e 6","só 2 e 3","0, 6, 12 e 18","só 1 e 6","1, 2, 3, 4, 5 e 6"],0,"1 × 6 e 2 × 3 → os divisores são 1, 2, 3 e 6.",1],
+  ["Um número primo tem exatamente:",["2 divisores: o 1 e ele mesmo","1 divisor","3 divisores","nenhum divisor","10 divisores"],0,"Primo: só é dividido por 1 e por ele mesmo.",1],
+  ["Qual destes números é primo?",["7","9","15","21","25"],0,"7 só é dividido por 1 e por 7. Os outros: 9 = 3 × 3, 15 = 3 × 5, 21 = 3 × 7 e 25 = 5 × 5.",1],
+  ["O zero é múltiplo de:",["todos os números","nenhum número","só do 10","só dos números pares","só do 1"],0,"Qualquer número × 0 = 0.",1],
+  ["Quais são os divisores de 28?",["1, 2, 4, 7, 14 e 28","só 2, 4, 7 e 14","1, 2, 3, 4, 7, 14 e 28","0, 28 e 56","só 1, 7 e 28"],0,"1 × 28, 2 × 14 e 4 × 7 → 1, 2, 4, 7, 14 e 28.",2],
+  ["Qual destes números é divisível por 3?",["2 541","2 542","2 540","2 543","2 545"],0,"Soma dos algarismos: 2 + 5 + 4 + 1 = 12, que é da tabuada do 3.",2],
+  ["Qual destes números é divisível por 9?",["864","865","860","866","862"],0,"8 + 6 + 4 = 18, que é da tabuada do 9.",2],
+  ["O número 2 070 NÃO é divisível por:",["4","2","3","5","10"],0,"2 070 é par (divisível por 2), termina em 0 (por 5 e por 10) e 2 + 0 + 7 + 0 = 9 (por 3 e por 9). Mas 70 não é divisível por 4, então 2 070 não é.",2],
+  ["Um número é divisível por 6 quando é divisível:",["por 2 e por 3","só por 2","por 3 e por 5","por 1 e por 6 apenas","por 4 e por 2"],0,"6 = 2 × 3: o número tem que passar nos dois testes.",2],
+  ["Qual destes números é composto?",["15","13","17","19","11"],0,"15 = 3 × 5: tem os divisores 1, 3, 5 e 15 (mais de dois).",2],
+  ["O único número primo que é par é o:",["2","4","0","6","10"],0,"Todo outro par é dividido por 2, então tem mais de dois divisores.",2],
+  ["O número 1 é:",["nem primo nem composto","primo","composto","par","o menor primo"],0,"O 1 tem um divisor só (ele mesmo). Para ser primo, precisa de exatamente dois.",2],
+  ["Quais são os múltiplos de 7 entre 30 e 60?",["35, 42, 49 e 56","30, 37, 44, 51 e 58","35, 42 e 49","31, 37, 41, 47 e 53","35, 45 e 55"],0,"Tabuada do 7: …, 28, 35, 42, 49, 56, 63… Entre 30 e 60: 35, 42, 49 e 56.",2],
+  ["Qual é o menor múltiplo comum de 6 e 9 (sem contar o zero)?",["18","54","3","15","36"],0,"M(6): 6, 12, 18… M(9): 9, 18… O primeiro em comum é 18.",2],
+  ["Qual é a decomposição de 12 em fatores primos?",["2 × 2 × 3","3 × 4","2 × 6","1 × 12","2 × 3 × 3"],0,"12 ÷ 2 = 6, 6 ÷ 2 = 3, 3 ÷ 3 = 1 → 12 = 2 × 2 × 3. (O 4 e o 6 não são primos.)",2],
+  ["Para formar grupos iguais com 24 alunos, sem sobrar ninguém, cada grupo NÃO pode ter:",["5 alunos","4 alunos","6 alunos","8 alunos","3 alunos"],0,"5 não é divisor de 24: 24 ÷ 5 = 4 e sobram 4.",2],
+  ["Um ônibus passa a cada 10 minutos e outro a cada 15 minutos. Passaram juntos às 8 h. Quando vão passar juntos de novo?",["8 h 30","8 h 25","8 h 15","9 h","8 h 50"],0,"Menor múltiplo comum de 10 e 15: M(10) = 10, 20, 30… e M(15) = 15, 30… → 30 minutos depois: 8 h 30.",3],
+  ["Qual é o maior divisor comum de 16 e 24?",["8","4","2","48","16"],0,"D(16) = 1, 2, 4, 8, 16 e D(24) = 1, 2, 3, 4, 6, 8, 12, 24. O maior em comum é 8.",3],
+  ["Quantos divisores tem o número 36?",["9","6","8","4","12"],0,"1 × 36, 2 × 18, 3 × 12, 4 × 9 e 6 × 6 → 1, 2, 3, 4, 6, 9, 12, 18 e 36: são 9.",3],
+  ["Qual é o próximo número primo depois do 23?",["29","25","27","24","31"],0,"24, 26 e 28 são pares; 25 = 5 × 5 e 27 = 3 × 9. O 29 é primo.",3],
+  ["A decomposição de 90 em fatores primos é:",["2 × 3 × 3 × 5","9 × 10","2 × 45","3 × 30","2 × 3 × 15"],0,"90 ÷ 2 = 45, ÷ 3 = 15, ÷ 3 = 5, ÷ 5 = 1 → 2 × 3 × 3 × 5. Nas outras há números que não são primos (9, 10, 45, 30, 15).",3],
+  ["Maria tem 18 rosas e 24 margaridas. Quer montar o maior número possível de buquês iguais, usando todas as flores. Quantos buquês ela monta?",["6","3","2","42","12"],0,"Maior divisor comum de 18 e 24: D(18) = 1, 2, 3, 6, 9, 18 e D(24) = 1, 2, 3, 4, 6, 8, 12, 24 → 6 buquês, cada um com 3 rosas e 4 margaridas.",3],
+  ["Qual destes números é divisível por 2, por 3 e por 5 ao mesmo tempo?",["120","125","105","122","135"],0,"Termina em 0 → divisível por 2 e por 5. 1 + 2 + 0 = 3 → divisível por 3.",3],
+  ["Um remédio deve ser tomado de 6 em 6 horas. Alice tomou às 7 h. Em qual destes horários ela toma de novo no mesmo dia?",["19 h","15 h","20 h","17 h","12 h"],0,"7 h + 6 h = 13 h, e 13 h + 6 h = 19 h.",3],
+  ["Sobre primos e múltiplos, qual afirmação está CERTA?",["Todo número par maior que 2 é composto.","Todo número ímpar é primo.","O 1 é o menor número primo.","O 9 é primo.","Os múltiplos de um número acabam."],0,"Um par maior que 2 tem pelo menos os divisores 1, 2 e ele mesmo: mais de dois. Já o 9 é 3 × 3, o 1 não é primo e os múltiplos nunca acabam.",3],
+  ["Quantos números primos existem entre 10 e 20?",["4","3","5","2","10"],0,"São 11, 13, 17 e 19.",3]
+ ],
+ "mat/fracoes":[
+  ["Um chocolate foi dividido em 10 pedaços iguais e Leo comeu 3. Que fração do chocolate ele comeu?",["3/10","10/3","3/7","7/10","1/3"],0,"Denominador: em quantas partes iguais foi dividido (10). Numerador: quantas foram comidas (3).",1],
+  ["Na fração 2/7, o número 7 é o:",["denominador","numerador","quociente","inteiro","resto"],0,"O de baixo é o denominador: diz em quantas partes iguais o inteiro foi dividido.",1],
+  ["Como se lê a fração 3/4?",["três quartos","três quatros","quatro terços","três quintos","trinta e quatro"],0,"Denominador 4: quartos.",1],
+  ["Como se lê a fração 5/12?",["cinco doze avos","doze quintos","cinco doze","cinco décimos","cinco dozes"],0,"Denominador maior que 10: leia o número e diga \"avos\".",1],
+  ["Quanto é 1/2 de 18?",["9","36","2","16","20"],0,"Metade: 18 ÷ 2 = 9.",1],
+  ["Qual destas frações é própria?",["3/5","5/3","7/7","9/4","8/2"],0,"Própria: numerador menor que o denominador (vale menos que 1 inteiro).",1],
+  ["Quanto é 2/7 + 3/7?",["5/7","5/14","6/7","1/7","5/49"],0,"Mesmo denominador: some os numeradores (2 + 3 = 5) e conserve o 7.",1],
+  ["Com o mesmo denominador, qual fração é a maior?",["5/8","3/8","1/8","2/8","4/8"],0,"Mesmo denominador: ganha o maior numerador.",1],
+  ["Quanto é 7/10 − 4/10?",["3/10","3/0","11/10","3/20","4/10"],0,"Mesmo denominador: 7 − 4 = 3 e conserve o 10.",1],
+  ["Uma barra de chocolate tem 6 pedaços iguais. Pedro comeu 1/6 dela. Quantos pedaços sobraram?",["5","1","6","4","7"],0,"1/6 é 1 pedaço de 6. Sobraram 6 − 1 = 5 pedaços.",1],
+  ["Quanto é 2/3 de 24?",["16","8","12","48","36"],0,"24 ÷ 3 = 8 (um terço) e 8 × 2 = 16.",2],
+  ["Qual fração é equivalente a 1/2?",["4/8","2/3","1/4","3/5","2/1"],0,"Multiplicando em cima e embaixo por 4: 1/2 = 4/8.",2],
+  ["Simplificando 6/8, obtemos:",["3/4","2/4","6/4","3/8","4/6"],0,"Divida em cima e embaixo por 2: 6 ÷ 2 = 3 e 8 ÷ 2 = 4.",2],
+  ["Qual destas frações é aparente?",["12/4","4/12","7/4","3/5","5/4"],0,"12/4 = 12 ÷ 4 = 3: é um número inteiro disfarçado.",2],
+  ["Qual destas frações é imprópria?",["9/4","4/9","1/3","2/5","3/7"],0,"Imprópria: numerador maior que o denominador (vale mais que 1 inteiro).",2],
+  ["Qual é a maior destas frações: 1/6, 1/3, 1/9 ou 1/4?",["1/3","1/4","1/6","1/9","são todas iguais"],0,"Mesmo numerador: ganha o menor denominador (o inteiro dividido em menos partes, então cada parte é maior).",2],
+  ["Complete para ficarem equivalentes: 2/3 = ?/15",["10","2","14","5","30"],0,"3 × 5 = 15, então 2 × 5 = 10. Assim, 2/3 = 10/15.",2],
+  ["Quanto é 1/2 + 1/6?",["2/3","2/8","1/12","3/4","5/6"],0,"1/2 = 3/6. Então 3/6 + 1/6 = 4/6, que simplificado (÷ 2) dá 2/3. (Somar em cima e embaixo, dando 2/8, está errado!)",2],
+  ["Uma turma tem 30 alunos e 2/5 são meninos. Quantos meninos há?",["12","6","15","18","10"],0,"30 ÷ 5 = 6 (um quinto) e 6 × 2 = 12.",2],
+  ["Qual é maior: 3/5 ou 2/3?",["2/3","3/5","são iguais","não dá para comparar","depende do inteiro"],0,"Com denominador 15: 3/5 = 9/15 e 2/3 = 10/15. 10/15 é maior.",2],
+  ["Como número misto, 7/4 é igual a:",["1 inteiro e 3/4","1 inteiro e 4/7","7 inteiros e 1/4","3 inteiros e 1/4","1 inteiro e 1/4"],0,"7 ÷ 4 = 1, resto 3 → 1 inteiro e 3/4.",2],
+  ["A fração 8/2 é igual a:",["4","6","10","16","2/8"],0,"Fração é divisão: 8 ÷ 2 = 4.",2],
+  ["Um bolo foi dividido em 12 fatias iguais. Comeram 1/3 do bolo. Quantas fatias comeram?",["4","3","9","1","36"],0,"1/3 de 12 = 12 ÷ 3 = 4 fatias.",2],
+  ["Quanto é 2/5 de 1 hora?",["24 minutos","25 minutos","40 minutos","12 minutos","30 minutos"],0,"1 hora = 60 min. 60 ÷ 5 = 12 e 12 × 2 = 24 minutos.",2],
+  ["Numa sala, 3/8 dos alunos usam óculos. Que fração dos alunos NÃO usa óculos?",["5/8","3/8","8/3","5/3","1/8"],0,"O inteiro (a turma toda) é 8/8. Então 8/8 − 3/8 = 5/8.",2],
+  ["Quanto é 1/4 + 2/5?",["13/20","3/9","3/20","8/20","13/40"],0,"Múltiplo comum de 4 e 5: 20. 1/4 = 5/20 e 2/5 = 8/20. Soma: 13/20.",3],
+  ["Quanto é 3/4 − 1/3?",["5/12","2/1","2/12","1/2","5/7"],0,"Múltiplo comum de 4 e 3: 12. 3/4 = 9/12 e 1/3 = 4/12. 9/12 − 4/12 = 5/12.",3],
+  ["Simplificando 18/24 até não dar mais, obtemos:",["3/4","9/12","4/3","2/3","1/6"],0,"Divida os dois por 6: 18 ÷ 6 = 3 e 24 ÷ 6 = 4 → 3/4. (9/12 ainda dá para simplificar.)",3],
+  ["Gastei 3/4 do meu dinheiro e sobraram R$ 20. Quanto eu tinha?",["R$ 80","R$ 60","R$ 15","R$ 23","R$ 100"],0,"Sobrou 1/4 (4/4 − 3/4). Se 1/4 vale R$ 20, o inteiro (4/4) vale 4 × 20 = R$ 80.",3],
+  ["Alice comeu 1/4 de uma pizza e o irmão comeu 3/8. Que fração da pizza sobrou?",["3/8","5/8","4/12","1/2","1/8"],0,"1/4 = 2/8. Comeram 2/8 + 3/8 = 5/8. Sobrou 8/8 − 5/8 = 3/8.",3],
+  ["Um tanque de 72 litros está com 5/8 da capacidade. Quantos litros faltam para enchê-lo?",["27 L","45 L","9 L","30 L","36 L"],0,"5/8 de 72 = 72 ÷ 8 × 5 = 9 × 5 = 45 L (o que tem). Faltam 72 − 45 = 27 L.",3],
+  ["Coloque em ordem, do menor para o maior: 1/2, 3/8 e 3/4.",["3/8, 1/2, 3/4","1/2, 3/8, 3/4","3/4, 1/2, 3/8","3/8, 3/4, 1/2","1/2, 3/4, 3/8"],0,"Com denominador 8: 1/2 = 4/8 e 3/4 = 6/8. Em ordem: 3/8, 4/8, 6/8.",3],
+  ["Quanto é 3/5 + 1/10?",["7/10","4/15","4/10","7/15","1/2"],0,"3/5 = 6/10. Então 6/10 + 1/10 = 7/10.",3],
+  ["Qual fração NÃO é equivalente a 2/3?",["3/4","4/6","6/9","8/12","10/15"],0,"4/6, 6/9, 8/12 e 10/15 são 2/3 multiplicado em cima e embaixo pelo mesmo número. 3/4 não é.",3],
+  ["Bia já percorreu 5/6 de uma trilha de 12 km. Quantos quilômetros faltam?",["2 km","10 km","7 km","6 km","1 km"],0,"5/6 de 12 = 12 ÷ 6 × 5 = 10 km percorridos. Faltam 12 − 10 = 2 km.",3]
  ]
 };
 
@@ -2598,18 +3142,30 @@ function nextBlockOf(date,i){ // próximo bloco não feito no mesmo dia, depois 
 function dayOf(date){return DAYS.find(d=>d[0]===date)}
 function examOn(date){const e=EXAM_DAYS.find(x=>x.d===date);return e?e.s:[]}
 function qPool(s,t){
+  if(t==="simulado") return simPool(s);
   const keys = t==="all"||t==="erros"||t==="dificil" ? TOPICS[s].map(x=>s+"/"+x[0]) : [s+"/"+t];
   let list = keys.flatMap(k=>(Q[k]||[]).map((q,i)=>({id:k+"#"+i,q})));
   if(t==="erros") list=list.filter(x=>S.erros[x.id]);
   if(t==="dificil") list=list.filter(x=>x.q[4]===3);
   return list;
 }
+function simPool(s){
+  const cfg=SIMULADO[s]; if(!cfg) return [];
+  return TOPICS[s].filter(x=>!cfg.skip.includes(x[0])).flatMap(([k])=>{
+    const all=(Q[s+"/"+k]||[]).map((q,i)=>({id:s+"/"+k+"#"+i,q}));
+    return [1,2,3].map(l=>shuffle(all.filter(x=>x.q[4]===l))[0]).filter(Boolean);
+  });
+}
+const simN=s=>SIMULADO[s]?TOPICS[s].filter(x=>!SIMULADO[s].skip.includes(x[0])).length*3:0;
+const examOf=s=>EXAM_DAYS.find(x=>x.s.includes(s));
+const examTxt=(e,long)=>e?`${e.t||"Prova"} ${(long?dLong:dShort)(e.d).toLowerCase()} · ${examDone(e.d)?"feita":whenTxt(e.d)}`:"Sem prova pendente";
+function examSubjs(){ const p=[...new Set(EXAM_DAYS.filter(e=>!examDone(e.d)).flatMap(e=>e.s))]; return p.length?p:ORDER }
 function errCount(s){return qPool(s,"erros").length}
 const LVL={1:"Fácil",2:"Média",3:"Difícil"};
 function lvlCount(list){const c={1:0,2:0,3:0}; list.forEach(x=>c[x.q?x.q[4]:x[4]]++); return `${c[1]} fáceis · ${c[2]} médias · ${c[3]} difíceis`}
 /* Período de provas atual: lição estudada e nota de treino só contam se foram feitas a partir desta data.
    O que foi feito antes (na prova anterior) aparece como "estudada na prova anterior". */
-const CICLO=new Date("2026-11-14T00:00:00-03:00").getTime();
+const CICLO=new Date("2026-12-08T00:00:00-03:00").getTime();
 const doneNow=key=>!!S.lessons[key]&&(S.meta["lessons:"+key]||0)>=CICLO;
 const doneBefore=key=>!!S.lessons[key]&&!doneNow(key);
 const bestNow=key=>(S.meta["best:"+key]||0)>=CICLO?S.best[key]:undefined;
@@ -2682,7 +3238,7 @@ function vInicio(){
     const names=nx.s.map(s=>SUBJ[s].n).join(" e ");
     const L=curLessons(s0); const [dn,tot]=subjLessonsDone(s0);
     hero=`<section class="hero" style="--c:${SUBJ[s0].c}">
-      <div class="top"><div style="display:grid;gap:6px"><span class="eyebrow">Próxima prova</span><h2>${names}</h2><p class="muted">${dLong(nx.d)} · 7h</p></div>
+      <div class="top"><div style="display:grid;gap:6px"><span class="eyebrow">Próxima prova${nx.t?` · ${nx.t}`:""}</span><h2>${names}</h2><p class="muted">${dLong(nx.d)} · 7h</p>${nx.caps?`<p style="font-size:14px;font-weight:600">${nx.caps}</p>`:""}</div>
       <div class="count"><b>${n<=0?"Hoje":n}</b><span>${n<=0?"às 7h":n===1?"dia":"dias"}</span></div></div>
       ${tot?`<div style="display:grid;gap:8px"><div class="row between"><span class="eyebrow">O que cai</span><span class="muted" style="font-size:13px">${dn} de ${tot} lições estudadas</span></div>
       <div class="lesson-chips">${L.map(l=>`<span class="lchip${doneNow(lessonKey(s0,l.id))?" done":""}">${doneNow(lessonKey(s0,l.id))?"✓ ":""}${l.t}</span>`).join("")}</div>
@@ -2691,7 +3247,7 @@ function vInicio(){
     </section>`;
   } else hero=`<section class="hero" style="--c:var(--ok)"><span class="eyebrow">Provas</span><h2>Todas as provas foram feitas!</h2><p>Parabéns pelo esforço, ${STUDENT.nome}.</p></section>`;
 
-  const track=`<section class="card" style="display:grid;gap:12px"><div class="sec-title"><h3>Linha das provas</h3><span class="muted" style="font-size:13px">às 7h</span></div>
+  const track=EXAM_DAYS.length===1&&nx?retaFinal(nx):`<section class="card" style="display:grid;gap:12px"><div class="sec-title"><h3>Linha das provas</h3><span class="muted" style="font-size:13px">às 7h</span></div>
     <ol class="track">${EXAM_DAYS.map(e=>{
       const d=parse(e.d), done=examDone(e.d), isNext=nx&&nx.d===e.d;
       return `<li class="${done?"done":isNext?"next":""}" style="--c:${SUBJ[e.s[0]].c}">
@@ -2702,9 +3258,19 @@ function vInicio(){
     ${hero}${sessionCard()}${track}
     <div class="quick">
       <button class="qcard" data-nav2="jogos"><span class="eyebrow">Matemática em jogo</span><b>Laboratório</b><span class="muted" style="font-size:14px">${GAMES.reduce((a,g)=>a+gameStars(g.id),0)} de ${GAMES.length*3} estrelas</span></button>
-      <button class="qcard" data-nav2="praticar"><span class="eyebrow">Revisão</span><b>Caderno de erros</b><span class="muted" style="font-size:14px">${Object.keys(S.erros).length} questões para refazer</span></button>
+      <button class="qcard" data-nav2="praticar"><span class="eyebrow">Revisão</span><b>Caderno de erros</b><span class="muted" style="font-size:14px">${examSubjs().filter(s=>TOPICS[s]).reduce((a,s)=>a+errCount(s),0)} questões para refazer</span></button>
     </div>
     ${statsRow()}`;
+}
+function retaFinal(nx){ // com uma prova só, a linha mostra os dias de estudo até ela
+  const t=today(), c=SUBJ[nx.s[0]].c, dx=parse(nx.d);
+  return `<section class="card" style="display:grid;gap:12px"><div class="sec-title"><h3>Reta final</h3><span class="muted" style="font-size:13px">${DAYS.length} dias de estudo até a prova</span></div>
+    <ol class="track">${DAYS.map(([date,start,blocks,lab])=>{
+      const d=parse(date), n=blocks.filter((b,i)=>S.checks[blockId(date,i)]).length, full=n===blocks.length, isT=date===t;
+      return `<li class="${full?"done":isT?"next":""}" style="--c:${c}"><span class="dot">${full?ICON.check:`<span>${d.getDate()}<small>${WD[d.getDay()].slice(0,3)}</small></span>`}</span>
+        <span class="nm">${lab||""}</span><span class="when">${isT?"hoje":`${n}/${blocks.length}`}</span></li>`}).join("")}
+      <li class="${examDone(nx.d)?"done":""}" style="--c:var(--red)"><span class="dot">${examDone(nx.d)?ICON.check:`<span>${dx.getDate()}<small>${WD[dx.getDay()].slice(0,3)}</small></span>`}</span>
+        <span class="nm">Prova</span><span class="when">${examDone(nx.d)?"feita":whenTxt(nx.d)}</span></li></ol></section>`;
 }
 function sessionCard(){
   const t=today(), day=dayOf(t);
@@ -2757,7 +3323,7 @@ function vBloco({date,i}){
 }
 function statsRow(withBtn=true){
   const totB=DAYS.reduce((a,d)=>a+d[2].length,0), doneB=Object.values(S.checks).filter(Boolean).length;
-  const cur=ORDER.flatMap(s=>curLessons(s).map(l=>lessonKey(s,l.id))), totL=cur.length, doneL=cur.filter(k=>doneNow(k)).length;
+  const cur=examSubjs().flatMap(s=>curLessons(s).map(l=>lessonKey(s,l.id))), totL=cur.length, doneL=cur.filter(k=>doneNow(k)).length;
   const bests=Object.keys(S.best).map(bestNow).filter(v=>v!=null); const avg=bests.length?Math.round(bests.reduce((a,b)=>a+b,0)/bests.length):null;
   return `<section class="stats">
     <div class="stat"><span>Blocos feitos</span><b>${doneB} / ${totB}</b><div class="progress"><i style="width:${100*doneB/totB}%"></i></div></div>
@@ -2790,7 +3356,7 @@ function vAgenda(){
   const last=EXAM_DAYS[EXAM_DAYS.length-1];
   return `<div class="hello"><span class="eyebrow">Cronograma</span><h1>Agenda de estudos</h1><p class="muted">Toque em um dia para ver os blocos e na seta para abrir o roteiro. Todo bloco de Matemática começa com 5 a 10 minutos de aquecimento: tabuada ou um jogo do Laboratório.</p></div>
     ${items}
-    <div class="card"><span class="flag">${dLong(last.d)}: prova de ${last.s.map(s=>SUBJ[s].n).join(" e ")}</span><p style="margin-top:8px" class="muted">Última prova. Fim da maratona!</p></div>
+    <div class="card"><span class="flag">${dLong(last.d)}, 7h: ${last.t?last.t.toLowerCase():"prova"} de ${last.s.map(s=>SUBJ[s].n).join(" e ")}</span><p style="margin-top:8px" class="muted">${last.t?`${last.caps?last.caps+". ":""}A última chance do ano. Ela estudou cada capítulo: agora é confiar no treino.`:"Última prova. Fim da maratona!"}</p></div>
     <details class="day"><summary style="grid-template-columns:1fr auto"><b>Combinados para ajudar na atenção</b><span class="muted">+</span></summary>
       <div class="day-body"><ul style="margin:0;padding-left:20px;display:grid;gap:6px">
         <li>Uma questão por vez, na tela ou no papel.</li><li>Na pausa: água, lanche, levantar e andar. Sem celular.</li>
@@ -2805,19 +3371,19 @@ function vAgenda(){
 function vMaterias(){
   return `<div class="hello"><span class="eyebrow">Conteúdo</span><h1>Matérias</h1><p class="muted">Cada matéria tem lições curtas, passo a passo, e um treino no final.</p></div>
   <div class="subjects">${ORDER.map(s=>{
-    const e=EXAM_DAYS.find(x=>x.s.includes(s)); const [dn,tot]=subjLessonsDone(s);
+    const e=examOf(s); const [dn,tot]=subjLessonsDone(s);
     return `<button class="scard" style="--c:${SUBJ[s].c}" data-subj="${s}">
       <span class="ic">${SUBJ[s].ic}</span><b>${SUBJ[s].n}</b>
-      <span class="meta">Prova ${dShort(e.d).toLowerCase()} · ${examDone(e.d)?"feita":whenTxt(e.d)}</span>
-      ${tot?`<div class="progress"><i style="width:${100*dn/tot}%"></i></div><span class="meta">${dn} de ${tot} lições</span>`:`<span class="tag">Conteúdo em breve</span>`}
+      <span class="meta">${examTxt(e)}</span>
+      ${!e?`<span class="meta">Revisão livre</span>`:tot?`<div class="progress"><i style="width:${100*dn/tot}%"></i></div><span class="meta">${dn} de ${tot} lições</span>`:`<span class="tag">Conteúdo em breve</span>`}
       ${s==="mat"?`<span class="tag">Prioridade</span>`:""}
     </button>`}).join("")}</div>`;
 }
 function vMateria({s}){
-  const e=EXAM_DAYS.find(x=>x.s.includes(s)); const L=curLessons(s), OL=oldLessons(s);
+  const e=examOf(s); const L=curLessons(s), OL=oldLessons(s);
   const head=`<button class="back" data-nav2="materias">${ICON.left} Matérias</button>
-    <section class="subj-head" style="--c:${SUBJ[s].c}"><span class="eyebrow">Prova ${dLong(e.d).toLowerCase()} · ${examDone(e.d)?"feita":whenTxt(e.d)}</span><h1>${SUBJ[s].n}</h1>
-    ${s==="mat"?`<p>Estas são as lições da prova. Comece pela de <b>tempo</b>: é o foco do professor.</p>`:`<p>Estude cada lição e treine no final.</p>`}</section>`;
+    <section class="subj-head" style="--c:${SUBJ[s].c}"><span class="eyebrow">${e?examTxt(e,true):"Sem prova pendente · revisão livre"}</span><h1>${SUBJ[s].n}</h1>
+    ${s==="mat"&&e&&e.caps?`<p>Estas são as lições da <b>${(e.t||"prova").toLowerCase()}</b> (${e.caps.toLowerCase()}). Siga a ordem da Agenda: um pouco de cada capítulo por dia.</p>`:`<p>Estude cada lição e treine no final.</p>`}</section>`;
   const BL=(LESSON_BASE[s]||[]).map(id=>findLesson(s,id)), base=BL.map(l=>{const k=lessonKey(s,l.id), qn=(Q[l.q]||[]).length;
     return `<div class="card base-card" style="--c:${SUBJ[s].c}"><span class="eyebrow">Reforço de base${doneNow(k)?" · estudada":""}</span><h3>${l.t}</h3>
       <p class="muted">Lição com vídeo de apoio e ${qn} questões, das fáceis às difíceis.</p>
@@ -2827,9 +3393,10 @@ function vMateria({s}){
       const k=lessonKey(s,l.id), done=doneNow(k);
       return `<li class="${done?"done":""}"><span class="num">${done?ICON.check:i+1}</span>
         <button class="lcard" style="--c:${SUBJ[s].c}" data-lesson="${s}/${l.id}"><span>${l.cap} · ${l.steps.length} passos</span><b>${l.t}</b><span>${done?"Estudada":doneBefore(k)?"Estudada na prova anterior · vale revisar":"Começar lição"}</span></button></li>`}).join("")}</ol>
-    ${OL.length?`<details class="card old"><summary><b>Revisão da prova anterior</b> <span class="muted">· ${OL.length} lições</span></summary>
+    ${OL.length?`<details class="card old"><summary><b>${OLD_LABEL[s]||"Revisão da prova anterior"}</b> <span class="muted">· ${OL.length} lições</span></summary>
       <div class="plist" style="margin-top:8px">${OL.map(l=>`<button class="prow linkrow" data-lesson="${s}/${l.id}"><span>${l.t}<br><span class="sub">${l.cap}</span></span><span class="muted">${ICON.arrow}</span></button>`).join("")}</div></details>`:""}
     <div class="quick">
+      ${SIMULADO[s]?`<button class="qcard" data-open="Q:${s}/simulado"><span class="eyebrow">${simN(s)} questões sorteadas</span><b>Simulado</b></button>`:""}
       <button class="qcard" data-open="Q:${s}/all"><span class="eyebrow">${qPool(s,"all").length} questões</span><b>Treino completo</b></button>
       <button class="qcard" data-open="Q:${s}/erros"><span class="eyebrow">${errCount(s)} para refazer</span><b>Caderno de erros</b></button>
     </div>`;
@@ -2864,15 +3431,16 @@ let pracSubj="mat";
 function vPraticar(){
   const s=pracSubj;
   return `<div class="hello"><span class="eyebrow">Treino</span><h1>Praticar</h1><p class="muted">Uma questão por vez, com a explicação logo depois. As questões começam fáceis e vão ficando mais difíceis. O que ela errar vai para o caderno de erros.</p></div>
-    <button class="lab-card" data-nav2="jogos"><div style="display:grid;gap:4px"><span>Matemática em jogo</span><b>Laboratório</b><span>${GAMES.reduce((a,g)=>a+gameStars(g.id),0)} de ${GAMES.length*3} estrelas · novo: Relógio maluco (horas, minutos e segundos)</span></div><span class="big-ic">${ICON.arrow}</span></button>
+    <button class="lab-card" data-nav2="jogos"><div style="display:grid;gap:4px"><span>Matemática em jogo</span><b>Laboratório</b><span>${GAMES.reduce((a,g)=>a+gameStars(g.id),0)} de ${GAMES.length*3} estrelas · novos: Caça aos ângulos e Barra de frações</span></div><span class="big-ic">${ICON.arrow}</span></button>
     <div class="chips">${ORDER.filter(x=>TOPICS[x]).map(x=>`<button class="chip" style="--c:${SUBJ[x].c}" aria-pressed="${x===s}" data-psubj="${x}">${SUBJ[x].n}</button>`).join("")}</div>
     <div class="topics" style="--c:${SUBJ[s].c}">
       <button class="topic" data-open="Q:${s}/all"><div style="display:grid"><b>Treino completo</b><span>${qPool(s,"all").length} questões de todos os assuntos · ${lvlCount(qPool(s,"all"))}</span>${contTag(s,"all")}</div>${badge(bestNow(s+"/all"))}</button>
+      ${SIMULADO[s]?`<button class="topic" data-open="Q:${s}/simulado"><div style="display:grid"><b>Simulado da recuperação</b><span>${simN(s)} questões sorteadas: 1 fácil, 1 média e 1 difícil de cada capítulo. Muda a cada vez.</span>${contTag(s,"simulado")}</div>${badge(bestNow(s+"/simulado"))}</button>`:""}
       ${TOPICS[s].map(([k,n])=>`<button class="topic" data-open="Q:${s}/${k}"><div style="display:grid"><b>${n}</b><span>${(Q[s+"/"+k]||[]).length} questões · ${lvlCount(Q[s+"/"+k]||[])}</span>${contTag(s,k)}</div>${badge(bestNow(s+"/"+k))}</button>`).join("")}
       <button class="topic" data-open="Q:${s}/dificil"><div style="display:grid"><b>Desafio: só difíceis</b><span>${qPool(s,"dificil").length} questões difíceis de todos os assuntos</span>${contTag(s,"dificil")}</div>${badge(bestNow(s+"/dificil"))}</button>
       <button class="topic" data-open="Q:${s}/erros" style="--c:var(--red)"><div style="display:grid"><b>Caderno de erros</b><span>${errCount(s)} questões para refazer</span>${contTag(s,"erros")}</div><span class="score-badge ${errCount(s)?"low":"good"}">${errCount(s)}</span></button>
     </div>
-    ${(TOPICS_OLD[s]||[]).length?`<details class="card old"><summary><b>Revisão da prova anterior</b> <span class="muted">· não entra no treino completo</span></summary>
+    ${(TOPICS_OLD[s]||[]).length?`<details class="card old"><summary><b>${OLD_LABEL[s]||"Revisão da prova anterior"}</b> <span class="muted">· não entra no treino completo</span></summary>
       <div class="topics" style="--c:${SUBJ[s].c};margin-top:10px">${TOPICS_OLD[s].map(([k,n])=>`<button class="topic" data-open="Q:${s}/${k}"><div style="display:grid"><b>${n}</b><span>${(Q[s+"/"+k]||[]).length} questões</span>${contTag(s,k)}</div>${badge(S.best[s+"/"+k])}</button>`).join("")}</div></details>`:""}`;
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -2890,7 +3458,7 @@ function qzSave(){
 function qzForget(s,t){ const all=store.get("treinos",{}); delete all[qzKey(s,t)]; store.set("treinos",all) }
 function qzResume(s,t){
   const o=qzSaved(s,t); if(!o) return startQuiz(s,t,true);
-  const byId=Object.fromEntries(qPool(s,t==="erros"?"all":t).map(x=>[x.id,x]));
+  const byId=Object.fromEntries(qPool(s,t==="erros"||t==="simulado"?"all":t).map(x=>[x.id,x]));
   const list=o.ids.map((id,j)=>{const x=byId[id]; return x&&{...x,opts:o.opts[j].map(k=>({o:x.q[1][k],ok:k===x.q[2],k}))}}).filter(Boolean);
   qz={s,t,list,i:Math.min(o.i,list.length),score:o.score,answered:null,lv:o.lv};
   go("quiz");
@@ -2906,7 +3474,7 @@ function startQuiz(s,t,fresh){
   qz={s,t,list,i:0,score:0,answered:null,lv:{1:[0,0],2:[0,0],3:[0,0]}};
   go("quiz");
 }
-function quizTitle(){const {s,t}=qz; if(t==="all") return `${SUBJ[s].n} · treino completo`; if(t==="erros") return `${SUBJ[s].n} · caderno de erros`; if(t==="dificil") return `${SUBJ[s].n} · desafio difícil`; const tp=[...TOPICS[s],...(TOPICS_OLD[s]||[])].find(x=>x[0]===t); return tp?tp[1]:SUBJ[s].n}
+function quizTitle(){const {s,t}=qz; if(t==="all") return `${SUBJ[s].n} · treino completo`; if(t==="erros") return `${SUBJ[s].n} · caderno de erros`; if(t==="dificil") return `${SUBJ[s].n} · desafio difícil`; if(t==="simulado") return `${SUBJ[s].n} · simulado da recuperação`; const tp=[...TOPICS[s],...(TOPICS_OLD[s]||[])].find(x=>x[0]===t); return tp?tp[1]:SUBJ[s].n}
 function vQuiz(){
   if(!qz) return vPraticar();
   const c=SUBJ[qz.s].c, N=qz.list.length;
@@ -3173,15 +3741,17 @@ pDraw();
    ========================================================= */
 const GAMES=[
   {id:"tabuada",cap:"Base",t:"Tabuada relâmpago",ic:"×",c:"var(--mat)",d:"60 segundos de contas rápidas."},
-  {id:"relogio",cap:"Cap. 11 · Tempo",t:"Relógio maluco",ic:"60",c:"var(--port)",d:"Horas, minutos e segundos: converta e calcule quanto tempo passou."},
+  {id:"angulo",cap:"Cap. 3 · Ângulos",t:"Caça aos ângulos",ic:"∠",c:"var(--cien)",d:"Agudo, reto, obtuso ou raso? Classifique e meça ângulos."},
+  {id:"barra",cap:"Cap. 6 · Frações",t:"Barra de frações",ic:"½",c:"var(--port)",d:"Pinte a fração, ache equivalentes e some partes."},
   {id:"reta",cap:"Cap. 7 · Decimais",t:"Reta dos decimais",ic:"0,5",c:"var(--pen)",d:"Coloque o número no lugar certo da reta."},
   {id:"mercado",cap:"Cap. 7 · Decimais",t:"Mercadinho",ic:"R$",c:"var(--geo)",d:"Separe o troco certo com moedas e notas."},
-  {id:"pinta",cap:"Cap. 8 · Porcentagem",t:"Pinta 100",ic:"%",c:"var(--port)",d:"Pinte a parte certa do quadro."},
-  {id:"liquida",cap:"Cap. 8 · Porcentagem",t:"Liquidação",ic:"−%",c:"var(--ing)",d:"Descubra o preço com desconto."},
-  {id:"sorte",cap:"Cap. 8 · Probabilidade",t:"Laboratório da sorte",ic:"?",c:"var(--cien)",d:"Descubra a chance de cada sorteio."},
-  {id:"tesouro",cap:"Cap. 9 · Plano cartesiano",t:"Caça ao tesouro",ic:"x,y",c:"var(--hist)",d:"Encontre os pontos no mapa."}
+  {id:"tesouro",cap:"Cap. 9 · Plano cartesiano",t:"Caça ao tesouro",ic:"x,y",c:"var(--hist)",d:"Encontre os pontos no mapa."},
+  {id:"relogio",cap:"Cap. 11 · Tempo",t:"Relógio maluco",ic:"60",c:"var(--port)",d:"Horas, minutos e segundos: converta e calcule quanto tempo passou."},
+  {id:"pinta",cap:"Cap. 8 · Porcentagem (não cai na recuperação)",t:"Pinta 100",ic:"%",c:"var(--port)",d:"Pinte a parte certa do quadro."},
+  {id:"liquida",cap:"Cap. 8 · Porcentagem (não cai na recuperação)",t:"Liquidação",ic:"−%",c:"var(--ing)",d:"Descubra o preço com desconto."},
+  {id:"sorte",cap:"Cap. 8 · Probabilidade (não cai na recuperação)",t:"Laboratório da sorte",ic:"?",c:"var(--cien)",d:"Descubra a chance de cada sorteio."}
 ];
-const GAMES_FOR={tempo:["relogio"],base:["tabuada"],divisao:["tabuada"],decimais:["reta","mercado"],porcentagem:["pinta","liquida"],probabilidade:["sorte"],plano:["tesouro"]};
+const GAMES_FOR={naturais:["tabuada"],geometria:["angulo"],poligonos:["angulo"],multiplos:["tabuada"],fracoes:["barra"],tempo:["relogio"],base:["tabuada"],divisao:["tabuada"],decimais:["reta","mercado"],porcentagem:["pinta","liquida"],probabilidade:["sorte"],plano:["tesouro"]};
 const STAR='<svg viewBox="0 0 24 24" class="star"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 const starsHtml=(n,of=3)=>`<span class="stars">${[...Array(of)].map((x,i)=>`<i class="${i<n?"on":""}">${STAR}</i>`).join("")}</span>`;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -3408,6 +3978,56 @@ const GAMEDEF={
    check(){ if(mode==="read") return {ok:vals.x===tx&&vals.y===ty,info:`Você disse (${vals.x}, ${vals.y}).`};
      return {ok:sel[0]===tx&&sel[1]===ty,info:`Você tocou em (${sel[0]}, ${sel[1]}).`}},
    reveal(){svg.querySelector("#tes-ans").innerHTML=dot(tx,ty,"var(--ok)")}};
+ }},
+ angulo:{gen(l){
+  const TIPOS=["agudo","reto","obtuso","raso"], tipo=d=>d<90?"agudo":d===90?"reto":d<180?"obtuso":"raso";
+  const mk=(right,c)=>shuffle([right,...shuffle([...new Set(c.filter(x=>x!==right))]).slice(0,3)]);
+  let prompt,hint,answer,opts,right,fig="";
+  if(l===1){ const d=pick([25,35,45,60,70,90,90,110,125,140,155,180]); fig=ANG(d,230); right=tipo(d); opts=TIPOS;
+    prompt=`Que tipo de ângulo é este?`; hint=`Compare com o cantinho do quadrado (90°). Mais fechado: agudo. Mais aberto: obtuso. Linha reta: raso.`;
+    answer=`Ele mede ${d}°: é <b>${right}</b>.`}
+  else if(l===2&&Math.random()<.5){ const d=pick([15,40,80,89,90,91,100,135,170,179,180]); right=tipo(d); opts=TIPOS;
+    prompt=`Um ângulo de <span class="bign">${d}°</span> é:`; hint=`Agudo: menos de 90°. Reto: 90°. Obtuso: entre 90° e 180°. Raso: 180°.`; answer=`${d}° é <b>${right}</b>.`}
+  else if(l===2){ const h=rnd(1,6), d=h*30; right=`${d}°`; opts=mk(right,[(h+1)*30,(h-1)*30,h*15,h*60,h*10].filter(x=>x>0&&x<=360).map(x=>x+"°"));
+    prompt=`Às <span class="bign">${h} h</span> em ponto, qual é o ângulo entre os ponteiros do relógio?`;
+    hint=`De um número ao seguinte do relógio são 30° (360° ÷ 12). Do 12 até o ${h} são ${h} espaços.`; answer=`${h} × 30° = <b>${d}°</b>.`}
+  else { const d=pick([30,45,60,120,135,150]); fig=ANG(d,230); right=`${d}°`; opts=mk(right,[180-d,90,d<90?d+30:d-30,180].map(x=>x+"°"));
+    prompt=`Quanto mede este ângulo?`; hint=`Primeiro veja se ele é agudo (menos de 90°) ou obtuso (mais de 90°). Só sobra uma medida que combina.`;
+    answer=`Ele mede <b>${d}°</b>: é ${tipo(d)}. ${180-d}° seria a leitura da outra escala do transferidor.`}
+  let sel=-1, box;
+  return {prompt:prompt+fig,hint,answer,
+   mount(el,ctx){ box=el; el.innerHTML=`<div class="opts">${opts.map((o,k)=>`<button type="button" class="opt" data-gch="${k}"><span class="let">${"ABCD"[k]}</span><span>${o}</span></button>`).join("")}</div>`;
+    el.querySelectorAll("[data-gch]").forEach(b=>b.onclick=()=>{ sel=+b.dataset.gch; el.querySelectorAll("[data-gch]").forEach(x=>x.classList.toggle("sel",x===b)); ctx.ready(true) }) },
+   check(){return {ok:opts[sel]===right,info:`Você escolheu ${opts[sel]}.`}},
+   reveal(){box.querySelectorAll("[data-gch]").forEach((b,k)=>{b.classList.remove("sel"); if(opts[k]===right) b.classList.add("right"); else if(k===sel) b.classList.add("wrong"); b.disabled=true})}};
+ }},
+ barra:{gen(l){
+  let D,target,prompt,hint,answer;
+  if(l===1){ D=pick([3,4,5,6,8,10]); const n=rnd(1,D-1); target=n;
+    prompt=`Pinte <span class="bign">${n}/${D}</span> da barra.`;
+    hint=`A barra já está dividida em ${D} partes iguais (o denominador). Pinte ${n} delas (o numerador).`;
+    answer=`${n}/${D}: das ${D} partes iguais, pinte <b>${n}</b>.`}
+  else if(l===2){ const [n,d]=pick([[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[1,6]]), m=d<=3?pick([2,3,4]):2; D=d*m; target=n*m;
+    prompt=`A barra tem ${D} partes. Pinte <span class="bign">${n}/${d}</span> dela.`;
+    hint=`Cada 1/${d} da barra são ${m} partes (${D} ÷ ${d} = ${m}). Então ${n}/${d} são ${n} × ${m} partes.`;
+    answer=`${n}/${d} = ${target}/${D}: pinte <b>${target}</b> partes. São frações equivalentes!`}
+  else { const [op,a,b,c,d,DD]=pick([["+",2,8,3,8,8],["+",1,6,4,6,6],["+",3,7,2,7,7],["+",1,2,1,4,4],["+",1,3,1,6,6],["+",1,2,1,6,6],["+",1,4,3,8,8],["+",2,5,1,10,10],["−",5,6,1,6,6],["−",7,8,3,8,8],["−",3,4,1,2,8]]);
+    D=DD; const x=a*D/b, y=c*D/d; target=op==="+"?x+y:x-y;
+    prompt=`A barra tem ${D} partes. Pinte o resultado de <span class="bign">${a}/${b} ${op} ${c}/${d}</span>.`;
+    hint=b===d?`Mesmo denominador: ${op==="+"?"some":"subtraia"} os numeradores e conserve o ${b}.`:`Troque pelas frações de ${D} partes: ${a}/${b} = ${x}/${D} e ${c}/${d} = ${y}/${D}.`;
+    answer=`${a}/${b} ${op} ${c}/${d}${b===d?"":` = ${x}/${D} ${op} ${y}/${D}`} = ${target}/${D}: pinte <b>${target}</b> partes.`}
+  const on=new Array(D).fill(false); let bar;
+  return {prompt,hint,answer,
+   mount(el,ctx){
+    el.innerHTML=`<div class="fbar">${on.map((x,i)=>`<button type="button" data-fp="${i}" aria-pressed="false" aria-label="Parte ${i+1} de ${D}"></button>`).join("")}</div>
+      <div class="flab"><span>Pintadas: <b id="fb-n">0</b> de ${D}</span><button type="button" class="btn ghost" id="fb-clear">Limpar</button></div>`;
+    bar=el.querySelector(".fbar");
+    const upd=()=>{const n=on.filter(Boolean).length; el.querySelector("#fb-n").textContent=n; ctx.ready(n>0)};
+    bar.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>{const i=+b.dataset.fp; on[i]=!on[i]; b.classList.toggle("on",on[i]); b.setAttribute("aria-pressed",on[i]); upd()});
+    el.querySelector("#fb-clear").onclick=()=>{on.fill(false); bar.querySelectorAll("button").forEach(b=>{b.classList.remove("on"); b.setAttribute("aria-pressed","false")}); upd()};
+   },
+   check(){const n=on.filter(Boolean).length; return {ok:n===target,info:`Você pintou ${n} de ${D} partes (${n}/${D}).`}},
+   reveal(){bar.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("ans",i<target))}};
  }}
 };
 
@@ -3506,14 +4126,14 @@ function vProgresso(){
   const days=`<div class="daygrid">${DAYS.map(([date,start,blocks])=>{
       const n=blocks.filter((b,i)=>S.checks[blockId(date,i)]).length, d=parse(date);
       return `<div class="dg ${n===blocks.length?"full":n?"part":""} ${date===today()?"today":""}"><span>${WD[d.getDay()].slice(0,3)}</span><b>${d.getDate()}</b><span>${n}/${blocks.length}</span></div>`}).join("")}</div>`;
-  const subjects=ORDER.filter(s=>LESSONS[s].length).map(s=>{
-    const e=EXAM_DAYS.find(x=>x.s.includes(s)), [dn,tot]=subjLessonsDone(s), er=errCount(s);
+  const subjects=examSubjs().filter(s=>LESSONS[s].length).map(s=>{
+    const e=examOf(s), [dn,tot]=subjLessonsDone(s), er=errCount(s);
     return `<section class="card" style="display:grid;gap:10px;--c:${SUBJ[s].c}">
-      <div class="row between"><h3 style="color:${SUBJ[s].c}">${SUBJ[s].n}</h3><span class="muted" style="font-size:13px">Prova ${dShort(e.d).toLowerCase()} · ${examDone(e.d)?"feita":whenTxt(e.d)}</span></div>
+      <div class="row between"><h3 style="color:${SUBJ[s].c}">${SUBJ[s].n}</h3><span class="muted" style="font-size:13px">${examTxt(e)}</span></div>
       <div class="progress"><i style="width:${100*dn/tot}%"></i></div>
       <div class="plist">${curLessons(s).map(l=>`<div class="prow"><span>${l.t}</span>${doneNow(lessonKey(s,l.id))?`<span class="okmark">✓ estudada</span>`:doneBefore(lessonKey(s,l.id))?`<span class="muted" style="font-size:13px">estudada na prova anterior</span>`:`<span class="muted" style="font-size:13px">pendente</span>`}</div>`).join("")}</div>
       <span class="eyebrow" style="margin-top:6px">Treinos · melhor nota</span>
-      <div class="plist">${[["all","Treino completo"],...TOPICS[s],["dificil","Desafio: só difíceis"]].map(([k,n])=>`<div class="prow"><span>${n}</span>${badge(bestNow(s+"/"+k))}</div>`).join("")}
+      <div class="plist">${[["all","Treino completo"],...(SIMULADO[s]?[["simulado","Simulado da recuperação"]]:[]),...TOPICS[s],["dificil","Desafio: só difíceis"]].map(([k,n])=>`<div class="prow"><span>${n}</span>${badge(bestNow(s+"/"+k))}</div>`).join("")}
         <div class="prow"><span>Caderno de erros</span><span class="score-badge ${er?"low":"good"}">${er} para refazer</span></div></div>
     </section>`}).join("");
   return `<div class="hello"><span class="eyebrow">Acompanhamento</span><h1>Progresso da <span class="hl">${nome}</span></h1>
