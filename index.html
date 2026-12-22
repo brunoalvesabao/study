@@ -4088,13 +4088,20 @@ function logResp(id,k,ok,round,t){
   histPush("resposta",{q:id,escolha:k,certa:!!ok,rodada:round,treino:t});
 }
 function histPush(tipo,dados){ if(ROLE==="tutor") return; const q=store.get("histQ",[]); q.push({tipo,dados,quando:new Date().toISOString()}); store.set("histQ",q.slice(-5000)) }
-let HIST_OFF=false;
+let HIST_OFF=false, histBusy=false;
 async function histFlush(){
-  if(HIST_OFF||!SB||ROLE!=="aluno"||!STUDENT.id) return;
-  const q=store.get("histQ",[]); if(!q.length) return;
-  const lote=q.slice(0,500), {error}=await SB.from("historico").insert(lote.map(x=>({aluno_id:STUDENT.id,quando:x.quando,tipo:x.tipo,dados:x.dados})));
-  if(error){ if(/does not exist|42P01|schema cache/i.test((error.code||"")+" "+(error.message||""))) HIST_OFF=true; return }
-  store.set("histQ",store.get("histQ",[]).slice(lote.length));
+  if(HIST_OFF||histBusy||!SB||ROLE!=="aluno"||!STUDENT.id) return;
+  const chave=NS+"histQ", ler=()=>{try{return JSON.parse(localStorage.getItem(chave))||[]}catch(e){return []}};
+  const lote=ler().slice(0,500); if(!lote.length) return;
+  histBusy=true; // um envio por vez: com internet lenta, o mesmo lote não sai duas vezes
+  try{
+    const {error}=await SB.from("historico").insert(lote.map(x=>({aluno_id:STUDENT.id,quando:x.quando,tipo:x.tipo,dados:x.dados})));
+    if(error){ if(/does not exist|42P01|schema cache/i.test((error.code||"")+" "+(error.message||""))) HIST_OFF=true; return }
+    // tira da fila só o que foi enviado, na fila de quem enviou (a conta pode ter mudado durante o envio)
+    const enviados=lote.map(x=>JSON.stringify(x));
+    const resto=ler().filter(x=>{const i=enviados.indexOf(JSON.stringify(x)); if(i<0) return true; enviados.splice(i,1); return false});
+    try{localStorage.setItem(chave,JSON.stringify(resto))}catch(e){}
+  }catch(e){} finally{ histBusy=false }
 }
 function topicCard(s,k,n){
   const P=partsOf(s,k), [dn]=topicParts(s,k);
